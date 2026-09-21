@@ -1,38 +1,58 @@
-import React from "react";
 import { fmtPct, fmtCurrency } from "../lib/finance.js";
 
-export default function HeroHeader({ scenario, npvValue, ear, compounding }) {
+export default function HeroHeader({
+  scenario,
+  npvValue,
+  ear,
+  compounding,
+}) {
   return (
-    <header className="relative border-b border-border overflow-hidden">
-      <div className="absolute inset-0 stripe-mesh opacity-80 pointer-events-none" />
-      <div className="absolute inset-0 grid-bg opacity-40 pointer-events-none" />
-      <div className="absolute -top-24 -right-16 w-72 h-72 rounded-full bg-primary/20 blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-32 -left-10 w-72 h-72 rounded-full bg-secondary/15 blur-3xl pointer-events-none" />
+    <header className="relative w-full overflow-hidden border-b border-border">
+      <div className="pointer-events-none absolute inset-0 stripe-mesh opacity-80" />
+      <div className="pointer-events-none absolute inset-0 grid-bg opacity-40" />
+      <div className="pointer-events-none absolute -right-24 -top-24 h-56 w-56 rounded-full bg-primary/20 blur-3xl sm:h-72 sm:w-72" />
+      <div className="pointer-events-none absolute -bottom-24 -left-24 h-56 w-56 rounded-full bg-secondary/15 blur-3xl sm:h-72 sm:w-72" />
 
-      <div className="relative px-4 sm:px-6 py-6 sm:py-10">
-        <div className="flex items-center gap-2 text-mono text-[11px] text-muted-foreground uppercase tracking-[0.2em] mb-3">
-          <span className="w-2 h-2 rounded-full bg-primary shadow-glow-purple" />
-          <span>TVCE // {compounding === "continuous" ? "CONTINUOUS" : "DISCRETE"} MODE</span>
+      <div className="relative w-full px-3 py-5 sm:px-6 sm:py-10">
+        <div className="mb-3 flex min-w-0 items-center gap-2 text-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground sm:text-[11px] sm:tracking-[0.2em]">
+          <span className="h-2 w-2 shrink-0 rounded-full bg-primary shadow-glow-purple" />
+          <span className="truncate">
+            TVCE //{" "}
+            {compounding === "continuous" ? "CONTINUOUS" : "DISCRETE"} MODE
+          </span>
         </div>
-        <h1 className="font-display font-bold leading-[0.95] tracking-tight" style={{ fontSize: "clamp(2.5rem, 5vw, 4.5rem)" }}>
+
+        <h1
+          className="max-w-full break-words font-display text-[clamp(2rem,11vw,4.5rem)] font-bold leading-[0.95] tracking-tight"
+        >
           TIME VALUE
           <br />
           <span className="gradient-text">CAPITAL ENGINE</span>
         </h1>
-        <p className="mt-3 text-sm text-muted-foreground max-w-xl">
+
+        <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">
           {scenario.subtitle} — {scenario.description}
         </p>
 
-        <div className="mt-6 flex flex-wrap items-end gap-4 sm:gap-6">
-          <div className="rounded-xl border border-border glass px-5 py-4 shadow-soft">
-            <div className="text-mono text-[10px] text-muted-foreground uppercase tracking-wider mb-1">Net Present Value</div>
-            <div className={`font-mono-data font-semibold ${npvValue >= 0 ? "text-success" : "text-destructive"}`} style={{ fontSize: "clamp(1.75rem, 3vw, 2.5rem)" }}>
+        <div className="mt-5 flex w-full flex-col items-stretch gap-3 sm:mt-6 sm:flex-row sm:flex-wrap sm:items-end sm:gap-6">
+          <div className="min-w-0 flex-1 rounded-xl border border-border glass px-4 py-3 shadow-soft sm:px-5 sm:py-4">
+            <div className="mb-1 text-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+              Net Present Value
+            </div>
+            <div
+              className={`break-words font-mono-data text-[clamp(1.5rem,8vw,2.5rem)] font-semibold ${
+                npvValue >= 0 ? "text-success" : "text-destructive"
+              }`}
+            >
               {fmtCurrency(npvValue, 0)}
             </div>
           </div>
-          <div className="rounded-xl border border-border glass px-5 py-4 shadow-soft">
-            <div className="text-mono text-[10px] text-muted-foreground uppercase tracking-wider mb-1">Effective Annual Rate</div>
-            <div className="font-mono-data font-semibold text-secondary" style={{ fontSize: "clamp(1.25rem, 2vw, 1.75rem)" }}>
+
+          <div className="min-w-0 flex-1 rounded-xl border border-border glass px-4 py-3 shadow-soft sm:px-5 sm:py-4">
+            <div className="mb-1 text-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+              Effective Annual Rate
+            </div>
+            <div className="break-words font-mono-data text-[clamp(1.25rem,6vw,1.75rem)] font-semibold text-secondary">
               {fmtPct(ear, 4)}
             </div>
           </div>

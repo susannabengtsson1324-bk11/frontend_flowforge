@@ -18,27 +18,27 @@ export default function GoldCurrencyStrip({
   });
 
   return (
-    <section className="rounded-xl border border-border glass shadow-soft px-4 py-3">
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-mono text-[11px]">
-        <strong className="text-muted-foreground uppercase tracking-wider">
+    <section className="w-full min-w-0 rounded-xl border border-border glass px-3 py-3 shadow-soft sm:px-4">
+      <div className="flex min-w-0 flex-col items-start gap-2 text-mono text-[10px] leading-relaxed sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5 sm:gap-y-2 sm:text-[11px]">
+        <strong className="text-muted-foreground uppercase tracking-[0.12em]">
           Gold Standard
         </strong>
 
-        <span>
+        <span className="min-w-0 break-words">
           <span className="text-muted-foreground">Spot </span>
           <span className="text-secondary">
             {fmtCurrency(gold.spotUSD, 2)}/oz
           </span>
         </span>
 
-        <span>
+        <span className="min-w-0 break-words">
           <span className="text-muted-foreground">
             {active.flag} {active.code}/oz{" "}
           </span>
           {active.perOz.toLocaleString()}
         </span>
 
-        <span>
+        <span className="min-w-0 break-words">
           <span className="text-muted-foreground">
             {amount.toLocaleString()} {active.code} ≈{" "}
           </span>
@@ -47,7 +47,12 @@ export default function GoldCurrencyStrip({
           </span>
         </span>
 
-        <span className="ml-auto text-muted-foreground">as of {asOf}</span>
+        <time
+          dateTime={gold.asOf}
+          className="text-muted-foreground sm:ml-auto"
+        >
+          as of {asOf}
+        </time>
       </div>
     </section>
   );

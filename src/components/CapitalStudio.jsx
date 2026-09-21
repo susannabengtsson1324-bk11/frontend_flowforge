@@ -5,18 +5,22 @@ import FutureValueCard from "./FutureValueCard.jsx";
 
 export default function CapitalStudio() {
   return (
-    <section className="space-y-4">
-      <div className="rounded-xl border border-border glass shadow-soft px-4 py-3 flex items-center gap-2">
-        <span className="w-1 h-3 rounded-full gradient-bar" />
-        <span className="text-mono text-[11px] uppercase tracking-wider text-foreground">
-          Capital Studio
-        </span>
-        <span className="text-mono text-[10px] text-muted-foreground">
+    <section className="w-full min-w-0 space-y-3 sm:space-y-4">
+      <div className="flex min-w-0 flex-col items-start gap-2 rounded-xl border border-border glass px-3 py-3 shadow-soft sm:flex-row sm:items-center sm:gap-2 sm:px-4">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="h-3 w-1 shrink-0 rounded-full gradient-bar" />
+
+          <span className="text-mono text-[10px] uppercase tracking-[0.12em] text-foreground sm:text-[11px] sm:tracking-wider">
+            Capital Studio
+          </span>
+        </div>
+
+        <span className="break-words text-mono text-[10px] leading-relaxed text-muted-foreground">
           — adjust any rate to see outcomes update live
         </span>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div className="grid w-full min-w-0 grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-2">
         <FutureValueCard />
         <PresentValueCompareCard />
         <SavingsPlanCard />

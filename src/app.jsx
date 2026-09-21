@@ -2,6 +2,15 @@ import { useEffect, useState } from "react";
 import { Mail } from "lucide-react";
 import { mockUser } from "./mockUser.js";
 
+import {
+  Box,
+  Button,
+  Menu,
+  MenuDivider,
+  MenuGroup,
+  MenuItem,
+} from "./components/UI/Menu.jsx";
+
 import LanguageSwitcher from "./components/languageswitcher.jsx";
 import AppearanceControls from "./components/appearancecontrols.jsx";
 import RequestBuilder from "./components/requestbuilder.jsx";
@@ -15,6 +24,7 @@ import CashFlowTimeline from "./components/CashFlowTimeline.jsx";
 import GoldCurrencyStrip from "./components/GoldCurrencyStrip.jsx";
 import GoogleIcon from "./components/GoogleIcon.jsx";
 import HeroHeader from "./components/HeroHeader.jsx";
+import Logotype from "./assets/Logotype.svg";
 
 function App() {
   const [signedIn, setSignedIn] = useState(false);
@@ -43,6 +53,7 @@ function App() {
       "--bg-color",
       theme === "dark" ? "#000" : "#f5f5f5"
     );
+
     document.documentElement.style.setProperty(
       "--text-color",
       theme === "dark" ? "#00ff66" : "#003300"
@@ -68,49 +79,168 @@ function App() {
   if (!signedIn) {
     return (
       <AuthLayout
-        icon={Mail}
+        logo={Logotype}
         title="Welcome back"
         subtitle="Sign in to your FlowForge account"
         footer="© 2026 FlowForge"
       >
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            setSignedIn(true);
-          }}
-        >
-          <label htmlFor="email">Email</label>
-          <input
-            id="email"
-            type="email"
-            placeholder="you@example.com"
-            required
-          />
+  <form
+    onSubmit={(event) => {
+      event.preventDefault();
+      setSignedIn(true);
+    }}
+  >
+    <label htmlFor="email">Email</label>
+    <input
+      id="email"
+      name="email"
+      type="email"
+      placeholder="you@example.com"
+      autoComplete="email"
+      required
+    />
 
-          <label htmlFor="password">Password</label>
-          <input
-            id="password"
-            type="password"
-            placeholder="Your password"
-            required
-          />
+    <label htmlFor="password">Password</label>
+    <input
+      id="password"
+      name="password"
+      type="password"
+      placeholder="Your password"
+      autoComplete="current-password"
+      required
+    />
 
-          <button type="submit">Sign in</button>
+    <button className="auth-submit" type="submit">
+      Sign in
+    </button>
 
-          <button type="button">
-            <GoogleIcon />
-            Continue with Google
-          </button>
-        </form>
-      </AuthLayout>
+    <button className="auth-google" type="button">
+      <GoogleIcon />
+      <span>Continue with Google</span>
+    </button>
+  </form>
+</AuthLayout>
     );
   }
 
   return (
-    <main>
-      <p className="px-4 py-3 text-foreground">
-        Welcome, {mockUser.name}
-      </p>
+    <main
+      style={{
+        width: "100%",
+        maxWidth: "100%",
+        minWidth: 0,
+        overflowX: "hidden",
+        padding: "0.75rem",
+      }}
+    >
+      <Box
+        css={{
+          backgroundColor: "surface",
+          padding: "medium",
+          borderRadius: "medium",
+        }}
+        style={{
+          width: "100%",
+          minWidth: 0,
+          boxSizing: "border-box",
+          position: "relative",
+          zIndex: 100,
+          backgroundColor: "#000",
+        }}
+      >
+        <header
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            width: "100%",
+            minWidth: 0,
+            gap: "0.75rem",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              flex: "1 1 12rem",
+              minWidth: 0,
+              gap: "0.5rem",
+            }}
+          >
+            <img
+              src={Logotype}
+              alt="FlowForge"
+              style={{
+                display: "block",
+                width: "clamp(30px, 10vw, 48px)",
+                height: "auto",
+                flex: "0 0 auto",
+              }}
+            />
+
+            <span
+              aria-hidden="true"
+              style={{
+                width: "1px",
+                height: "12px",
+                flex: "0 0 auto",
+                backgroundColor: "var(--text-color)",
+                opacity: 0.7,
+              }}
+            />
+
+            <span
+              style={{
+                minWidth: 0,
+                overflow: "hidden",
+                color: "var(--accent-color)",
+                color: "#fff",
+                fontSize: "0.75rem",
+                whiteSpace: "nowrap",
+                textOverflow: "ellipsis",
+              }}
+            >
+              Welcome, {mockUser.name}
+            </span>
+          </div>
+
+          <Menu
+            trigger={
+              <Button
+                style={{
+                  flex: "0 0 auto",
+                  padding: "4px 7px",
+                  color: "#fff",
+                  background: "transparent",
+                  border: "0.5px solid rgba(245, 245, 240, 0.6)",
+                  borderRadius: "4px",
+                  cursor: "pointer",
+                  fontSize: "0.7rem",
+                  fontWeight: "bold",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                Menu
+              </Button>
+            }
+          >
+            <MenuGroup title="Actions">
+              <MenuItem id="duplicate">Duplicate</MenuItem>
+              <MenuItem id="edit">Edit</MenuItem>
+              <MenuItem id="delete">Delete</MenuItem>
+            </MenuGroup>
+
+            <MenuDivider />
+
+            <MenuGroup title="Connections">
+              <MenuItem id="customer">View customer</MenuItem>
+              <MenuItem id="subscription">View subscription</MenuItem>
+              <MenuItem id="account">View account</MenuItem>
+            </MenuGroup>
+          </Menu>
+        </header>
+      </Box>
 
       <HeroHeader
         scenario={{
