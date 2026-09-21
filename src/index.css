@@ -1,0 +1,194 @@
+/* === GLOBAL BASE === */
+:root {
+  --bg-color: #000;
+  --text-color: #00ff66;
+  --accent-color: #00ff66;
+  --title-size: 32px;
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  font-family: "Georgia", serif;
+  font-weight: 400;
+  margin: 0;
+}
+
+/* === TYPOGRAPHY === */
+
+/* Type selector */
+h1 {
+  font-weight: 600; /* semi-bold serif */
+  line-height: 1.2;
+}
+
+/* Compound selector */
+h1.title-main {
+  font-size: var(--title-size);
+}
+
+/* Descendant combinator */
+h1.title-main .title-line {
+  display: block;
+}
+
+/* Kerning rules */
+.title-line-upper {
+  text-transform: uppercase;
+  letter-spacing: 0.12em; /* Låt VERSALA ord spärras */
+}
+
+.title-line-lower {
+  letter-spacing: normal; /* undvik att spärra gemena ord */
+}
+
+/* Title hierarchy */
+.title-line-upper { font-size: 1.8rem; }
+.title-line-mid   { font-size: 1.4rem; }
+.title-line-low   { font-size: 1.2rem; }
+
+/* Equal spacing between title lines */
+.title-line + .title-line {
+  margin-top: 0.25rem;
+}
+
+/* Subtitle hierarchy */
+.subtitle {
+  margin: 0.5rem 1rem 0.25rem;
+}
+
+.subtitle-semibold {
+  font-weight: 600;
+}
+
+.subtitle-large {
+  font-size: 1.25rem; /* 4–6 pt larger than body */
+}
+
+.semititle {
+  margin: 0.25rem 1rem;
+}
+
+.semititle-cursive {
+  font-style: italic;
+  font-weight: 600;
+}
+
+/* Body text */
+.body-text {
+  font-size: 0.95rem;
+  margin: 0.5rem 1rem 0.75rem;
+}
+
+/* Half tab */
+.half-tab {
+  padding-left: 0.5rem;
+}
+
+/* === MODULES === */
+.module {
+  border: 1px solid #fff;
+  border-radius: 4px;
+  margin: 0 1rem;
+  padding: 0.75rem 0 1rem;
+  background-color: rgba(0, 0, 0, 0.9);
+}
+
+/* === TABLE RULES === */
+.data-table {
+  width: 100%;
+  margin: 0.75rem 1rem;
+  border-collapse: collapse;
+  table-layout: fixed;
+  border-spacing: 0;
+  empty-cells: show;
+}
+
+.data-table th,
+.data-table td {
+  border: 1px solid #fff;
+  padding: 0.4rem;
+  text-align: left;
+}
+
+.table-caption {
+  caption-side: top;
+  font-size: 0.9rem;
+  margin-bottom: 0.25rem;
+}
+
+/* Demo table */
+.demo-table {
+  width: 100%;
+  margin: 0.75rem 1rem;
+  border-collapse: separate;
+  border-spacing: 4px;
+  table-layout: fixed;
+  empty-cells: show;
+}
+
+.demo-table th,
+.demo-table td {
+  border: 1px solid #fff;
+  padding: 0.4rem;
+}
+
+.table-caption-bottom {
+  caption-side: bottom;
+  margin-top: 0.25rem;
+}
+
+/* === SPRITE === */
+.sprite {
+  width: 32px;
+  height: 32px;
+  background-image: url("/sprite.png");
+  background-repeat: no-repeat;
+}
+
+.sprite-empty {
+  background-position: 0 0;
+}
+
+/* === TOOLTIP === */
+.tooltip {
+  position: fixed;
+  border: 1px solid var(--accent-color);
+  padding: 0.25rem 0.5rem;
+  font-size: 0.8rem;
+  max-width: 220px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease-out;
+  z-index: 10;
+}
+
+/* Spotlight line */
+.spotlight-line {
+  position: fixed;
+  width: 2px;
+  background-color: var(--accent-color);
+  height: 0;
+  opacity: 0;
+  z-index: 9;
+}
+
+.btn {
+  background-color: var(--accent-color);
+  color: #000;
+  border: 1px solid #fff;
+  font-family: "Georgia", serif;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  padding: 0.5rem 0.75rem;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+
+/* === RESPONSIVE === */
+@media (min-width: 768px) {
+  .module {
+    margin: 0.75rem 1rem;
+  }
+}
