@@ -33,3 +33,18 @@ export function fmtCurrency(value, decimals = 0) {
 export function fmtPct(value, decimals = 2) {
     return `${(value * 100).toFixed(decimals)}%`;
 }
+
+export function goldValue(amount, currencyPerOunce) {
+  const ounces = currencyPerOunce > 0 ? amount / currencyPerOunce : 0;
+
+  return {
+    ounces,
+    grams: ounces * 31.1034768,
+  };
+}
+
+export function fmtNum(value, decimals = 2) {
+  return new Intl.NumberFormat("en-US", {
+    maximumFractionDigits: decimals,
+  }).format(value);
+}
