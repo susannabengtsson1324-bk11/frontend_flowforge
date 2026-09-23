@@ -1,0 +1,94 @@
+import { useState } from "react";
+import { Lock, LogIn as LogInIcon, Mail, Loader2 } from "lucide-react";
+import AuthLayout from "../components/AuthLayout.jsx";
+import GoogleIcon from "../components/GoogleIcon.jsx";
+import Logotype from "../assets/Logotype.svg";
+
+export default function LogIn({ onLogin, onForgotPassword }) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    setLoading(true);
+
+    await new Promise((resolve) => setTimeout(resolve, 500));
+
+    setLoading(false);
+    onLogin?.();
+  }
+
+  return (
+    <AuthLayout
+      logo={Logotype}
+      icon={LogInIcon}
+      title="Welcome back"
+      subtitle="Log in to your account"
+      footer={<span>© 2026 FlowForge</span>}
+    >
+      <form onSubmit={handleSubmit}>
+        <label htmlFor="login-email">Email</label>
+
+        <div className="auth-input-with-icon">
+          <Mail size={16} aria-hidden="true" />
+          <input
+            id="login-email"
+            type="email"
+            autoComplete="email"
+            autoFocus
+            placeholder="you@example.com"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            required
+          />
+        </div>
+
+        <div className="auth-password-label">
+          <label htmlFor="login-password">Password</label>
+
+          <button
+            type="button"
+            className="auth-back-link"
+            onClick={onForgotPassword}
+          >
+            Forgot password?
+          </button>
+        </div>
+
+        <div className="auth-input-with-icon">
+          <Lock size={16} aria-hidden="true" />
+          <input
+            id="login-password"
+            type="password"
+            autoComplete="current-password"
+            placeholder="Your password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            required
+          />
+        </div>
+
+        <button type="submit" className="auth-submit" disabled={loading}>
+          {loading ? (
+            <>
+              <Loader2 size={16} className="auth-spinner" />
+              Logging in...
+            </>
+          ) : (
+            "Log in"
+          )}
+        </button>
+      </form>
+
+      <div className="auth-divider" aria-hidden="true">
+        <span>or</span>
+      </div>
+
+      <button type="button" className="auth-google">
+        <GoogleIcon />
+        <span>Continue with Google</span>
+      </button>
+    </AuthLayout>
+  );
+}

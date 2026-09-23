@@ -3,7 +3,6 @@ import { mockUser } from "./mockUser.js";
 
 import {
   Box,
-  Button,
   Menu,
   MenuDivider,
   MenuGroup,
@@ -15,7 +14,7 @@ import {
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from "./components/UI/accordion.jsx";
+} from "./components/UI/Accordion.jsx";
 
 import LanguageSwitcher from "./components/languageswitcher.jsx";
 import AppearanceControls from "./components/appearancecontrols.jsx";
@@ -24,14 +23,15 @@ import EmptyState from "./components/emptystate.jsx";
 import DataTable from "./components/datatable.jsx";
 import TableDemo from "./components/tabledemo.jsx";
 import TypographyDemo from "./components/typographydemo.jsx";
-import AuthLayout from "./components/AuthLayout.jsx";
 import CapitalStudio from "./components/CapitalStudio.jsx";
 import CashFlowTimeline from "./components/CashFlowTimeline.jsx";
 import GoldCurrencyStrip from "./components/GoldCurrencyStrip.jsx";
-import GoogleIcon from "./components/GoogleIcon.jsx";
 import HeroHeader from "./components/HeroHeader.jsx";
 import LoanAmortizationChart from "./components/LoanAmortizationChart.jsx";
+
+import OAuthConsent from "./pages/OAuthConsent.jsx";
 import ForgotPassword from "./pages/ForgotPassword.jsx";
+import LogIn from "./pages/LogIn.jsx";
 import Logotype from "./assets/Logotype.svg";
 
 function App() {
@@ -77,7 +77,7 @@ function App() {
   }, [theme]);
 
   useEffect(() => {
-    const green = Math.min(255, 100 + accent);
+    const green = Math.min(255, 100 + Number(accent));
 
     document.documentElement.style.setProperty(
       "--accent-color",
@@ -92,6 +92,14 @@ function App() {
     );
   }, [titleSize]);
 
+  const pathname = window.location.pathname;
+  const isOAuthConsent =
+    pathname === "/oauth-consent" || pathname === "/oauth/consent";
+
+  if (isOAuthConsent) {
+    return <OAuthConsent />;
+  }
+
   if (!signedIn && authPage === "forgot-password") {
     return (
       <ForgotPassword
@@ -102,68 +110,10 @@ function App() {
 
   if (!signedIn) {
     return (
-      <AuthLayout
-        logo={Logotype}
-        title="Welcome back"
-        subtitle="Sign in to your FlowForge account"
-        footer={
-          <span>
-            © 2026 FlowForge
-          </span>
-        }
-      >
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            setSignedIn(true);
-          }}
-        >
-          <fieldset className="form-section">
-            <legend>Account details</legend>
-
-            <label htmlFor="email">Email</label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              placeholder="you@example.com"
-              autoComplete="email"
-              required
-            />
-
-            <label htmlFor="password">Password</label>
-            <input
-              id="password"
-              name="password"
-              type="password"
-              placeholder="Your password"
-              autoComplete="current-password"
-              required
-            />
-
-            <button
-              type="button"
-              className="auth-back-link"
-              onClick={() => setAuthPage("forgot-password")}
-            >
-              Forgot password?
-            </button>
-          </fieldset>
-
-          <fieldset className="form-section">
-            <legend>Sign-in options</legend>
-
-            <button className="auth-submit" type="submit">
-              Sign in
-            </button>
-
-            <button className="auth-google" type="button">
-              <GoogleIcon />
-              <span>Continue with Google</span>
-            </button>
-          </fieldset>
-        </form>
-      </AuthLayout>
+      <LogIn
+        onLogin={() => setSignedIn(true)}
+        onForgotPassword={() => setAuthPage("forgot-password")}
+      />
     );
   }
 
@@ -184,11 +134,11 @@ function App() {
           borderRadius: "medium",
         }}
         style={{
+          position: "relative",
+          zIndex: 100,
           width: "100%",
           minWidth: 0,
           boxSizing: "border-box",
-          position: "relative",
-          zIndex: 100,
           backgroundColor: "#000",
         }}
       >
@@ -253,22 +203,23 @@ function App() {
 
           <Menu
             trigger={
-              <Button
+              <span
                 style={{
-                  flex: "0 0 auto",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
                   padding: "4px 7px",
                   color: "#fff",
                   background: "transparent",
                   border: "0.5px solid rgba(245, 245, 240, 0.6)",
                   borderRadius: "4px",
-                  cursor: "pointer",
                   fontSize: "0.7rem",
                   fontWeight: "bold",
                   whiteSpace: "nowrap",
                 }}
               >
                 Menu
-              </Button>
+              </span>
             }
           >
             <MenuGroup title="Actions">

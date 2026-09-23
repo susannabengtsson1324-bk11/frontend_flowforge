@@ -245,6 +245,37 @@ textarea::placeholder {
    Authentication components
    ========================================================================== */
 
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.5rem 0;
+  color: var(--muted-color);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--border-color);
+}
+
+.auth-error {
+  padding: 0.75rem;
+  color: #ff6b6b;
+  background: rgba(255, 0, 0, 0.1);
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.auth-password-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
 .auth-layout {
   display: flex;
   align-items: center;
@@ -397,16 +428,50 @@ textarea::placeholder {
   font-size: 0.8rem;
 }
 
+.auth-input-with-icon input {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-height: 2.5rem;
+  padding-left: 2.5rem;
+  color: #111;
+  background: #fff;
+  caret-color: #111;
+  -webkit-text-fill-color: #111;
+}
+
+.auth-input-with-icon svg {
+  z-index: 2;
+}
+
+.auth-input-with-icon input[type="password"] {
+  color: #111;
+  letter-spacing: 0.08em;
+  -webkit-text-fill-color: #111;
+}
+
 .auth-input-with-icon {
   position: relative;
   display: flex;
   align-items: center;
+  width: 100%;
 }
 
 .auth-input-with-icon svg {
   position: absolute;
   left: 0.75rem;
   color: var(--muted-color);
+  pointer-events: none;
+}
+
+.auth-input-with-icon > svg {
+  position: absolute;
+  z-index: 3;
+  left: 0.75rem;
+  width: 1rem;
+  height: 1rem;
+  color: #333;
+  stroke: #333;
   pointer-events: none;
 }
 
@@ -422,6 +487,77 @@ textarea::placeholder {
   to {
     transform: rotate(360deg);
   }
+}
+
+.auth-submit {
+  color: #000;
+  background: #fff;
+  border: 1px solid #fff;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.auth-submit:hover:not(:disabled) {
+  color: #000;
+  background: var(--accent-color);
+  border-color: var(--accent-color);
+}
+
+/* ==========================================================================
+   Pages url(pages/OAuthConsent.jsx)
+   ========================================================================== */
+
+   .auth-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1.5rem 0;
+  color: var(--muted-color);
+}
+
+.oauth-intro {
+  margin: 0 0 0.75rem;
+  color: var(--white);
+}
+
+.oauth-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.oauth-tools li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+}
+
+.oauth-tools span {
+  color: var(--muted-color);
+  font-size: 0.85rem;
+}
+
+.oauth-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.oauth-actions button {
+  flex: 1;
+}
+
+.oauth-actions .auth-google,
+.oauth-actions .auth-submit {
+  min-height: 3rem;
 }
 
 /* ==========================================================================

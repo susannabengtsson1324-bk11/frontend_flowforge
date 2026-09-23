@@ -3,6 +3,7 @@ import { loanSchedule, fmtCurrency } from "../lib/finance.js";
 
 export default function LoanAmortizationChart({ loan }) {
   const [selectedYear, setSelectedYear] = useState(1);
+  const [hoveredYear, setHoveredYear] = useState(null);
 
   const yearly = useMemo(() => {
     const { rows } = loanSchedule(
@@ -36,6 +37,7 @@ export default function LoanAmortizationChart({ loan }) {
   }, [loan]);
 
   const selected = yearly.find((item) => item.year === selectedYear);
+  const hovered = yearly.find((item) => item.year === hoveredYear);
 
   const chart = useMemo(() => {
     const width = 900;
@@ -53,10 +55,8 @@ export default function LoanAmortizationChart({ loan }) {
     );
     const maxBalance = Math.max(loan.principal, 1);
     const gap = chartWidth / Math.max(yearly.length, 1);
-    const barWidth = Math.max(
-      8,
-      Math.min(26, gap * 0.62),
-    );
+    const barWidth = Math.max(8, Math.min(26, gap * 0.62));
+    const baseline = top + chartHeight;
 
     const bars = yearly.map((item, index) => {
       const x = left + index * gap + (gap - barWidth) / 2;
@@ -65,7 +65,6 @@ export default function LoanAmortizationChart({ loan }) {
       const interestHeight =
         (item.interest / maxPayment) * chartHeight;
       const totalHeight = principalHeight + interestHeight;
-      const baseline = top + chartHeight;
 
       return {
         ...item,
@@ -89,7 +88,7 @@ export default function LoanAmortizationChart({ loan }) {
       top,
       chartWidth,
       chartHeight,
-      baseline: top + chartHeight,
+      baseline,
       bars,
     };
   }, [loan.principal, yearly]);
@@ -107,6 +106,28 @@ export default function LoanAmortizationChart({ loan }) {
   const selectYear = (year) => {
     setSelectedYear(year);
   };
+
+  const showDatatip = (year) => {
+    setHoveredYear(year);
+  };
+
+  const hideDatatip = () => {
+    setHoveredYear(null);
+  };
+
+  const tooltipBar = chart.bars.find(
+    (item) => item.year === hoveredYear,
+  );
+
+  const tooltipWidth = 190;
+  const tooltipHeight = 96;
+  const tooltipX = tooltipBar
+    ? Math.min(
+        Math.max(tooltipBar.centerX - tooltipWidth / 2, chart.left),
+        chart.left + chart.chartWidth - tooltipWidth,
+      )
+    : 0;
+  const tooltipY = 8;
 
   return (
     <section className="min-w-0 rounded-xl border border-border glass shadow-soft">
@@ -180,6 +201,7 @@ export default function LoanAmortizationChart({ loan }) {
           onKeyDown={(event) => {
             if (event.key === "Escape") {
               setSelectedYear(null);
+              hideDatatip();
             }
           }}
         >
@@ -225,10 +247,18 @@ export default function LoanAmortizationChart({ loan }) {
                 aria-label={`Select year ${item.year}`}
                 className="cursor-pointer"
                 onClick={() => selectYear(item.year)}
+                onMouseEnter={() => showDatatip(item.year)}
+                onMouseLeave={hideDatatip}
+                onFocus={() => showDatatip(item.year)}
+                onBlur={hideDatatip}
                 onKeyDown={(event) => {
                   if (event.key === "Enter" || event.key === " ") {
                     event.preventDefault();
                     selectYear(item.year);
+                  }
+
+                  if (event.key === "Escape") {
+                    hideDatatip();
                   }
                 }}
               >
@@ -236,7 +266,6 @@ export default function LoanAmortizationChart({ loan }) {
                   {`Year ${item.year}: payment ${fmtCurrency(item.payment, 0)}, principal ${fmtCurrency(item.principal, 0)}, interest ${fmtCurrency(item.interest, 0)}, balance ${fmtCurrency(item.balance, 0)}`}
                 </title>
 
-                {/* Larger invisible hit area */}
                 <rect
                   x={item.x - 6}
                   y={chart.top}
@@ -289,6 +318,64 @@ export default function LoanAmortizationChart({ loan }) {
               </g>
             );
           })}
+
+          {hovered && tooltipBar && (
+            <g
+              pointerEvents="none"
+              transform={`translate(${tooltipX}, ${tooltipY})`}
+            >
+              <rect
+                width={tooltipWidth}
+                height={tooltipHeight}
+                rx="6"
+                fill="#050505"
+                stroke="currentColor"
+                strokeWidth="1"
+                className="text-border"
+                opacity="0.96"
+              />
+
+              <text
+                x="10"
+                y="18"
+                className="fill-foreground text-[11px] font-semibold"
+              >
+                Year {hovered.year}
+              </text>
+
+              <text
+                x="10"
+                y="38"
+                className="fill-muted-foreground text-[10px]"
+              >
+                Payment: {fmtCurrency(hovered.payment, 0)}
+              </text>
+
+              <text
+                x="10"
+                y="55"
+                className="fill-success text-[10px]"
+              >
+                Principal: {fmtCurrency(hovered.principal, 0)}
+              </text>
+
+              <text
+                x="10"
+                y="72"
+                className="fill-primary text-[10px]"
+              >
+                Interest: {fmtCurrency(hovered.interest, 0)}
+              </text>
+
+              <text
+                x="10"
+                y="89"
+                className="fill-foreground text-[10px]"
+              >
+                Balance: {fmtCurrency(hovered.balance, 0)}
+              </text>
+            </g>
+          )}
         </svg>
       </div>
     </section>
