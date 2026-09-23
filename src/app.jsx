@@ -10,6 +10,13 @@ import {
   MenuItem,
 } from "./components/UI/Menu.jsx";
 
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "./components/UI/accordion.jsx";
+
 import LanguageSwitcher from "./components/languageswitcher.jsx";
 import AppearanceControls from "./components/appearancecontrols.jsx";
 import RequestBuilder from "./components/requestbuilder.jsx";
@@ -279,6 +286,15 @@ function App() {
       <CapitalStudio />
 
       <LoanAmortizationChart loan={loan} />
+
+      <Accordion type="single" collapsible>
+      <AccordionItem value="loan">
+      <AccordionTrigger>Loan details</AccordionTrigger>
+      <AccordionContent>
+      Principal, interest, and remaining balance information.
+      </AccordionContent>
+      </AccordionItem>
+      </Accordion>
 
       <CashFlowTimeline
         cashflows={cashflows}
