@@ -2,7 +2,8 @@ import { createContext, useContext, useEffect, useRef, useState } from "react";
 
 const MenuContext = createContext(null);
 
-const fontFamily = '"Bludhaven_Regular", sans-serif';
+const fontFamily = '"Literaturnaya", sans-serif';
+const fontWeight = 400;
 const borderColor = "rgba(245, 245, 240, 0.6)";
 
 export function Box({ css = {}, style, children, ...props }) {
@@ -15,7 +16,7 @@ export function Box({ css = {}, style, children, ...props }) {
     padding: css.padding === "medium" ? "16px" : css.padding,
     borderRadius:
       css.borderRadius === "medium" ? "8px" : css.borderRadius,
-    fontFamily,
+    fontFamily,fontWeight,
     ...style,
   };
 
@@ -34,7 +35,7 @@ export function Button({ children, type = "button", style, ...props }) {
       style={{
         maxWidth: "100%",
         minHeight: "30px",
-        fontFamily,
+        fontFamily,fontWeight,
         ...style,
       }}
     >
@@ -78,7 +79,7 @@ export function Menu({ trigger, children, ...props }) {
           position: "relative",
           display: "inline-block",
           maxWidth: "100%",
-          fontFamily,
+          fontFamily,fontWeight,
           ...props.style,
         }}
       >
@@ -96,6 +97,7 @@ export function Menu({ trigger, children, ...props }) {
             background: "transparent",
             border: 0,
             fontFamily,
+            fontWeight,
           }}
         >
           {trigger}
@@ -119,7 +121,7 @@ export function Menu({ trigger, children, ...props }) {
               border: `0.5px solid ${borderColor}`,
               borderRadius: "4px",
               boxShadow: "0 4px 12px rgba(0, 0, 0, 0.4)",
-              fontFamily,
+              fontFamily,fontWeight,
               fontSize: "0.8rem",
             }}
           >
@@ -140,6 +142,7 @@ export function MenuGroup({ title, children }) {
             padding: "0.25rem 0.3rem",
             color: "#00ff66",
             fontSize: "0.75rem",
+            fontWeight,
           }}
         >
           {title}
@@ -194,7 +197,8 @@ export function MenuItem({
         border: 0,
         textAlign: "left",
         fontFamily,
-        fontSize: "inherit",
+        fontWeight,
+        fontSize: "0.8rem",
         cursor: disabled ? "not-allowed" : "pointer",
         opacity: disabled ? 0.4 : 1,
         ...style,

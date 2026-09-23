@@ -106,11 +106,10 @@ export default function CashFlowTimeline({
               >
                 <div className="flex flex-col items-center">
                   <div
-                    className={`w-3.5 h-3.5 rotate-45 rounded-[3px] border-2 ${
-                      isOutflow
+                    className={`w-3.5 h-3.5 rotate-45 rounded-[3px] border-2 ${isOutflow
                         ? "border-destructive bg-destructive/20"
                         : "border-success bg-success/20"
-                    }`}
+                      }`}
                   />
 
                   <div className="mt-2 px-1.5 py-0.5 rounded-md border border-border bg-background text-mono-data text-[9px] whitespace-nowrap">

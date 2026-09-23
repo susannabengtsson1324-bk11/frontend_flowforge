@@ -7,8 +7,16 @@
 /* -------------------------------------------------------------------------- */
 
 @font-face {
-  font-family: "Bludhaven_Regular";
-  src: url("./assets/Bludhaven_Regular.otf") format("opentype");
+  font-family: "Literaturnaya";
+  src: url("./assets/Literaturnaya%20Book.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Briqusion";
+  src: url("./assets/Briqusion.otf") format("opentype");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -19,19 +27,30 @@
   --text-color: #00ff66;
   --accent-color: #00ff66;
   --title-size: clamp(1.75rem, 8vw, 2rem);
-  --font-family: "Bludhaven_Regular", sans-serif;
   --muted-color: rgba(255, 255, 255, 0.7);
   --border-color: rgba(245, 245, 240, 0.6);
   --surface-color: #111;
   --white: #fff;
   --black: #000;
+  --font-family: "Literaturnaya", sans-serif;
+  --title-font-family: "Briqusion", var(--font-family), sans-serif;
 
   color: var(--text-color);
   background-color: var(--bg-color);
   font-family: var(--font-family);
-  font-synthesis: none;
   font-weight: 400;
+  font-synthesis: none;
   text-rendering: optimizeLegibility;
+}
+
+html,
+body,
+button,
+input,
+textarea,
+select {
+  font-family: var(--font-family);
+  font-weight: 400;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -59,6 +78,7 @@ body {
   color: var(--text-color);
   background-color: var(--bg-color);
   font-family: var(--font-family);
+  font-weight: 600;
 }
 
 img,
@@ -110,6 +130,23 @@ h1 {
 /* -------------------------------------------------------------------------- */
 /* Typography                                                                 */
 /* -------------------------------------------------------------------------- */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.title-main,
+.title-line,
+.auth-header h1 {
+  font-family: var(--title-font-family);
+  font-weight: 400;
+}
+
+h1 {
+  line-height: 1.2;
+}
 
 h1.title-main {
   font-size: var(--title-size);
@@ -293,6 +330,7 @@ textarea::placeholder {
   width: 100%;
   min-height: 100vh;
   padding: 1rem;
+  font-family: "Briqusion", var(--font-family), sans-serif;
 }
 
 .auth-container {
