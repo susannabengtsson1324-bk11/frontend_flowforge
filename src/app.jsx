@@ -31,10 +31,12 @@ import GoldCurrencyStrip from "./components/GoldCurrencyStrip.jsx";
 import GoogleIcon from "./components/GoogleIcon.jsx";
 import HeroHeader from "./components/HeroHeader.jsx";
 import LoanAmortizationChart from "./components/LoanAmortizationChart.jsx";
+import ForgotPassword from "./pages/ForgotPassword.jsx";
 import Logotype from "./assets/Logotype.svg";
 
 function App() {
   const [signedIn, setSignedIn] = useState(false);
+  const [authPage, setAuthPage] = useState("login");
   const [theme, setTheme] = useState("dark");
   const [accent, setAccent] = useState(70);
   const [titleSize, setTitleSize] = useState(32);
@@ -90,13 +92,25 @@ function App() {
     );
   }, [titleSize]);
 
+  if (!signedIn && authPage === "forgot-password") {
+    return (
+      <ForgotPassword
+        onBackToLogin={() => setAuthPage("login")}
+      />
+    );
+  }
+
   if (!signedIn) {
     return (
       <AuthLayout
         logo={Logotype}
         title="Welcome back"
         subtitle="Sign in to your FlowForge account"
-        footer="© 2026 FlowForge"
+        footer={
+          <span>
+            © 2026 FlowForge
+          </span>
+        }
       >
         <form
           onSubmit={(event) => {
@@ -126,6 +140,14 @@ function App() {
               autoComplete="current-password"
               required
             />
+
+            <button
+              type="button"
+              className="auth-back-link"
+              onClick={() => setAuthPage("forgot-password")}
+            >
+              Forgot password?
+            </button>
           </fieldset>
 
           <fieldset className="form-section">
@@ -201,18 +223,18 @@ function App() {
               }}
             />
 
-      <span
-        aria-hidden="true"
-        style={{
-        alignSelf: "center",
-        width: "2px",
-        height: "clamp(32px, 7vw, 56px)",
-        flex: "0 0 auto",
-        backgroundColor: "#00ff66",
-        borderRadius: "999px",
-        opacity: 0.95,
-      }}
-    />
+            <span
+              aria-hidden="true"
+              style={{
+                alignSelf: "center",
+                width: "2px",
+                height: "clamp(32px, 7vw, 56px)",
+                flex: "0 0 auto",
+                backgroundColor: "#00ff66",
+                borderRadius: "999px",
+                opacity: 0.95,
+              }}
+            />
 
             <span
               style={{
@@ -288,12 +310,12 @@ function App() {
       <LoanAmortizationChart loan={loan} />
 
       <Accordion type="single" collapsible>
-      <AccordionItem value="loan">
-      <AccordionTrigger>Loan details</AccordionTrigger>
-      <AccordionContent>
-      Principal, interest, and remaining balance information.
-      </AccordionContent>
-      </AccordionItem>
+        <AccordionItem value="loan">
+          <AccordionTrigger>Loan details</AccordionTrigger>
+          <AccordionContent>
+            Principal, interest, and remaining balance information.
+          </AccordionContent>
+        </AccordionItem>
       </Accordion>
 
       <CashFlowTimeline

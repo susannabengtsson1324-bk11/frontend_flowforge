@@ -1,3 +1,4 @@
+
 export default function AuthLayout({
   icon: Icon,
   logo,
@@ -8,24 +9,32 @@ export default function AuthLayout({
 }) {
   return (
     <main className="auth-layout">
-      <section className="auth-container">
+      <section className="auth-container" aria-labelledby="auth-title">
         <header className="auth-header">
-          <div className="auth-icon">
+          <div className="auth-icon" aria-hidden={logo ? undefined : true}>
             {logo ? (
-              <img src={logo} alt="FlowForge" className="auth-logo" />
-            ) : (
+              <img
+                src={logo}
+                alt="FlowForge"
+                className="auth-logo"
+              />
+            ) : Icon ? (
               <Icon size={28} aria-hidden="true" />
-            )}
+            ) : null}
           </div>
 
-          <h1>{title}</h1>
+          <h1 id="auth-title">{title}</h1>
 
           {subtitle && <p>{subtitle}</p>}
         </header>
 
         <div className="auth-card">{children}</div>
 
-        {footer && <p className="auth-footer">{footer}</p>}
+        {footer && (
+          <footer className="auth-footer">
+            {footer}
+          </footer>
+        )}
       </section>
     </main>
   );

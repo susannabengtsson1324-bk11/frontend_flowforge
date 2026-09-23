@@ -2,9 +2,9 @@
 @tailwind components;
 @tailwind utilities;
 
-/* -------------------------------------------------------------------------- */
-/* Fonts and theme                                                            */
-/* -------------------------------------------------------------------------- */
+/* ==========================================================================
+   Theme and fonts
+   ========================================================================== */
 
 @font-face {
   font-family: "Literaturnaya";
@@ -24,38 +24,27 @@
 
 :root {
   --bg-color: #000;
+  --surface-color: #111;
   --text-color: #00ff66;
   --accent-color: #00ff66;
-  --title-size: clamp(1.75rem, 8vw, 2rem);
   --muted-color: rgba(255, 255, 255, 0.7);
   --border-color: rgba(245, 245, 240, 0.6);
-  --surface-color: #111;
   --white: #fff;
   --black: #000;
+  --title-size: clamp(1.75rem, 8vw, 2rem);
   --font-family: "Literaturnaya", sans-serif;
   --title-font-family: "Briqusion", var(--font-family), sans-serif;
 
   color: var(--text-color);
-  background-color: var(--bg-color);
+  background: var(--bg-color);
   font-family: var(--font-family);
-  font-weight: 400;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
 
-html,
-body,
-button,
-input,
-textarea,
-select {
-  font-family: var(--font-family);
-  font-weight: 400;
-}
-
-/* -------------------------------------------------------------------------- */
-/* Reset and base                                                             */
-/* -------------------------------------------------------------------------- */
+/* ==========================================================================
+   Base
+   ========================================================================== */
 
 *,
 *::before,
@@ -63,29 +52,19 @@ select {
   box-sizing: border-box;
 }
 
-html {
+html,
+body {
   min-width: 320px;
   min-height: 100%;
+  margin: 0;
   overflow-x: hidden;
-  background-color: var(--bg-color);
+  background: var(--bg-color);
 }
 
 body {
-  min-width: 320px;
-  min-height: 100vh;
-  margin: 0;
-  overflow-x: hidden;
   color: var(--text-color);
-  background-color: var(--bg-color);
   font-family: var(--font-family);
-  font-weight: 600;
-}
-
-img,
-svg {
-  display: block;
-  max-width: 100%;
-  height: auto;
+  font-weight: 400;
 }
 
 button,
@@ -105,10 +84,17 @@ button:disabled {
   opacity: 0.45;
 }
 
+img,
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
 main {
   width: 100%;
-  max-width: 100%;
   min-width: 0;
+  max-width: 100%;
   padding: 0.75rem;
 }
 
@@ -122,14 +108,17 @@ p {
   margin-top: 0;
 }
 
-h1 {
-  font-weight: 400;
-  line-height: 1.2;
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
 }
 
-/* -------------------------------------------------------------------------- */
-/* Typography                                                                 */
-/* -------------------------------------------------------------------------- */
+/* ==========================================================================
+   Typography
+   ========================================================================== */
 
 h1,
 h2,
@@ -144,7 +133,8 @@ h6,
   font-weight: 400;
 }
 
-h1 {
+h1,
+.auth-header h1 {
   line-height: 1.2;
 }
 
@@ -153,7 +143,7 @@ h1.title-main {
   overflow-wrap: anywhere;
 }
 
-h1.title-main .title-line {
+.title-line {
   display: block;
 }
 
@@ -179,12 +169,12 @@ h1.title-main .title-line {
   margin: 0.5rem 0.25rem 0.25rem;
 }
 
-.subtitle-semibold {
-  font-weight: 400;
-}
-
 .subtitle-large {
   font-size: 1.1rem;
+}
+
+.subtitle-semibold {
+  font-weight: 400;
 }
 
 .semititle {
@@ -204,19 +194,289 @@ h1.title-main .title-line {
   padding-left: 0.5rem;
 }
 
-/* -------------------------------------------------------------------------- */
-/* Modules and tables                                                         */
-/* -------------------------------------------------------------------------- */
+/* ==========================================================================
+   Shared controls
+   ========================================================================== */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.25rem;
+  padding: 0.5rem 0.75rem;
+  color: var(--black);
+  background: var(--accent-color);
+  border: 1px solid var(--accent-color);
+  border-radius: 4px;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--white);
+  border-color: var(--white);
+}
+
+input,
+textarea,
+select {
+  display: block;
+  width: 100%;
+  min-height: 2.25rem;
+  padding: 0.5rem 1rem;
+  color: var(--black);
+  background: var(--white);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+}
+
+textarea {
+  min-height: 6rem;
+  resize: vertical;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #666;
+  opacity: 1;
+}
+
+/* ==========================================================================
+   Authentication components
+   ========================================================================== */
+
+.auth-layout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 100vh;
+  padding: 1rem;
+  font-family: var(--title-font-family);
+}
+
+.auth-container {
+  width: 100%;
+  max-width: 26rem;
+}
+
+.auth-header {
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+.auth-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-bottom: 1rem;
+}
+
+.auth-logo {
+  display: block;
+  width: 25%;
+  max-width: 25%;
+  height: auto;
+}
+
+.auth-header h1 {
+  margin-bottom: 0.5rem;
+  color: var(--text-color);
+  font-size: clamp(1.6rem, 8vw, 2rem);
+}
+
+.auth-header p,
+.auth-footer {
+  color: var(--muted-color);
+}
+
+.auth-card {
+  width: 100%;
+  padding: 1.25rem;
+  background: var(--black);
+  border: 1px solid var(--border-color);
+  border-radius: 0.5rem;
+}
+
+.auth-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.form-section {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.form-section + .form-section {
+  margin-top: 1rem;
+}
+
+.form-section legend {
+  width: 100%;
+  margin-bottom: 0.75rem;
+  padding: 0;
+  color: var(--text-color);
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.form-section label,
+.auth-card label {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--white);
+}
+
+.form-section input,
+.form-section textarea,
+.form-section select {
+  margin-bottom: 0.75rem;
+}
+
+.auth-card button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.65rem 1rem;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.auth-submit {
+  color: var(--black);
+  background: var(--accent-color);
+  border: 1px solid var(--accent-color);
+}
+
+.auth-google {
+  gap: 0.5rem;
+  color: var(--white);
+  background: transparent;
+  border: 1px solid var(--border-color);
+}
+
+.auth-google:hover:not(:disabled) {
+  color: var(--black);
+  background: var(--accent-color);
+  border-color: var(--accent-color);
+}
+
+.auth-google svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.auth-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  width: auto !important;
+  min-height: auto !important;
+  padding: 0 !important;
+  color: var(--accent-color);
+  background: transparent;
+  border: 0;
+  font-size: 0.8rem;
+}
+
+.auth-back-link:hover {
+  text-decoration: underline;
+}
+
+.auth-footer {
+  margin-top: 1.25rem;
+  text-align: center;
+  font-size: 0.8rem;
+}
+
+.auth-input-with-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.auth-input-with-icon svg {
+  position: absolute;
+  left: 0.75rem;
+  color: var(--muted-color);
+  pointer-events: none;
+}
+
+.auth-input-with-icon input {
+  padding-left: 2.5rem;
+}
+
+.auth-spinner {
+  animation: auth-spin 0.8s linear infinite;
+}
+
+@keyframes auth-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ==========================================================================
+   Shared modules and cards
+   ========================================================================== */
 
 .module {
   width: 100%;
   margin: 0.75rem 0;
   padding: 0.75rem 0.5rem 1rem;
   overflow: hidden;
-  background-color: rgba(0, 0, 0, 0.9);
+  background: rgba(0, 0, 0, 0.9);
   border: 1px solid var(--white);
   border-radius: 4px;
 }
+
+/* ==========================================================================
+   Accordion
+   ========================================================================== */
+
+.accordion {
+  width: 100%;
+  margin: 1rem 0;
+  border-top: 1px solid var(--border-color);
+}
+
+.accordion-item {
+  border-bottom: 1px solid var(--border-color);
+}
+
+.accordion-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 1rem 0;
+  color: var(--white);
+  background: transparent;
+  border: 0;
+  text-align: left;
+}
+
+.accordion-trigger:hover {
+  color: var(--accent-color);
+}
+
+.accordion-content {
+  padding: 0 0 1rem;
+  color: var(--muted-color);
+  font-size: 0.9rem;
+}
+
+/* ==========================================================================
+   Tables
+   ========================================================================== */
 
 .data-table,
 .demo-table {
@@ -258,228 +518,14 @@ h1.title-main .title-line {
   margin-top: 0.25rem;
 }
 
-/* -------------------------------------------------------------------------- */
-/* Buttons                                                                    */
-/* -------------------------------------------------------------------------- */
-
-button:focus-visible,
-input:focus-visible,
-textarea:focus-visible,
-select:focus-visible {
-  outline: 2px solid var(--accent-color);
-  outline-offset: 2px;
-}
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 2.25rem;
-  padding: 0.5rem 0.75rem;
-  color: var(--black);
-  background-color: var(--accent-color);
-  border: 1px solid var(--accent-color);
-  border-radius: 4px;
-  font-family: var(--font-family);
-  font-weight: 400;
-  letter-spacing: 0.05em;
-}
-
-.btn:hover:not(:disabled) {
-  background-color: var(--white);
-  border-color: var(--white);
-}
-
-/* -------------------------------------------------------------------------- */
-/* Form controls                                                              */
-/* -------------------------------------------------------------------------- */
-
-input,
-textarea,
-select {
-  display: block;
-  width: 100%;
-  min-height: 2.25rem;
-  padding: 0.5rem 1rem;
-  color: var(--black);
-  background-color: var(--white);
-  border: 1px solid var(--border-color);
-  border-radius: 4px;
-  font-family: var(--font-family);
-}
-
-textarea {
-  min-height: 6rem;
-  resize: vertical;
-}
-
-input::placeholder,
-textarea::placeholder {
-  color: #666;
-  opacity: 1;
-}
-
-/* -------------------------------------------------------------------------- */
-/* Authentication                                                             */
-/* -------------------------------------------------------------------------- */
-
-.auth-layout {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: 100vh;
-  padding: 1rem;
-  font-family: "Briqusion", var(--font-family), sans-serif;
-}
-
-.auth-container {
-  width: 100%;
-  max-width: 26rem;
-}
-
-.auth-header {
-  margin-bottom: 2rem;
-  text-align: center;
-}
-
-.auth-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  margin-bottom: 1rem;
-  padding: 0;
-  background: transparent;
-}
-
-.auth-logo {
-  display: block;
-  width: 25%;
-  max-width: 25%;
-  height: auto;
-  object-fit: contain;
-}
-
-.auth-header h1 {
-  margin-bottom: 0.5rem;
-  color: var(--text-color);
-  font-size: clamp(1.6rem, 8vw, 2rem);
-}
-
-.auth-header p,
-.auth-footer {
-  color: var(--muted-color);
-}
-
-.auth-card {
-  width: 100%;
-  padding: 1.25rem;
-  background-color: var(--black);
-  border: 1px solid var(--border-color);
-  border-radius: 0.5rem;
-}
-
-.auth-card form {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-/* Accessible form groups */
-.form-section {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.form-section + .form-section {
-  margin-top: 1rem;
-}
-
-.form-section legend {
-  width: 100%;
-  margin-bottom: 0.75rem;
-  padding: 0;
-  color: var(--text-color);
-  font-size: 0.85rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.form-section label,
-.auth-card label {
-  display: block;
-  margin-bottom: 0.35rem;
-  color: var(--white);
-}
-
-.form-section input,
-.form-section textarea,
-.form-section select {
-  margin-bottom: 0.75rem;
-}
-
-.form-section button + button {
-  margin-top: 0.75rem;
-}
-
-.auth-card button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: 2.5rem;
-  padding: 0.65rem 1rem;
-  line-height: 1.2;
-  text-align: center;
-  white-space: normal;
-}
-
-.auth-submit {
-  color: var(--black);
-  background-color: var(--accent-color);
-  border: 1px solid var(--accent-color);
-}
-
-.auth-google {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  color: var(--white);
-  background-color: transparent;
-  border: 1px solid var(--border-color);
-}
-
-.auth-google:hover:not(:disabled) {
-  color: var(--black);
-  background-color: var(--accent-color);
-  border-color: var(--accent-color);
-}
-
-.auth-google svg {
-  width: 1.1rem;
-  height: 1.1rem;
-  flex: 0 0 auto;
-}
-
-.auth-footer {
-  margin-top: 1.25rem;
-  text-align: center;
-  font-size: 0.8rem;
-}
-
-/* -------------------------------------------------------------------------- */
-/* Utility graphics                                                           */
-/* -------------------------------------------------------------------------- */
+/* ==========================================================================
+   Utility graphics
+   ========================================================================== */
 
 .sprite {
   width: 32px;
   height: 32px;
-  background-image: url("/sprite.png");
-  background-repeat: no-repeat;
+  background: url("/sprite.png") no-repeat;
 }
 
 .sprite-empty {
@@ -504,13 +550,13 @@ textarea::placeholder {
   z-index: 9;
   width: 2px;
   height: 0;
-  background-color: var(--accent-color);
+  background: var(--accent-color);
   opacity: 0;
 }
 
-/* -------------------------------------------------------------------------- */
-/* Responsive layout                                                          */
-/* -------------------------------------------------------------------------- */
+/* ==========================================================================
+   Responsive layout
+   ========================================================================== */
 
 @media (min-width: 480px) {
   main {
@@ -541,10 +587,7 @@ textarea::placeholder {
     padding-inline: 0.75rem;
   }
 
-  .subtitle {
-    margin-inline: 1rem;
-  }
-
+  .subtitle,
   .semititle,
   .body-text {
     margin-inline: 1rem;
