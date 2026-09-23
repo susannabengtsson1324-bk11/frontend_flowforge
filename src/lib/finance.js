@@ -48,3 +48,61 @@ export function fmtNum(value, decimals = 2) {
     maximumFractionDigits: decimals,
   }).format(value);
 }
+
+export function loanSchedule(
+  principal,
+  annualRate,
+  years,
+  frequency = 12,
+) {
+  const safePrincipal = Math.max(Number(principal) || 0, 0);
+  const safeRate = Math.max(Number(annualRate) || 0, 0);
+  const safeYears = Math.max(Number(years) || 0, 0);
+  const safeFrequency = Math.max(Number(frequency) || 1, 1);
+
+  const periods = Math.round(safeYears * safeFrequency);
+  const periodRate = safeRate / safeFrequency;
+
+  if (periods === 0) {
+    return { rows: [], totals: { principal: 0, interest: 0, payment: 0 } };
+  }
+
+  const payment =
+    periodRate === 0
+      ? safePrincipal / periods
+      : (safePrincipal * periodRate) /
+        (1 - (1 + periodRate) ** -periods);
+
+  let balance = safePrincipal;
+  const rows = [];
+
+  for (let period = 1; period <= periods; period += 1) {
+    const interest = balance * periodRate;
+    const principalPaid =
+      period === periods
+        ? balance
+        : Math.min(payment - interest, balance);
+
+    const actualPayment = principalPaid + interest;
+    balance = Math.max(balance - principalPaid, 0);
+
+    rows.push({
+      period,
+      payment: actualPayment,
+      principal: principalPaid,
+      interest,
+      balance,
+    });
+  }
+
+  const totals = rows.reduce(
+    (total, row) => ({
+      principal: total.principal + row.principal,
+      interest: total.interest + row.interest,
+      payment: total.payment + row.payment,
+    }),
+    { principal: 0, interest: 0, payment: 0 },
+  );
+
+  return { rows, totals };
+}

@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { Mail } from "lucide-react";
 import { mockUser } from "./mockUser.js";
 
 import {
@@ -24,6 +23,7 @@ import CashFlowTimeline from "./components/CashFlowTimeline.jsx";
 import GoldCurrencyStrip from "./components/GoldCurrencyStrip.jsx";
 import GoogleIcon from "./components/GoogleIcon.jsx";
 import HeroHeader from "./components/HeroHeader.jsx";
+import LoanAmortizationChart from "./components/LoanAmortizationChart.jsx";
 import Logotype from "./assets/Logotype.svg";
 
 function App() {
@@ -38,6 +38,13 @@ function App() {
     { t: 10, amount: 15000 },
   ]);
 
+  const loan = {
+    principal: 250000,
+    annualRate: 0.055,
+    years: 20,
+    frequency: 12,
+  };
+
   const gold = {
     spotUSD: 2650.75,
     asOf: new Date().toISOString(),
@@ -51,12 +58,12 @@ function App() {
   useEffect(() => {
     document.documentElement.style.setProperty(
       "--bg-color",
-      theme === "dark" ? "#000" : "#f5f5f5"
+      theme === "dark" ? "#000" : "#f5f5f5",
     );
 
     document.documentElement.style.setProperty(
       "--text-color",
-      theme === "dark" ? "#00ff66" : "#003300"
+      theme === "dark" ? "#00ff66" : "#003300",
     );
   }, [theme]);
 
@@ -65,14 +72,14 @@ function App() {
 
     document.documentElement.style.setProperty(
       "--accent-color",
-      `rgb(0, ${green}, 102)`
+      `rgb(0, ${green}, 102)`,
     );
   }, [accent]);
 
   useEffect(() => {
     document.documentElement.style.setProperty(
       "--title-size",
-      `${titleSize}px`
+      `${titleSize}px`,
     );
   }, [titleSize]);
 
@@ -84,42 +91,50 @@ function App() {
         subtitle="Sign in to your FlowForge account"
         footer="© 2026 FlowForge"
       >
-  <form
-    onSubmit={(event) => {
-      event.preventDefault();
-      setSignedIn(true);
-    }}
-  >
-    <label htmlFor="email">Email</label>
-    <input
-      id="email"
-      name="email"
-      type="email"
-      placeholder="you@example.com"
-      autoComplete="email"
-      required
-    />
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            setSignedIn(true);
+          }}
+        >
+          <fieldset className="form-section">
+            <legend>Account details</legend>
 
-    <label htmlFor="password">Password</label>
-    <input
-      id="password"
-      name="password"
-      type="password"
-      placeholder="Your password"
-      autoComplete="current-password"
-      required
-    />
+            <label htmlFor="email">Email</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              placeholder="you@example.com"
+              autoComplete="email"
+              required
+            />
 
-    <button className="auth-submit" type="submit">
-      Sign in
-    </button>
+            <label htmlFor="password">Password</label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              placeholder="Your password"
+              autoComplete="current-password"
+              required
+            />
+          </fieldset>
 
-    <button className="auth-google" type="button">
-      <GoogleIcon />
-      <span>Continue with Google</span>
-    </button>
-  </form>
-</AuthLayout>
+          <fieldset className="form-section">
+            <legend>Sign-in options</legend>
+
+            <button className="auth-submit" type="submit">
+              Sign in
+            </button>
+
+            <button className="auth-google" type="button">
+              <GoogleIcon />
+              <span>Continue with Google</span>
+            </button>
+          </fieldset>
+        </form>
+      </AuthLayout>
     );
   }
 
@@ -179,24 +194,26 @@ function App() {
               }}
             />
 
-            <span
-              aria-hidden="true"
-              style={{
-                width: "1px",
-                height: "12px",
-                flex: "0 0 auto",
-                backgroundColor: "var(--text-color)",
-                opacity: 0.7,
-              }}
-            />
+      <span
+        aria-hidden="true"
+        style={{
+        alignSelf: "center",
+        width: "2px",
+        height: "clamp(32px, 7vw, 56px)",
+        flex: "0 0 auto",
+        backgroundColor: "#00ff66",
+        borderRadius: "999px",
+        opacity: 0.95,
+      }}
+    />
 
             <span
               style={{
                 minWidth: 0,
                 overflow: "hidden",
-                color: "var(--accent-color)",
                 color: "#fff",
                 fontSize: "0.75rem",
+                lineHeight: 1.2,
                 whiteSpace: "nowrap",
                 textOverflow: "ellipsis",
               }}
@@ -260,6 +277,8 @@ function App() {
       />
 
       <CapitalStudio />
+
+      <LoanAmortizationChart loan={loan} />
 
       <CashFlowTimeline
         cashflows={cashflows}
