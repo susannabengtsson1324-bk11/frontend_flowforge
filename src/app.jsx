@@ -40,11 +40,11 @@ import CashFlowTimeline from "./components/CashFlowTimeline.jsx";
 import GoldCurrencyStrip from "./components/GoldCurrencyStrip.jsx";
 import HeroHeader from "./components/HeroHeader.jsx";
 import LoanAmortizationChart from "./components/LoanAmortizationChart.jsx";
-
 import OAuthConsent from "./pages/OAuthConsent.jsx";
 import ForgotPassword from "./pages/ForgotPassword.jsx";
 import LogIn from "./pages/LogIn.jsx";
 import Logotype from "./assets/Logotype.svg";
+import { Alert, AlertTitle, AlertDescription } from "./components/UI/alert.jsx";
 
 function App() {
   const [signedIn, setSignedIn] = useState(false);
@@ -316,6 +316,11 @@ function App() {
       </AlertDialog>
 
       <GoldCurrencyStrip gold={gold} amount={10000} currencyCode="SEK" />
+
+      <Alert variant="destructive">
+        <AlertTitle>Something went wrong</AlertTitle>
+        <AlertDescription>Please try again.</AlertDescription>
+      </Alert>
 
       <CapitalStudio />
 
