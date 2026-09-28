@@ -4,7 +4,9 @@ export default function tabledemo() {
       <h2 className="subtitle subtitle-semibold">Table layout demo</h2>
 
       <table className="demo-table">
-        <caption className="table-caption-bottom">Demo table with empty cells</caption>
+        <caption className="table-caption-bottom">
+          Demo table with empty cells
+        </caption>
         <thead>
           <tr>
             <th>Type</th>
@@ -26,5 +28,5 @@ export default function tabledemo() {
         </tbody>
       </table>
     </section>
-  )
+  );
 }

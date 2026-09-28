@@ -68,17 +68,21 @@ function Accordion({
 }
 
 const AccordionItem = forwardRef(
-  ({ value, className = "", children, ...props }, ref) => (
-    <AccordionItemContext.Provider value={{ value }}>
-      <div
-        ref={ref}
-        className={`border-b border-border ${className}`}
-        {...props}
-      >
-        {children}
-      </div>
-    </AccordionItemContext.Provider>
-  ),
+  ({ value, className = "", children, ...props }, ref) => {
+    const contentId = useId();
+
+    return (
+      <AccordionItemContext.Provider value={{ value, contentId }}>
+        <div
+          ref={ref}
+          className={`border-b border-border ${className}`}
+          {...props}
+        >
+          {children}
+        </div>
+      </AccordionItemContext.Provider>
+    );
+  },
 );
 
 AccordionItem.displayName = "AccordionItem";
@@ -145,9 +149,4 @@ const AccordionContent = forwardRef(
 
 AccordionContent.displayName = "AccordionContent";
 
-export {
-  Accordion,
-  AccordionItem,
-  AccordionTrigger,
-  AccordionContent,
-};
+export { Accordion, AccordionItem, AccordionTrigger, AccordionContent };

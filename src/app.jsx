@@ -1,13 +1,9 @@
-import { useEffect, useState } from "react";
 import { mockUser } from "./mockUser.js";
-
-import {
-  Box,
-  Menu,
-  MenuDivider,
-  MenuGroup,
-  MenuItem,
-} from "./components/UI/Menu.jsx";
+import { AspectRatio } from "./components/UI/AspectRatio.jsx";
+import { useEffect, useState } from "react";
+import { Avatar, AvatarFallback } from "./components/UI/avatar.jsx";
+import Logotype from "./assets/Logotype.svg";
+import ProfileMini from "./assets/Frame.svg";
 
 import {
   Accordion,
@@ -18,33 +14,39 @@ import {
 
 import {
   AlertDialog,
-  AlertDialogTrigger,
-  AlertDialogContent,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogDescription,
-  AlertDialogFooter,
   AlertDialogAction,
   AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
 } from "./components/UI/alertbox.jsx";
+import { Alert, AlertDescription, AlertTitle } from "./components/UI/alert.jsx";
+import {
+  Box,
+  Menu,
+  MenuDivider,
+  MenuGroup,
+  MenuItem,
+} from "./components/UI/Menu.jsx";
 
-import LanguageSwitcher from "./components/languageswitcher.jsx";
 import AppearanceControls from "./components/appearancecontrols.jsx";
-import RequestBuilder from "./components/requestbuilder.jsx";
-import EmptyState from "./components/emptystate.jsx";
-import DataTable from "./components/datatable.jsx";
-import TableDemo from "./components/tabledemo.jsx";
-import TypographyDemo from "./components/typographydemo.jsx";
 import CapitalStudio from "./components/CapitalStudio.jsx";
 import CashFlowTimeline from "./components/CashFlowTimeline.jsx";
+import DataTable from "./components/datatable.jsx";
+import EmptyState from "./components/emptystate.jsx";
 import GoldCurrencyStrip from "./components/GoldCurrencyStrip.jsx";
 import HeroHeader from "./components/HeroHeader.jsx";
+import LanguageSwitcher from "./components/languageswitcher.jsx";
 import LoanAmortizationChart from "./components/LoanAmortizationChart.jsx";
-import OAuthConsent from "./pages/OAuthConsent.jsx";
+import RequestBuilder from "./components/requestbuilder.jsx";
+import TableDemo from "./components/tabledemo.jsx";
+import TypographyDemo from "./components/typographydemo.jsx";
 import ForgotPassword from "./pages/ForgotPassword.jsx";
 import LogIn from "./pages/LogIn.jsx";
-import Logotype from "./assets/Logotype.svg";
-import { Alert, AlertTitle, AlertDescription } from "./components/UI/alert.jsx";
+import OAuthConsent from "./pages/OAuthConsent.jsx";
 
 function App() {
   const [signedIn, setSignedIn] = useState(false);
@@ -82,7 +84,6 @@ function App() {
       "--bg-color",
       theme === "dark" ? "#000" : "#f5f5f5",
     );
-
     document.documentElement.style.setProperty(
       "--text-color",
       theme === "dark" ? "#00ff66" : "#003300",
@@ -173,7 +174,7 @@ function App() {
           >
             <img
               src={Logotype}
-              alt="FlowForge"
+              alt="FlowForge logo"
               style={{
                 display: "block",
                 width: "clamp(30px, 10vw, 48px)",
@@ -185,27 +186,38 @@ function App() {
             <span
               aria-hidden="true"
               style={{
-                alignSelf: "center",
                 width: "2px",
                 height: "clamp(32px, 7vw, 56px)",
                 flex: "0 0 auto",
                 backgroundColor: "#00ff66",
                 borderRadius: "999px",
-                opacity: 0.95,
               }}
             />
 
-            <span
+            <Avatar
               style={{
-                minWidth: 0,
-                overflow: "hidden",
-                color: "#fff",
-                fontSize: "0.75rem",
-                lineHeight: 1.2,
-                whiteSpace: "nowrap",
-                textOverflow: "ellipsis",
+                width: "44px",
+                height: "44px",
+                padding: "5px",
+                border: "1px solid #00ff66",
+                backgroundColor: "#fff",
+                boxSizing: "border-box",
               }}
             >
+              <AvatarFallback style={{ backgroundColor: "#fff" }}>
+                <img
+                  src={ProfileMini}
+                  alt="Profile"
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "contain",
+                  }}
+                />
+              </AvatarFallback>
+            </Avatar>
+
+            <span style={{ color: "#fff", fontSize: "0.75rem" }}>
               Welcome, {mockUser.name}
             </span>
           </div>
@@ -312,15 +324,15 @@ function App() {
               Continue
             </AlertDialogAction>
           </AlertDialogFooter>
+
+          <Alert variant="destructive">
+            <AlertTitle>Something went wrong</AlertTitle>
+            <AlertDescription>Please try again.</AlertDescription>
+          </Alert>
         </AlertDialogContent>
       </AlertDialog>
 
       <GoldCurrencyStrip gold={gold} amount={10000} currencyCode="SEK" />
-
-      <Alert variant="destructive">
-        <AlertTitle>Something went wrong</AlertTitle>
-        <AlertDescription>Please try again.</AlertDescription>
-      </Alert>
 
       <CapitalStudio />
 
@@ -333,6 +345,14 @@ function App() {
         compounding="annual"
         maxT={20}
       />
+
+      <AspectRatio ratio={16 / 9}>
+        <img
+          src={Logotype}
+          alt="FlowForge logo"
+          style={{ width: "100%", height: "100%", objectFit: "contain" }}
+        />
+      </AspectRatio>
 
       <TypographyDemo />
 
