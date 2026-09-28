@@ -14,7 +14,19 @@ import {
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from "./components/UI/Accordion.jsx";
+} from "./components/UI/accordion.jsx";
+
+import {
+  AlertDialog,
+  AlertDialogTrigger,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogAction,
+  AlertDialogCancel,
+} from "./components/UI/alertbox.jsx";
 
 import LanguageSwitcher from "./components/languageswitcher.jsx";
 import AppearanceControls from "./components/appearancecontrols.jsx";
@@ -37,6 +49,7 @@ import Logotype from "./assets/Logotype.svg";
 function App() {
   const [signedIn, setSignedIn] = useState(false);
   const [authPage, setAuthPage] = useState("login");
+  const [openAccordion, setOpenAccordion] = useState("");
   const [theme, setTheme] = useState("dark");
   const [accent, setAccent] = useState(70);
   const [titleSize, setTitleSize] = useState(32);
@@ -101,11 +114,7 @@ function App() {
   }
 
   if (!signedIn && authPage === "forgot-password") {
-    return (
-      <ForgotPassword
-        onBackToLogin={() => setAuthPage("login")}
-      />
-    );
+    return <ForgotPassword onBackToLogin={() => setAuthPage("login")} />;
   }
 
   if (!signedIn) {
@@ -235,6 +244,39 @@ function App() {
               <MenuItem id="subscription">View subscription</MenuItem>
               <MenuItem id="account">View account</MenuItem>
             </MenuGroup>
+
+            <MenuDivider />
+
+            <div className="literaturnaya-accordion">
+              <Accordion
+                type="single"
+                collapsible
+                value={openAccordion}
+                onValueChange={setOpenAccordion}
+              >
+                <AccordionItem value="principal">
+                  <AccordionTrigger>Principal</AccordionTrigger>
+                  <AccordionContent>
+                    Initial loan amount: ${loan.principal.toLocaleString()}.
+                  </AccordionContent>
+                </AccordionItem>
+
+                <AccordionItem value="interest">
+                  <AccordionTrigger>Interest</AccordionTrigger>
+                  <AccordionContent>
+                    Annual interest rate: {(loan.annualRate * 100).toFixed(2)}%.
+                  </AccordionContent>
+                </AccordionItem>
+
+                <AccordionItem value="balance">
+                  <AccordionTrigger>Remaining balance</AccordionTrigger>
+                  <AccordionContent>
+                    View the amortization chart below to see how the balance
+                    changes over the loan term.
+                  </AccordionContent>
+                </AccordionItem>
+              </Accordion>
+            </div>
           </Menu>
         </header>
       </Box>
@@ -242,32 +284,42 @@ function App() {
       <HeroHeader
         scenario={{
           subtitle: "Evaluate investment decisions",
-          description:
-            "Explore how timing and compounding affect capital.",
+          description: "Explore how timing and compounding affect capital.",
         }}
         npvValue={5000}
         ear={0.0725}
         compounding="annual"
       />
 
-      <GoldCurrencyStrip
-        gold={gold}
-        amount={10000}
-        currencyCode="SEK"
-      />
+      <AlertDialog>
+        <AlertDialogTrigger asChild>
+          <button type="button" className="auth-submit">
+            Show alert dialog
+          </button>
+        </AlertDialogTrigger>
+
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirm action</AlertDialogTitle>
+            <AlertDialogDescription>
+              This is a demo alert dialog. Choose an option to continue.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={() => console.log("Confirmed")}>
+              Continue
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <GoldCurrencyStrip gold={gold} amount={10000} currencyCode="SEK" />
 
       <CapitalStudio />
 
       <LoanAmortizationChart loan={loan} />
-
-      <Accordion type="single" collapsible>
-        <AccordionItem value="loan">
-          <AccordionTrigger>Loan details</AccordionTrigger>
-          <AccordionContent>
-            Principal, interest, and remaining balance information.
-          </AccordionContent>
-        </AccordionItem>
-      </Accordion>
 
       <CashFlowTimeline
         cashflows={cashflows}

@@ -610,6 +610,11 @@ textarea::placeholder {
   font-size: 0.9rem;
 }
 
+.literaturnaya-accordion,
+.literaturnaya-accordion * {
+  font-family: "Literaturnaya", Georgia, serif !important;
+}
+
 /* ==========================================================================
    Tables
    ========================================================================== */
@@ -691,6 +696,100 @@ textarea::placeholder {
 }
 
 /* ==========================================================================
+    Alert dialog
+   ========================================================================== */
+
+.ff-alert-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgb(0 0 0 / 80%);
+}
+
+.ff-alert-content {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 1001;
+  display: grid;
+  width: min(100% - 2rem, 32rem);
+  gap: 1rem;
+  padding: 1.5rem;
+  color: var(--text-color, #00ff66);
+  background: var(--bg-color, #000);
+  border: 1px solid var(--accent-color, #00ff66);
+  border-radius: 8px;
+  box-shadow: 0 16px 48px rgb(0 0 0 / 50%);
+  transform: translate(-50%, -50%);
+}
+
+.ff-alert-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ff-alert-title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.ff-alert-description {
+  margin: 0;
+  color: var(--muted-color, #aaa);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.ff-alert-footer {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.5rem;
+}
+
+.ff-alert-button {
+  min-height: 2.75rem;
+  padding: 0.625rem 1rem;
+  border: 1px solid var(--accent-color, #00ff66);
+  border-radius: 4px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ff-alert-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.ff-alert-action {
+  color: #000;
+  background: var(--accent-color, #00ff66);
+}
+
+.ff-alert-action:hover:not(:disabled) {
+  background: #fff;
+  border-color: #fff;
+}
+
+.ff-alert-cancel {
+  color: var(--text-color, #00ff66);
+  background: transparent;
+}
+
+.ff-alert-cancel:hover:not(:disabled) {
+  color: #000;
+  background: #fff;
+  border-color: #fff;
+}
+
+.ff-alert-button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+
+/* ==========================================================================
    Responsive layout
    ========================================================================== */
 
@@ -718,6 +817,13 @@ textarea::placeholder {
     padding: 1.5rem;
   }
 
+  @media (min-width: 640px) {
+  .ff-alert-footer {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+}
+
   .module {
     margin: 0.75rem 1rem;
     padding-inline: 0.75rem;
@@ -733,3 +839,4 @@ textarea::placeholder {
     letter-spacing: 0.12em;
   }
 }
+

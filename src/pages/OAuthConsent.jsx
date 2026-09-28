@@ -11,6 +11,7 @@ export default function OAuthConsent() {
   const [decided, setDecided] = useState("");
   const [error, setError] = useState("");
   const [reconnect, setReconnect] = useState("");
+  const [openAccordion, setOpenAccordion] = useState("");
 
   useEffect(() => {
     async function loadConsentInfo() {
