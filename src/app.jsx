@@ -23,6 +23,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "./components/UI/alertbox.jsx";
+
 import { Alert, AlertDescription, AlertTitle } from "./components/UI/alert.jsx";
 import {
   Box,
@@ -55,6 +56,14 @@ function App() {
   const [theme, setTheme] = useState("dark");
   const [accent, setAccent] = useState(70);
   const [titleSize, setTitleSize] = useState(32);
+  const [presenceHovered, setPresenceHovered] = useState(false);
+  const [presenceStatus, setPresenceStatus] = useState("online");
+
+  const presence = {
+    online: { label: "Online", color: "#00ff66" },
+    inactive: { label: "Inactive", color: "#ffcc00" },
+    offline: { label: "Offline", color: "#ff3333" },
+  }[presenceStatus] ?? { label: "Offline", color: "#ff3333" };
 
   const [cashflows, setCashflows] = useState([
     { t: 0, amount: -10000 },
@@ -219,6 +228,49 @@ function App() {
 
             <span style={{ color: "#fff", fontSize: "0.75rem" }}>
               Welcome, {mockUser.name}
+            </span>
+            <span
+              onMouseEnter={() => setPresenceHovered(true)}
+              onMouseLeave={() => setPresenceHovered(false)}
+              onFocus={() => setPresenceHovered(true)}
+              onBlur={() => setPresenceHovered(false)}
+              tabIndex={0}
+              style={{
+                position: "relative",
+                display: "inline-flex",
+                cursor: "default",
+              }}
+            >
+              <span
+                aria-label={presence.label}
+                role="img"
+                style={{
+                  width: "8px",
+                  height: "8px",
+                  borderRadius: "50%",
+                  backgroundColor: presence.color,
+                }}
+              />
+              {presenceHovered && (
+                <span
+                  role="tooltip"
+                  style={{
+                    position: "absolute",
+                    top: "14px",
+                    left: "50%",
+                    transform: "translateX(-50%)",
+                    padding: "4px 8px",
+                    borderRadius: "4px",
+                    backgroundColor: "#222",
+                    color: "#00ff66",
+                    fontSize: "9px",
+                    whiteSpace: "nowrap",
+                    zIndex: 10,
+                  }}
+                >
+                  {presence.label}
+                </span>
+              )}
             </span>
           </div>
 
