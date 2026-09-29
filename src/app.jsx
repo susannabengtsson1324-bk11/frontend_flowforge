@@ -3,6 +3,7 @@ import { mockUser } from "./mockUser.js";
 import { AspectRatio } from "./components/UI/AspectRatio.jsx";
 import { Button } from "./components/UI/button.jsx";
 import { Checkbox } from "./components/UI/checkbox.jsx";
+import { useForm } from "react-hook-form";
 import {
   Accordion,
   AccordionContent,
@@ -97,6 +98,17 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "./components/UI/drawer.jsx";
+
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "./components/UI/form.jsx";
+
 import AppearanceControls from "./components/appearancecontrols.jsx";
 import CapitalStudio from "./components/CapitalStudio.jsx";
 import CashFlowTimeline from "./components/CashFlowTimeline.jsx";
@@ -131,6 +143,16 @@ function App() {
   const [presenceHovered, setPresenceHovered] = useState(false);
   const [calendarHovered, setCalendarHovered] = useState(false);
   const [calendarOpen, setCalendarOpen] = useState(false);
+
+  const form = useForm({
+    defaultValues: {
+      email: "",
+    },
+  });
+
+  const onSubmit = (values) => {
+    console.log("Submitted:", values);
+  };
 
   const presence = {
     online: { label: "Online", color: "#00ff66" },
@@ -749,6 +771,38 @@ function App() {
       </AspectRatio>
 
       <TypographyDemo />
+
+      <section className="module">
+        <h2 className="subtitle subtitle-large">Example form</h2>
+
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)}>
+            <FormField
+              control={form.control}
+              name="email"
+              rules={{
+                required: "Email is required",
+              }}
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Email</FormLabel>
+                  <FormControl>
+                    <input
+                      type="email"
+                      placeholder="you@example.com"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormDescription>Enter your email address.</FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <Button type="submit">Submit</Button>
+          </form>
+        </Form>
+      </section>
 
       <AppearanceControls
         theme={theme}
