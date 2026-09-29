@@ -51,6 +51,14 @@ import {
   CardContent,
 } from "./components/UI/card.jsx";
 
+// ...existing code...
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselPrevious,
+  CarouselNext,
+} from "./components/UI/carousel.jsx";
 
 import AppearanceControls from "./components/appearancecontrols.jsx";
 import CapitalStudio from "./components/CapitalStudio.jsx";
@@ -484,6 +492,19 @@ function App() {
       </AlertDialog>
 
       <GoldCurrencyStrip gold={gold} amount={10000} currencyCode="SEK" />
+
+      <Carousel aria-label="Scenario options" opts={{ loop: false }}>
+        <CarouselContent>
+          <CarouselItem>
+            <Card>{/* Scenario content */}</Card>
+          </CarouselItem>
+          <CarouselItem>
+            <Card>{/* Another scenario */}</Card>
+          </CarouselItem>
+        </CarouselContent>
+        <CarouselPrevious />
+        <CarouselNext />
+      </Carousel>
 
       <CapitalStudio />
 

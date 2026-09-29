@@ -389,6 +389,98 @@ textarea::placeholder {
 }
 
 /* ==========================================================================
+   carousel component
+   ========================================================================== */
+
+.flowforge-carousel {
+  position: relative;
+  min-width: 0;
+  color: var(--text-color, #00ff66);
+}
+
+.flowforge-carousel__viewport {
+  overflow: hidden;
+}
+
+.flowforge-carousel__track {
+  display: flex;
+  margin-left: -0.75rem;
+  touch-action: pan-y pinch-zoom;
+}
+
+.flowforge-carousel__track[data-orientation="vertical"] {
+  height: 100%;
+  flex-direction: column;
+  margin: 0;
+  touch-action: pan-x pinch-zoom;
+}
+
+.flowforge-carousel__slide {
+  min-width: 0;
+  flex: 0 0 100%;
+  padding-left: 0.75rem;
+}
+
+.flowforge-carousel__slide[data-orientation="vertical"] {
+  flex-basis: 100%;
+  padding: 0 0 0.75rem;
+}
+
+.flowforge-carousel__control {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  color: var(--accent-color, #00ff66);
+  background: #111;
+  border: 1px solid rgba(0, 255, 102, 0.4);
+  border-radius: 50%;
+  font: inherit;
+  cursor: pointer;
+}
+
+.flowforge-carousel__control:hover:not(:disabled) {
+  background: #1b1b1b;
+  border-color: var(--accent-color, #00ff66);
+}
+
+.flowforge-carousel__control:focus-visible {
+  outline: 2px solid var(--accent-color, #00ff66);
+  outline-offset: 2px;
+}
+
+.flowforge-carousel__control:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.flowforge-carousel__control--previous[data-orientation="horizontal"] {
+  top: 50%;
+  left: 0.25rem;
+  transform: translateY(-50%);
+}
+
+.flowforge-carousel__control--next[data-orientation="horizontal"] {
+  top: 50%;
+  right: 0.25rem;
+  transform: translateY(-50%);
+}
+
+.flowforge-carousel__control--previous[data-orientation="vertical"] {
+  top: 0.25rem;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.flowforge-carousel__control--next[data-orientation="vertical"] {
+  bottom: 0.25rem;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* ==========================================================================
    Authentication components
    ========================================================================== */
 
