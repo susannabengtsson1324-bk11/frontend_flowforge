@@ -1,10 +1,7 @@
+import { useEffect, useState } from "react";
 import { mockUser } from "./mockUser.js";
 import { AspectRatio } from "./components/UI/AspectRatio.jsx";
-import { useEffect, useState } from "react";
 import { Button } from "./components/UI/button.jsx";
-import { Calendar } from "./components/UI/calender.jsx";
-import { Badge } from "./components/UI/badge.jsx";
-import { forwardRef } from "react";
 import { Checkbox } from "./components/UI/checkbox.jsx";
 
 import {
@@ -16,8 +13,8 @@ import {
 
 import {
   Collapsible,
-  CollapsibleTrigger,
   CollapsibleContent,
+  CollapsibleTrigger,
 } from "./components/UI/collapsible.jsx";
 
 import {
@@ -33,6 +30,7 @@ import {
 } from "./components/UI/alertbox.jsx";
 
 import { Alert, AlertDescription, AlertTitle } from "./components/UI/alert.jsx";
+
 import {
   Box,
   Menu,
@@ -43,56 +41,65 @@ import {
 
 import {
   Breadcrumb,
-  BreadcrumbList,
   BreadcrumbItem,
   BreadcrumbLink,
+  BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "./components/UI/breadcrumbs.jsx";
 
 import {
   Card,
+  CardContent,
+  CardDescription,
   CardHeader,
   CardTitle,
-  CardDescription,
-  CardContent,
 } from "./components/UI/card.jsx";
 
 import {
   Carousel,
   CarouselContent,
   CarouselItem,
-  CarouselPrevious,
   CarouselNext,
+  CarouselPrevious,
 } from "./components/UI/carousel.jsx";
 
 import {
   ContextMenu,
-  ContextMenuTrigger,
+  ContextMenuCheckboxItem,
   ContextMenuContent,
   ContextMenuItem,
-  ContextMenuCheckboxItem,
   ContextMenuLabel,
   ContextMenuSeparator,
+  ContextMenuTrigger,
 } from "./components/UI/context-menue.jsx";
 
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
+
 import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
 } from "./components/UI/chart.jsx";
 
-// ...existing imports...
-
 import {
   CommandDialog,
-  CommandInput,
-  CommandList,
   CommandEmpty,
   CommandGroup,
+  CommandInput,
   CommandItem,
+  CommandList,
 } from "./components/UI/command.jsx";
+
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "./components/UI/dialog.jsx";
 
 import AppearanceControls from "./components/appearancecontrols.jsx";
 import CapitalStudio from "./components/CapitalStudio.jsx";
@@ -125,16 +132,16 @@ function App() {
   const [checkboxChecked, setCheckboxChecked] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [contextOptionEnabled, setContextOptionEnabled] = useState(false);
-
-  const presence = {
-    online: { label: "Online", color: "#00ff66" },
-    inactive: { label: "Inactive", color: "#ffcc00" },
-    offline: { label: "Offline", color: "#ff3333" },
-  }[presenceStatus] ?? { label: "Offline", color: "#ff3333" };
-
   const [presenceHovered, setPresenceHovered] = useState(false);
   const [calendarHovered, setCalendarHovered] = useState(false);
   const [calendarOpen, setCalendarOpen] = useState(false);
+
+  const presence =
+    {
+      online: { label: "Online", color: "#00ff66" },
+      inactive: { label: "Inactive", color: "#ffcc00" },
+      offline: { label: "Offline", color: "#ff3333" },
+    }[presenceStatus] ?? { label: "Offline", color: "#ff3333" };
 
   const chartData = [
     { year: 0, balance: 250000 },
@@ -172,6 +179,7 @@ function App() {
       "--bg-color",
       theme === "dark" ? "#000" : "#f5f5f5",
     );
+
     document.documentElement.style.setProperty(
       "--text-color",
       theme === "dark" ? "#00ff66" : "#003300",
@@ -225,6 +233,29 @@ function App() {
         padding: "0.75rem",
       }}
     >
+      <Dialog>
+        <DialogTrigger asChild>
+          <Button variant="outline" type="button">
+            Open dialog
+          </Button>
+        </DialogTrigger>
+
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>FlowForge dialog</DialogTitle>
+            <DialogDescription>
+              This dialog component is now available in the app.
+            </DialogDescription>
+          </DialogHeader>
+
+          <DialogFooter>
+            <DialogTrigger asChild>
+              <Button type="button">Continue</Button>
+            </DialogTrigger>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       <Box
         css={{
           backgroundColor: "surface",
@@ -303,6 +334,7 @@ function App() {
             <span style={{ color: "#fff", fontSize: "0.75rem" }}>
               Welcome, {mockUser.name}
             </span>
+
             <span
               onMouseEnter={() => setPresenceHovered(true)}
               onMouseLeave={() => setPresenceHovered(false)}
@@ -325,6 +357,7 @@ function App() {
                   backgroundColor: presence.color,
                 }}
               />
+
               {presenceHovered && (
                 <span
                   role="tooltip"
@@ -515,11 +548,9 @@ function App() {
             <CommandItem onSelect={() => setCommandOpen(false)}>
               Open dashboard
             </CommandItem>
-
             <CommandItem onSelect={() => setCommandOpen(false)}>
               Adjust capital
             </CommandItem>
-
             <CommandItem onSelect={() => setCommandOpen(false)}>
               View loan chart
             </CommandItem>
@@ -573,6 +604,7 @@ function App() {
             Illustrative balance over the loan term.
           </CardDescription>
         </CardHeader>
+
         <CardContent>
           <ChartContainer
             config={{ balance: { label: "Balance", color: "#00ff66" } }}
@@ -610,6 +642,7 @@ function App() {
             }}
           >
             Right-click this area to test the context menu.
+
             {contextOptionEnabled && (
               <p style={{ color: "var(--accent-color)", marginBottom: 0 }}>
                 Context option enabled.
