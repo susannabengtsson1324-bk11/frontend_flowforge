@@ -66,12 +66,33 @@ import {
   CarouselNext,
 } from "./components/UI/carousel.jsx";
 
+import {
+  ContextMenu,
+  ContextMenuTrigger,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuCheckboxItem,
+  ContextMenuLabel,
+  ContextMenuSeparator,
+} from "./components/UI/context-menue.jsx";
+
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
 } from "./components/UI/chart.jsx";
+
+// ...existing imports...
+
+import {
+  CommandDialog,
+  CommandInput,
+  CommandList,
+  CommandEmpty,
+  CommandGroup,
+  CommandItem,
+} from "./components/UI/command.jsx";
 
 import AppearanceControls from "./components/appearancecontrols.jsx";
 import CapitalStudio from "./components/CapitalStudio.jsx";
@@ -102,6 +123,8 @@ function App() {
   const [presenceStatus, setPresenceStatus] = useState("online");
   const [selectedDate, setSelectedDate] = useState();
   const [checkboxChecked, setCheckboxChecked] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
+  const [contextOptionEnabled, setContextOptionEnabled] = useState(false);
 
   const presence = {
     online: { label: "Online", color: "#00ff66" },
@@ -478,6 +501,32 @@ function App() {
         compounding="annual"
       />
 
+      <Button variant="outline" onClick={() => setCommandOpen(true)}>
+        Open command menu
+      </Button>
+
+      <CommandDialog open={commandOpen} onOpenChange={setCommandOpen}>
+        <CommandInput placeholder="Search actions..." />
+
+        <CommandList>
+          <CommandEmpty>No actions found.</CommandEmpty>
+
+          <CommandGroup heading="Actions">
+            <CommandItem onSelect={() => setCommandOpen(false)}>
+              Open dashboard
+            </CommandItem>
+
+            <CommandItem onSelect={() => setCommandOpen(false)}>
+              Adjust capital
+            </CommandItem>
+
+            <CommandItem onSelect={() => setCommandOpen(false)}>
+              View loan chart
+            </CommandItem>
+          </CommandGroup>
+        </CommandList>
+      </CommandDialog>
+
       <div
         style={{
           display: "flex",
@@ -547,6 +596,48 @@ function App() {
           </ChartContainer>
         </CardContent>
       </Card>
+
+      <ContextMenu>
+        <ContextMenuTrigger asChild>
+          <section
+            style={{
+              margin: "1rem 0",
+              padding: "1.5rem",
+              color: "#fff",
+              background: "#111",
+              border: "1px dashed var(--accent-color)",
+              borderRadius: "0.5rem",
+            }}
+          >
+            Right-click this area to test the context menu.
+            {contextOptionEnabled && (
+              <p style={{ color: "var(--accent-color)", marginBottom: 0 }}>
+                Context option enabled.
+              </p>
+            )}
+          </section>
+        </ContextMenuTrigger>
+
+        <ContextMenuContent>
+          <ContextMenuLabel>Scenario actions</ContextMenuLabel>
+          <ContextMenuSeparator />
+
+          <ContextMenuItem onSelect={() => console.log("Dashboard selected")}>
+            Open dashboard
+          </ContextMenuItem>
+
+          <ContextMenuItem onSelect={() => console.log("Capital selected")}>
+            Adjust capital
+          </ContextMenuItem>
+
+          <ContextMenuCheckboxItem
+            checked={contextOptionEnabled}
+            onCheckedChange={setContextOptionEnabled}
+          >
+            Enable scenario option
+          </ContextMenuCheckboxItem>
+        </ContextMenuContent>
+      </ContextMenu>
 
       <AlertDialog>
         <AlertDialogTrigger asChild>
