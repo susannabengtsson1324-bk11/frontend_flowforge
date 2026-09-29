@@ -1,9 +1,9 @@
 import { mockUser } from "./mockUser.js";
 import { AspectRatio } from "./components/UI/AspectRatio.jsx";
 import { useEffect, useState } from "react";
-import Logotype from "./assets/Logotype.svg";
-import ProfileMini from "./assets/Logotype-6.svg";
 import { Button } from "./components/UI/button.jsx";
+import { Calendar } from "./components/UI/calender.jsx";
+import { Badge } from "./components/UI/badge.jsx";
 
 import {
   Accordion,
@@ -57,6 +57,9 @@ import TypographyDemo from "./components/typographydemo.jsx";
 import ForgotPassword from "./pages/ForgotPassword.jsx";
 import LogIn from "./pages/LogIn.jsx";
 import OAuthConsent from "./pages/OAuthConsent.jsx";
+import Logotype from "./assets/Logotype.svg";
+import ProfileMini from "./assets/Logotype-6.svg";
+import CalendarButtonImage from "./assets/calender-button.png";
 
 function App() {
   const [signedIn, setSignedIn] = useState(false);
@@ -65,14 +68,18 @@ function App() {
   const [theme, setTheme] = useState("dark");
   const [accent, setAccent] = useState(70);
   const [titleSize, setTitleSize] = useState(32);
-  const [presenceHovered, setPresenceHovered] = useState(false);
   const [presenceStatus, setPresenceStatus] = useState("online");
+  const [selectedDate, setSelectedDate] = useState();
 
   const presence = {
     online: { label: "Online", color: "#00ff66" },
     inactive: { label: "Inactive", color: "#ffcc00" },
     offline: { label: "Offline", color: "#ff3333" },
   }[presenceStatus] ?? { label: "Offline", color: "#ff3333" };
+
+  const [presenceHovered, setPresenceHovered] = useState(false);
+  const [calendarHovered, setCalendarHovered] = useState(false);
+  const [calendarOpen, setCalendarOpen] = useState(false);
 
   const [cashflows, setCashflows] = useState([
     { t: 0, amount: -10000 },
@@ -360,6 +367,66 @@ function App() {
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
+
+      <div
+        className="calendar-trigger-wrap"
+        onMouseEnter={() => setCalendarHovered(true)}
+        onMouseLeave={() => setCalendarHovered(false)}
+      >
+        <button
+          type="button"
+          className="calendar-trigger"
+          aria-label={
+            selectedDate
+              ? `Selected date: ${selectedDate.toLocaleDateString()}`
+              : "Choose a date"
+          }
+          aria-expanded={calendarOpen}
+          onFocus={() => setCalendarHovered(true)}
+          onBlur={() => setCalendarHovered(false)}
+          onClick={() => setCalendarOpen((open) => !open)}
+        >
+          <img
+            src={CalendarButtonImage}
+            alt=""
+            aria-hidden="true"
+            style={{
+              display: "block",
+              width: "15px",
+              height: "15px",
+              padding: "2px",
+              backgroundColor: "#00ff66",
+              boxSizing: "content-box",
+              objectFit: "contain",
+              outline: "3px solid rgba(102, 255, 16, 0.5)",
+              borderRadius: "30%",
+            }}
+          />
+        </button>
+
+        {calendarHovered && (
+          <span
+            id="calendar-tooltip"
+            role="tooltip"
+            style={{
+              position: "absolute",
+              top: "calc(100% + 6px)",
+              left: "calc(50% + 20px)",
+              transform: "translateX(-50%)",
+              pointerEvents: "none",
+              padding: "4px 8px",
+              borderRadius: "4px",
+              backgroundColor: "#222",
+              color: "#00ff66",
+              fontSize: "9px",
+              whiteSpace: "nowrap",
+              zIndex: 10,
+            }}
+          >
+            {selectedDate ? selectedDate.toLocaleDateString() : "Choose a date"}
+          </span>
+        )}
+      </div>
 
       <HeroHeader
         scenario={{

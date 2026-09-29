@@ -194,6 +194,110 @@ h1.title-main {
 }
 
 /* ==========================================================================
+   Calender UI
+   ========================================================================== */
+
+.flowforge-calendar {
+  width: fit-content;
+  padding: 0.75rem;
+  color: var(--text-color, #00ff66);
+  background: #000;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 0.5rem;
+}
+
+.flowforge-calendar__month {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.flowforge-calendar__caption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2rem;
+}
+
+.flowforge-calendar__caption-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.flowforge-calendar__nav {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.flowforge-calendar__nav-button,
+.flowforge-calendar__day-button {
+  display: inline-grid;
+  place-items: center;
+  color: inherit;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 0.35rem;
+  cursor: pointer;
+}
+
+.flowforge-calendar__nav-button {
+  width: 2rem;
+  height: 2rem;
+}
+
+.flowforge-calendar__grid {
+  border-collapse: collapse;
+}
+
+.flowforge-calendar__weekday {
+  padding: 0.4rem;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.flowforge-calendar__day {
+  padding: 2px;
+  text-align: center;
+}
+
+.flowforge-calendar__day-button {
+  width: 2rem;
+  height: 2rem;
+}
+
+.flowforge-calendar__nav-button:hover,
+.flowforge-calendar__day-button:hover {
+  border-color: var(--accent-color, #00ff66);
+}
+
+.flowforge-calendar [aria-selected="true"] {
+  color: #000;
+  background: var(--accent-color, #00ff66);
+}
+
+.flowforge-calendar [data-today="true"]:not([aria-selected="true"]) {
+  border-color: var(--accent-color, #00ff66);
+}
+
+.flowforge-calendar [data-outside="true"],
+.flowforge-calendar [disabled] {
+  opacity: 0.45;
+}
+
+.calendar-trigger-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.calendar-trigger {
+  overflow: visible;
+}
+
+.calendar-trigger-wrap {
+  position: relative;
+}
+
+/* ==========================================================================
    Shared controls
    ========================================================================== */
 
