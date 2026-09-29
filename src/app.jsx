@@ -60,6 +60,13 @@ import {
   CarouselNext,
 } from "./components/UI/carousel.jsx";
 
+import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+} from "./components/UI/chart.jsx";
+
 import AppearanceControls from "./components/appearancecontrols.jsx";
 import CapitalStudio from "./components/CapitalStudio.jsx";
 import CashFlowTimeline from "./components/CashFlowTimeline.jsx";
@@ -98,6 +105,14 @@ function App() {
   const [presenceHovered, setPresenceHovered] = useState(false);
   const [calendarHovered, setCalendarHovered] = useState(false);
   const [calendarOpen, setCalendarOpen] = useState(false);
+
+  const chartData = [
+    { year: 0, balance: 250000 },
+    { year: 5, balance: 213000 },
+    { year: 10, balance: 164000 },
+    { year: 15, balance: 99000 },
+    { year: 20, balance: 0 },
+  ];
 
   const [cashflows, setCashflows] = useState([
     { t: 0, amount: -10000 },
@@ -458,10 +473,33 @@ function App() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Demo title</CardTitle>
-          <CardDescription>A short description of this demo.</CardDescription>
+          <CardTitle>Loan balance</CardTitle>
+          <CardDescription>
+            Illustrative balance over the loan term.
+          </CardDescription>
         </CardHeader>
-        <CardContent>{/* Existing demo content */}</CardContent>
+        <CardContent>
+          <ChartContainer
+            config={{ balance: { label: "Balance", color: "#00ff66" } }}
+            style={{ minHeight: "260px" }}
+          >
+            <AreaChart data={chartData} accessibilityLayer>
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis dataKey="year" tickFormatter={(year) => `${year}y`} />
+              <YAxis
+                tickFormatter={(value) => `$${Math.round(value / 1000)}k`}
+              />
+              <ChartTooltip content={<ChartTooltipContent />} />
+              <Area
+                dataKey="balance"
+                type="monotone"
+                stroke="var(--color-balance)"
+                fill="var(--color-balance)"
+                fillOpacity={0.18}
+              />
+            </AreaChart>
+          </ChartContainer>
+        </CardContent>
       </Card>
 
       <AlertDialog>
