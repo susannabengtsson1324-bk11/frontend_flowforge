@@ -2,7 +2,7 @@ import { mockUser } from "./mockUser.js";
 import { AspectRatio } from "./components/UI/AspectRatio.jsx";
 import { useEffect, useState } from "react";
 import Logotype from "./assets/Logotype.svg";
-import ProfileMini from "./assets/Logotype-5.svg";
+import ProfileMini from "./assets/Logotype-6.svg";
 import { Button } from "./components/UI/button.jsx";
 
 import {
@@ -218,10 +218,15 @@ function App() {
               alt="Profile"
               style={{
                 display: "block",
-                width: "20px",
-                height: "20px",
+                width: "15px",
+                height: "15px",
+                padding: "2px",
+                boxSizing: "content-box",
                 objectFit: "cover",
                 borderRadius: "30%",
+                outline: "1px solid #fff",
+                outlineOffset: "2px",
+                marginLeft: "10px",
               }}
             />
 
