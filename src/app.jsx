@@ -4,6 +4,7 @@ import { AspectRatio } from "./components/UI/AspectRatio.jsx";
 import { Button } from "./components/UI/button.jsx";
 import { Checkbox } from "./components/UI/checkbox.jsx";
 import { useForm } from "react-hook-form";
+import { Image } from "./components/UI/Image.jsx";
 import {
   Accordion,
   AccordionContent,
@@ -562,7 +563,7 @@ function App() {
         Open command menu
       </Button>
 
-      <img
+      <Image
         src={InvestmentImage}
         alt="Investment scenario"
         width="1024"
