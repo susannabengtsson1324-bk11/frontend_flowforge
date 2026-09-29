@@ -116,6 +116,12 @@ import {
   HoverCardTrigger,
 } from "./components/UI/hover-card.jsx";
 
+import {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSlot,
+} from "./components/UI/input-otp.jsx";
+
 import AppearanceControls from "./components/appearancecontrols.jsx";
 import CapitalStudio from "./components/CapitalStudio.jsx";
 import CashFlowTimeline from "./components/CashFlowTimeline.jsx";
@@ -151,6 +157,14 @@ function App() {
   const [presenceHovered, setPresenceHovered] = useState(false);
   const [calendarHovered, setCalendarHovered] = useState(false);
   const [calendarOpen, setCalendarOpen] = useState(false);
+  const [otp, setOtp] = useState("");
+  const [otpMessage, setOtpMessage] = useState("");
+
+  const verifyOtp = () => {
+    setOtpMessage(
+      otp === "123456" ? "Code verified." : "Invalid verification code.",
+    );
+  };
 
   const form = useForm({
     defaultValues: {
@@ -559,9 +573,29 @@ function App() {
         compounding="annual"
       />
 
-      <Button variant="outline" onClick={() => setCommandOpen(true)}>
-        Open command menu
+      <InputOTP
+        maxLength={6}
+        value={otp}
+        onChange={setOtp}
+        aria-label="One-time password"
+      >
+        <InputOTPGroup>
+          <InputOTPSlot index={0} />
+          <InputOTPSlot index={1} />
+          <InputOTPSlot index={2} />
+          <InputOTPSlot index={3} />
+          <InputOTPSlot index={4} />
+          <InputOTPSlot index={5} />
+        </InputOTPGroup>
+      </InputOTP>
+
+      <p>Code: {otp}</p>
+
+      <Button type="button" disabled={otp.length !== 6} onClick={verifyOtp}>
+        Verify code
       </Button>
+
+      {otpMessage && <p>{otpMessage}</p>}
 
       <Image
         src={InvestmentImage}
