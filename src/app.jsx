@@ -15,6 +15,12 @@ import {
 } from "./components/UI/accordion.jsx";
 
 import {
+  Collapsible,
+  CollapsibleTrigger,
+  CollapsibleContent,
+} from "./components/UI/collapsible.jsx";
+
+import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -59,7 +65,6 @@ import {
   CarouselPrevious,
   CarouselNext,
 } from "./components/UI/carousel.jsx";
-
 
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import {
@@ -490,6 +495,27 @@ function App() {
           Test checkbox {checkboxChecked ? "(checked)" : "(unchecked)"}
         </label>
       </div>
+
+      <Collapsible>
+        <CollapsibleTrigger asChild>
+          <Button variant="outline">Show scenario details</Button>
+        </CollapsibleTrigger>
+
+        <CollapsibleContent>
+          <Card style={{ marginTop: "0.75rem" }}>
+            <CardHeader>
+              <CardTitle>Scenario details</CardTitle>
+              <CardDescription>
+                Review the assumptions used in this scenario.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              Principal: ${loan.principal.toLocaleString()} · Rate:{" "}
+              {(loan.annualRate * 100).toFixed(2)}%
+            </CardContent>
+          </Card>
+        </CollapsibleContent>
+      </Collapsible>
 
       <Card>
         <CardHeader>
