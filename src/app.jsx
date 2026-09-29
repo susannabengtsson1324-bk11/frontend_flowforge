@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Button } from "./components/UI/button.jsx";
 import { Calendar } from "./components/UI/calender.jsx";
 import { Badge } from "./components/UI/badge.jsx";
+import { forwardRef } from "react";
 
 import {
   Accordion,
@@ -41,6 +42,15 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "./components/UI/breadcrumbs.jsx";
+
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+} from "./components/UI/card.jsx";
+
 
 import AppearanceControls from "./components/appearancecontrols.jsx";
 import CapitalStudio from "./components/CapitalStudio.jsx";
@@ -395,7 +405,7 @@ function App() {
               width: "15px",
               height: "15px",
               padding: "2px",
-              backgroundColor: "#00ff66",
+              backgroundColor: "#fff",
               boxSizing: "content-box",
               objectFit: "contain",
               outline: "3px solid rgba(102, 255, 16, 0.5)",
@@ -437,6 +447,14 @@ function App() {
         ear={0.0725}
         compounding="annual"
       />
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Demo title</CardTitle>
+          <CardDescription>A short description of this demo.</CardDescription>
+        </CardHeader>
+        <CardContent>{/* Existing demo content */}</CardContent>
+      </Card>
 
       <AlertDialog>
         <AlertDialogTrigger asChild>
