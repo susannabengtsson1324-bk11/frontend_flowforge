@@ -101,6 +101,17 @@ import {
   DialogTrigger,
 } from "./components/UI/dialog.jsx";
 
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "./components/UI/drawer.jsx";
+
 import AppearanceControls from "./components/appearancecontrols.jsx";
 import CapitalStudio from "./components/CapitalStudio.jsx";
 import CashFlowTimeline from "./components/CashFlowTimeline.jsx";
@@ -136,12 +147,11 @@ function App() {
   const [calendarHovered, setCalendarHovered] = useState(false);
   const [calendarOpen, setCalendarOpen] = useState(false);
 
-  const presence =
-    {
-      online: { label: "Online", color: "#00ff66" },
-      inactive: { label: "Inactive", color: "#ffcc00" },
-      offline: { label: "Offline", color: "#ff3333" },
-    }[presenceStatus] ?? { label: "Offline", color: "#ff3333" };
+  const presence = {
+    online: { label: "Online", color: "#00ff66" },
+    inactive: { label: "Inactive", color: "#ffcc00" },
+    offline: { label: "Offline", color: "#ff3333" },
+  }[presenceStatus] ?? { label: "Offline", color: "#ff3333" };
 
   const chartData = [
     { year: 0, balance: 250000 },
@@ -494,7 +504,7 @@ function App() {
               backgroundColor: "#fff",
               boxSizing: "content-box",
               objectFit: "contain",
-              outline: "3px solid rgba(102, 255, 16, 0.5)",
+              outline: "3px solid #66ff11",
               borderRadius: "30%",
             }}
           />
@@ -557,6 +567,29 @@ function App() {
           </CommandGroup>
         </CommandList>
       </CommandDialog>
+
+      <Drawer>
+        <DrawerTrigger asChild>
+          <Button variant="outline" type="button">
+            Open drawer
+          </Button>
+        </DrawerTrigger>
+
+        <DrawerContent>
+          <DrawerHeader>
+            <DrawerTitle>FlowForge drawer</DrawerTitle>
+            <DrawerDescription>
+              This drawer slides up from the bottom of the screen.
+            </DrawerDescription>
+          </DrawerHeader>
+
+          <DrawerFooter>
+            <DrawerClose asChild>
+              <Button type="button">Close</Button>
+            </DrawerClose>
+          </DrawerFooter>
+        </DrawerContent>
+      </Drawer>
 
       <div
         style={{
@@ -642,7 +675,6 @@ function App() {
             }}
           >
             Right-click this area to test the context menu.
-
             {contextOptionEnabled && (
               <p style={{ color: "var(--accent-color)", marginBottom: 0 }}>
                 Context option enabled.
