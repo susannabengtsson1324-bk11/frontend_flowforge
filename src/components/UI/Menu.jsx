@@ -1,27 +1,30 @@
-import { createContext, useContext, useEffect, useRef, useState } from "react";
-
-const MenuContext = createContext(null);
+import * as React from "react";
+import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
+import { Check, ChevronRight, Circle } from "lucide-react";
 
 const fontFamily = '"Literaturnaya", sans-serif';
 const fontWeight = 400;
-const borderColor = "rgba(245, 245, 240, 0.6)";
+
+const cn = (...classes) => classes.filter(Boolean).join(" ");
 
 export function Box({ css = {}, style, children, ...props }) {
-  const resolvedStyle = {
-    width: "100%",
-    minWidth: 0,
-    boxSizing: "border-box",
-    backgroundColor:
-      css.backgroundColor === "surface" ? "#111" : css.backgroundColor,
-    padding: css.padding === "medium" ? "16px" : css.padding,
-    borderRadius:
-      css.borderRadius === "medium" ? "8px" : css.borderRadius,
-    fontFamily,fontWeight,
-    ...style,
-  };
-
   return (
-    <div {...props} style={resolvedStyle}>
+    <div
+      {...props}
+      style={{
+        width: "100%",
+        minWidth: 0,
+        boxSizing: "border-box",
+        backgroundColor:
+          css.backgroundColor === "surface" ? "#111" : css.backgroundColor,
+        padding: css.padding === "medium" ? "16px" : css.padding,
+        borderRadius:
+          css.borderRadius === "medium" ? "8px" : css.borderRadius,
+        fontFamily,
+        fontWeight,
+        ...style,
+      }}
+    >
       {children}
     </div>
   );
@@ -35,7 +38,8 @@ export function Button({ children, type = "button", style, ...props }) {
       style={{
         maxWidth: "100%",
         minHeight: "30px",
-        fontFamily,fontWeight,
+        fontFamily,
+        fontWeight,
         ...style,
       }}
     >
@@ -45,100 +49,46 @@ export function Button({ children, type = "button", style, ...props }) {
 }
 
 export function Menu({ trigger, children, ...props }) {
-  const [open, setOpen] = useState(false);
-  const menuRef = useRef(null);
-
-  useEffect(() => {
-    const handlePointerDown = (event) => {
-      if (!menuRef.current?.contains(event.target)) {
-        setOpen(false);
-      }
-    };
-
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        setOpen(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handlePointerDown);
-    document.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      document.removeEventListener("mousedown", handlePointerDown);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, []);
-
   return (
-    <MenuContext.Provider value={{ close: () => setOpen(false) }}>
-      <div
-        ref={menuRef}
-        {...props}
-        style={{
-          position: "relative",
-          display: "inline-block",
-          maxWidth: "100%",
-          fontFamily,fontWeight,
-          ...props.style,
-        }}
-      >
-        <button
-          type="button"
-          aria-haspopup="menu"
-          aria-expanded={open}
-          onClick={() => setOpen((value) => !value)}
+    <DropdownMenuPrimitive.Root {...props}>
+      <DropdownMenuPrimitive.Trigger asChild>
+        {trigger}
+      </DropdownMenuPrimitive.Trigger>
+
+      <DropdownMenuPrimitive.Portal>
+        <DropdownMenuPrimitive.Content
+          align="end"
+          sideOffset={4}
           style={{
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-            maxWidth: "100%",
-            padding: "0.5rem 0.75rem",
-            background: "transparent",
-            border: 0,
+            zIndex: 1000,
+            minWidth: "7rem",
+            maxWidth: "calc(100vw - 1.5rem)",
+            padding: "0.25rem",
+            overflow: "hidden",
+            color: "#fff",
+            backgroundColor: "#111",
+            border: "0.5px solid rgba(245, 245, 240, 0.6)",
+            borderRadius: "4px",
+            boxShadow: "0 4px 12px rgba(0, 0, 0, 0.4)",
             fontFamily,
             fontWeight,
+            fontSize: "0.8rem",
           }}
         >
-          {trigger}
-        </button>
-
-        {open && (
-          <div
-            role="menu"
-            style={{
-              position: "absolute",
-              top: "calc(100% + 4px)",
-              right: 0,
-              zIndex: 1000,
-              width: "max-content",
-              minWidth: "7rem",
-              maxWidth: "calc(100vw - 1.5rem)",
-              padding: "0.25rem",
-              overflow: "hidden",
-              color: "#fff",
-              backgroundColor: "#111",
-              border: `0.5px solid ${borderColor}`,
-              borderRadius: "4px",
-              boxShadow: "0 4px 12px rgba(0, 0, 0, 0.4)",
-              fontFamily,fontWeight,
-              fontSize: "0.8rem",
-            }}
-          >
-            {children}
-          </div>
-        )}
-      </div>
-    </MenuContext.Provider>
+          {children}
+        </DropdownMenuPrimitive.Content>
+      </DropdownMenuPrimitive.Portal>
+    </DropdownMenuPrimitive.Root>
   );
 }
 
 export function MenuGroup({ title, children }) {
   return (
-    <div style={{ marginBottom: "0.25rem" }}>
+    <DropdownMenuPrimitive.Group style={{ marginBottom: "0.25rem" }}>
       {title && (
-        <div
+        <DropdownMenuPrimitive.Label
           style={{
+            display: "block",
             padding: "0.25rem 0.3rem",
             color: "#00ff66",
             fontSize: "0.75rem",
@@ -146,18 +96,17 @@ export function MenuGroup({ title, children }) {
           }}
         >
           {title}
-        </div>
+        </DropdownMenuPrimitive.Label>
       )}
 
       {children}
-    </div>
+    </DropdownMenuPrimitive.Group>
   );
 }
 
 export function MenuDivider() {
   return (
-    <div
-      aria-hidden="true"
+    <DropdownMenuPrimitive.Separator
       style={{
         height: "1px",
         margin: "0.5rem 0",
@@ -173,38 +122,104 @@ export function MenuItem({
   onAction,
   disabled = false,
   style,
+  onSelect,
   ...props
 }) {
-  const menu = useContext(MenuContext);
-
   return (
-    <button
-      type="button"
-      role="menuitem"
-      disabled={disabled}
-      onClick={() => {
-        onAction?.(id);
-        menu?.close();
-      }}
+    <DropdownMenuPrimitive.Item
       {...props}
+      disabled={disabled}
+      onSelect={(event) => {
+        onSelect?.(event);
+        onAction?.(id);
+      }}
       style={{
-        display: "block",
+        display: "flex",
+        alignItems: "center",
         width: "100%",
         minHeight: "32px",
         padding: "0.25rem 0.3rem",
         color: "#fff",
         background: "transparent",
         border: 0,
+        borderRadius: "3px",
         textAlign: "left",
         fontFamily,
         fontWeight,
         fontSize: "0.8rem",
         cursor: disabled ? "not-allowed" : "pointer",
         opacity: disabled ? 0.4 : 1,
+        outline: "none",
         ...style,
       }}
     >
       {children}
-    </button>
+    </DropdownMenuPrimitive.Item>
   );
+}
+
+export const DropdownMenu = DropdownMenuPrimitive.Root;
+export const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger;
+export const DropdownMenuContent = DropdownMenuPrimitive.Content;
+export const DropdownMenuPortal = DropdownMenuPrimitive.Portal;
+export const DropdownMenuGroup = DropdownMenuPrimitive.Group;
+export const DropdownMenuSub = DropdownMenuPrimitive.Sub;
+export const DropdownMenuRadioGroup =
+  DropdownMenuPrimitive.RadioGroup;
+
+export const DropdownMenuLabel = DropdownMenuPrimitive.Label;
+export const DropdownMenuSeparator = DropdownMenuPrimitive.Separator;
+
+export const DropdownMenuSubTrigger = React.forwardRef(function SubTrigger(
+  { className, children, ...props },
+  ref,
+) {
+  return (
+    <DropdownMenuPrimitive.SubTrigger
+      ref={ref}
+      {...props}
+      className={cn(className)}
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: "0.5rem",
+        padding: "0.375rem 0.5rem",
+        outline: "none",
+      }}
+    >
+      {children}
+      <ChevronRight size={16} style={{ marginLeft: "auto" }} />
+    </DropdownMenuPrimitive.SubTrigger>
+  );
+});
+
+export const DropdownMenuSubContent =
+  DropdownMenuPrimitive.SubContent;
+
+export const DropdownMenuCheckboxItem =
+  DropdownMenuPrimitive.CheckboxItem;
+
+export const DropdownMenuRadioItem =
+  DropdownMenuPrimitive.RadioItem;
+
+export function DropdownMenuShortcut({ className, ...props }) {
+  return (
+    <span
+      className={cn(className)}
+      style={{
+        marginLeft: "auto",
+        fontSize: "0.7rem",
+        opacity: 0.6,
+      }}
+      {...props}
+    />
+  );
+}
+
+export function DropdownMenuCheckIcon() {
+  return <Check size={16} />;
+}
+
+export function DropdownMenuCircleIcon() {
+  return <Circle size={8} fill="currentColor" />;
 }

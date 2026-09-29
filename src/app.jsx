@@ -3,20 +3,17 @@ import { mockUser } from "./mockUser.js";
 import { AspectRatio } from "./components/UI/AspectRatio.jsx";
 import { Button } from "./components/UI/button.jsx";
 import { Checkbox } from "./components/UI/checkbox.jsx";
-
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "./components/UI/accordion.jsx";
-
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from "./components/UI/collapsible.jsx";
-
 import {
   AlertDialog,
   AlertDialogAction,
@@ -28,9 +25,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "./components/UI/alertbox.jsx";
-
 import { Alert, AlertDescription, AlertTitle } from "./components/UI/alert.jsx";
-
 import {
   Box,
   Menu,
@@ -38,7 +33,6 @@ import {
   MenuGroup,
   MenuItem,
 } from "./components/UI/Menu.jsx";
-
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -47,7 +41,6 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "./components/UI/breadcrumbs.jsx";
-
 import {
   Card,
   CardContent,
@@ -55,7 +48,6 @@ import {
   CardHeader,
   CardTitle,
 } from "./components/UI/card.jsx";
-
 import {
   Carousel,
   CarouselContent,
@@ -63,7 +55,6 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "./components/UI/carousel.jsx";
-
 import {
   ContextMenu,
   ContextMenuCheckboxItem,
@@ -73,15 +64,12 @@ import {
   ContextMenuSeparator,
   ContextMenuTrigger,
 } from "./components/UI/context-menue.jsx";
-
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
-
 import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
 } from "./components/UI/chart.jsx";
-
 import {
   CommandDialog,
   CommandEmpty,
@@ -90,7 +78,6 @@ import {
   CommandItem,
   CommandList,
 } from "./components/UI/command.jsx";
-
 import {
   Dialog,
   DialogContent,
@@ -100,7 +87,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "./components/UI/dialog.jsx";
-
 import {
   Drawer,
   DrawerClose,
@@ -111,7 +97,6 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "./components/UI/drawer.jsx";
-
 import AppearanceControls from "./components/appearancecontrols.jsx";
 import CapitalStudio from "./components/CapitalStudio.jsx";
 import CashFlowTimeline from "./components/CashFlowTimeline.jsx";
@@ -138,8 +123,8 @@ function App() {
   const [theme, setTheme] = useState("dark");
   const [accent, setAccent] = useState(70);
   const [titleSize, setTitleSize] = useState(32);
-  const [presenceStatus, setPresenceStatus] = useState("online");
-  const [selectedDate, setSelectedDate] = useState();
+  const [presenceStatus] = useState("online");
+  const [selectedDate] = useState();
   const [checkboxChecked, setCheckboxChecked] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [contextOptionEnabled, setContextOptionEnabled] = useState(false);
@@ -189,7 +174,6 @@ function App() {
       "--bg-color",
       theme === "dark" ? "#000" : "#f5f5f5",
     );
-
     document.documentElement.style.setProperty(
       "--text-color",
       theme === "dark" ? "#00ff66" : "#003300",
@@ -198,7 +182,6 @@ function App() {
 
   useEffect(() => {
     const green = Math.min(255, 100 + Number(accent));
-
     document.documentElement.style.setProperty(
       "--accent-color",
       `rgb(0, ${green}, 102)`,
@@ -393,7 +376,8 @@ function App() {
 
           <Menu
             trigger={
-              <span
+              <button
+                type="button"
                 style={{
                   display: "inline-flex",
                   alignItems: "center",
@@ -406,10 +390,11 @@ function App() {
                   fontSize: "0.7rem",
                   fontWeight: "bold",
                   whiteSpace: "nowrap",
+                  cursor: "pointer",
                 }}
               >
                 Menu
-              </span>
+              </button>
             }
           >
             <MenuGroup title="Actions">
@@ -550,10 +535,8 @@ function App() {
 
       <CommandDialog open={commandOpen} onOpenChange={setCommandOpen}>
         <CommandInput placeholder="Search actions..." />
-
         <CommandList>
           <CommandEmpty>No actions found.</CommandEmpty>
-
           <CommandGroup heading="Actions">
             <CommandItem onSelect={() => setCommandOpen(false)}>
               Open dashboard
@@ -747,7 +730,6 @@ function App() {
       </Carousel>
 
       <CapitalStudio />
-
       <LoanAmortizationChart loan={loan} />
 
       <CashFlowTimeline
