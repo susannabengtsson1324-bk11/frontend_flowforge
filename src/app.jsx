@@ -109,6 +109,12 @@ import {
   FormMessage,
 } from "./components/UI/form.jsx";
 
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "./components/UI/hover-card.jsx";
+
 import AppearanceControls from "./components/appearancecontrols.jsx";
 import CapitalStudio from "./components/CapitalStudio.jsx";
 import CashFlowTimeline from "./components/CashFlowTimeline.jsx";
@@ -667,6 +673,21 @@ function App() {
         </CardContent>
       </Card>
 
+      <HoverCard>
+        <HoverCardTrigger asChild>
+          <Button variant="outline" type="button">
+            Hover for scenario details
+          </Button>
+        </HoverCardTrigger>
+
+        <HoverCardContent>
+          <strong>Scenario details</strong>
+          <p>
+            Review how timing, compounding, and interest affect your capital.
+          </p>
+        </HoverCardContent>
+      </HoverCard>
+
       <ContextMenu>
         <ContextMenuTrigger asChild>
           <section
@@ -752,6 +773,7 @@ function App() {
       </Carousel>
 
       <CapitalStudio />
+
       <LoanAmortizationChart loan={loan} />
 
       <CashFlowTimeline
