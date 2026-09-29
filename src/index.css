@@ -572,6 +572,50 @@ textarea::placeholder {
   gap: 0.4rem;
   color: rgba(255, 255, 255, 0.75);
 }
+
+/* ==========================================================================
+   Checkbox componenet
+   ========================================================================== */
+.flowforge-checkbox {
+  display: inline-grid;
+  width: 1rem;
+  height: 1rem;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  color: #000;
+  background: transparent;
+  border: 1px solid var(--accent-color, #00ff66);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.flowforge-checkbox[data-state="checked"],
+.flowforge-checkbox[data-state="indeterminate"] {
+  color: #000;
+  background: var(--accent-color, #00ff66);
+}
+
+.flowforge-checkbox:focus-visible {
+  outline: 2px solid var(--accent-color, #00ff66);
+  outline-offset: 2px;
+}
+
+.flowforge-checkbox:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.flowforge-checkbox__indicator {
+  display: grid;
+  place-items: center;
+}
+
+.flowforge-checkbox__icon {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
 /* ==========================================================================
    Authentication components
    ========================================================================== */

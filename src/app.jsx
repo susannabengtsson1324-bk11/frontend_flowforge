@@ -5,6 +5,7 @@ import { Button } from "./components/UI/button.jsx";
 import { Calendar } from "./components/UI/calender.jsx";
 import { Badge } from "./components/UI/badge.jsx";
 import { forwardRef } from "react";
+import { Checkbox } from "./components/UI/checkbox.jsx";
 
 import {
   Accordion,
@@ -51,7 +52,6 @@ import {
   CardContent,
 } from "./components/UI/card.jsx";
 
-// ...existing code...
 import {
   Carousel,
   CarouselContent,
@@ -59,6 +59,7 @@ import {
   CarouselPrevious,
   CarouselNext,
 } from "./components/UI/carousel.jsx";
+
 
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import {
@@ -95,6 +96,7 @@ function App() {
   const [titleSize, setTitleSize] = useState(32);
   const [presenceStatus, setPresenceStatus] = useState("online");
   const [selectedDate, setSelectedDate] = useState();
+  const [checkboxChecked, setCheckboxChecked] = useState(false);
 
   const presence = {
     online: { label: "Online", color: "#00ff66" },
@@ -470,6 +472,24 @@ function App() {
         ear={0.0725}
         compounding="annual"
       />
+
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: "0.5rem",
+          margin: "1rem 0",
+        }}
+      >
+        <Checkbox
+          id="checkbox-test"
+          checked={checkboxChecked}
+          onCheckedChange={setCheckboxChecked}
+        />
+        <label htmlFor="checkbox-test" style={{ color: "var(--text-color)" }}>
+          Test checkbox {checkboxChecked ? "(checked)" : "(unchecked)"}
+        </label>
+      </div>
 
       <Card>
         <CardHeader>
