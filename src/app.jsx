@@ -1,9 +1,9 @@
 import { mockUser } from "./mockUser.js";
 import { AspectRatio } from "./components/UI/AspectRatio.jsx";
 import { useEffect, useState } from "react";
-import { Avatar, AvatarFallback } from "./components/UI/avatar.jsx";
 import Logotype from "./assets/Logotype.svg";
-import ProfileMini from "./assets/Frame.svg";
+import ProfileMini from "./assets/Logotype-5.svg";
+import { Button } from "./components/UI/button.jsx";
 
 import {
   Accordion,
@@ -212,28 +212,18 @@ function App() {
               }}
             />
 
-            <Avatar
+            <img
+              id="profile-mini"
+              src={ProfileMini}
+              alt="Profile"
               style={{
-                width: "44px",
-                height: "44px",
-                padding: "5px",
-                border: "1px solid #00ff66",
-                backgroundColor: "#fff",
-                boxSizing: "border-box",
+                display: "block",
+                width: "20px",
+                height: "20px",
+                objectFit: "cover",
+                borderRadius: "30%",
               }}
-            >
-              <AvatarFallback style={{ backgroundColor: "#fff" }}>
-                <img
-                  src={ProfileMini}
-                  alt="Profile"
-                  style={{
-                    width: "100%",
-                    height: "100%",
-                    objectFit: "contain",
-                  }}
-                />
-              </AvatarFallback>
-            </Avatar>
+            />
 
             <span style={{ color: "#fff", fontSize: "0.75rem" }}>
               Welcome, {mockUser.name}
@@ -378,9 +368,7 @@ function App() {
 
       <AlertDialog>
         <AlertDialogTrigger asChild>
-          <button type="button" className="auth-submit">
-            Show alert dialog
-          </button>
+          <Button variant="outline">Show alert dialog</Button>
         </AlertDialogTrigger>
 
         <AlertDialogContent>
