@@ -133,6 +133,7 @@ import OAuthConsent from "./pages/OAuthConsent.jsx";
 import Logotype from "./assets/Logotype.svg";
 import ProfileMini from "./assets/Logotype-6.svg";
 import CalendarButtonImage from "./assets/calender-button.png";
+import InvestmentImage from "./assets/Logotype-3.svg";
 
 function App() {
   const [signedIn, setSignedIn] = useState(false);
@@ -560,6 +561,13 @@ function App() {
       <Button variant="outline" onClick={() => setCommandOpen(true)}>
         Open command menu
       </Button>
+
+      <img
+        src={InvestmentImage}
+        alt="Investment scenario"
+        width="1024"
+        height="576"
+      />
 
       <CommandDialog open={commandOpen} onOpenChange={setCommandOpen}>
         <CommandInput placeholder="Search actions..." />
