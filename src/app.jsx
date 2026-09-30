@@ -20,6 +20,7 @@ import { Toaster, toast } from "sonner";
 import { ToggleGroup, ToggleGroupItem } from "./components/UI/togglegroup.jsx";
 import LoanWorkbench from "./components/LoanWorkbench.jsx";
 import MobileBottomBar from "./components/MobileBottomBar.jsx";
+import NpvAlertStrip from "./components/NpvAlertStrip.jsx";
 
 import {
   Sidebar,
@@ -1274,6 +1275,8 @@ function App() {
           <CarouselPrevious />
           <CarouselNext />
         </Carousel>
+
+        <NpvAlertStrip />
 
         <CapitalStudio />
 
