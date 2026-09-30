@@ -169,6 +169,12 @@ import {
   PopoverTrigger,
 } from "./components/UI/popover.jsx";
 
+import {
+  ResizableHandle,
+  ResizablePanel,
+  ResizablePanelGroup,
+} from "./components/UI/resizable.jsx";
+
 import AppearanceControls from "./components/appearancecontrols.jsx";
 import CapitalStudio from "./components/CapitalStudio.jsx";
 import CashFlowTimeline from "./components/CashFlowTimeline.jsx";
@@ -740,6 +746,22 @@ function App() {
         ear={0.0725}
         compounding="annual"
       />
+
+      <ResizablePanelGroup
+        orientation="horizontal"
+        className="my-4 rounded-md border"
+        style={{ height: "180px" }}
+      >
+        <ResizablePanel defaultSize={50} minSize={25}>
+          <div style={{ padding: "1rem" }}>Scenario overview</div>
+        </ResizablePanel>
+
+        <ResizableHandle withHandle />
+
+        <ResizablePanel defaultSize={50} minSize={25}>
+          <div style={{ padding: "1rem" }}>Analysis details</div>
+        </ResizablePanel>
+      </ResizablePanelGroup>
 
       <div>
         <Label htmlFor="demo-input">Click this label</Label>
