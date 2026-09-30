@@ -4,11 +4,12 @@ import { AspectRatio } from "./components/UI/AspectRatio.jsx";
 import { Button } from "./components/UI/button.jsx";
 import { Checkbox } from "./components/UI/checkbox.jsx";
 import { useForm } from "react-hook-form";
-import { Image } from "./components/UI/Image.jsx";
 import { Input } from "./components/UI/input.jsx";
 import { Label } from "./components/UI/label.jsx";
 import { Progress } from "./components/UI/progress.jsx";
 import { RadioGroup, RadioGroupItem } from "./components/UI/radiogroup.jsx";
+import { ResponsiveImage } from "./components/UI/responsive-image.jsx";
+import { Image } from "./components/UI/Image.jsx";
 
 import {
   Accordion,
@@ -1032,10 +1033,11 @@ function App() {
       />
 
       <AspectRatio ratio={16 / 9}>
-        <img
+        <ResponsiveImage
           src={Logotype}
           alt="FlowForge logo"
-          style={{ width: "100%", height: "100%", objectFit: "contain" }}
+          fittingType="fit"
+          style={{ width: "100%", height: "100%" }}
         />
       </AspectRatio>
 
