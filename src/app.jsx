@@ -18,6 +18,7 @@ import { Switch } from "./components/UI/switch.jsx";
 import { Textarea } from "./components/UI/textarea.jsx";
 import { Toaster, toast } from "sonner";
 import { ToggleGroup, ToggleGroupItem } from "./components/UI/togglegroup.jsx";
+import LoanWorkbench from "./components/LoanWorkbench.jsx";
 
 import {
   Sidebar,
@@ -956,6 +957,8 @@ function App() {
           ear={0.0725}
           compounding={compoundingFrequency}
         />
+
+        <LoanWorkbench />
 
         <Tabs defaultValue="overview" className="my-6">
           <TabsList aria-label="Scenario sections">

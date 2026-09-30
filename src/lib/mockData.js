@@ -1,0 +1,28 @@
+export const LOAN_SCENARIOS = [
+  {
+    id: "home",
+    name: "Home",
+    principal: 250000,
+    annualRate: 0.045,
+    years: 25,
+    frequency: 12,
+    annualIncome: 80000,
+    purchase: "Home",
+    use: "Primary residence",
+    assetCategory: "Real estate",
+    riskNote: "Illustrative scenario; actual affordability depends on expenses and loan terms.",
+  },
+  {
+    id: "auto",
+    name: "Auto",
+    principal: 30000,
+    annualRate: 0.065,
+    years: 5,
+    frequency: 12,
+    annualIncome: 80000,
+    purchase: "Vehicle",
+    use: "Personal transportation",
+    assetCategory: "Vehicle",
+    riskNote: "Illustrative scenario; consider depreciation and ongoing vehicle costs.",
+  },
+];

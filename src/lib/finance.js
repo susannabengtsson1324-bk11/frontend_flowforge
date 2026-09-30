@@ -1,41 +1,78 @@
+const toFiniteNumber = (value, fallback = 0) => {
+  const number = Number(value);
+  return Number.isFinite(number) ? number : fallback;
+};
+
+const normalizeFrequency = (frequency) =>
+  Math.max(1, Math.round(toFiniteNumber(frequency, 12)));
+
 export function presentValue(amount, rate, years) {
-    return amount / (1 + rate) ** years;
-}
-
-export function withdrawalOpportunityCost(amount, rate, years) {
-    const fvLeft = futureValue(amount, rate, years);
-
-    return {
-        fvLeft,
-        lostFV: fvLeft - amount,
-    };
+  return (
+    toFiniteNumber(amount) / (1 + toFiniteNumber(rate)) ** toFiniteNumber(years)
+  );
 }
 
 export function futureValue(amount, rate, years) {
-    return amount * (1 + rate) ** years;
+  return (
+    toFiniteNumber(amount) * (1 + toFiniteNumber(rate)) ** toFiniteNumber(years)
+  );
+}
+
+export function withdrawalOpportunityCost(amount, rate, years) {
+  const initialAmount = toFiniteNumber(amount);
+  const fvLeft = futureValue(initialAmount, rate, years);
+
+  return {
+    fvLeft,
+    lostFV: fvLeft - initialAmount,
+  };
 }
 
 export function sinkingFundPMT(target, periodRate, periods) {
-    if (periods <= 0) return 0;
-    if (periodRate === 0) return target / periods;
+  const safeTarget = toFiniteNumber(target);
+  const safeRate = toFiniteNumber(periodRate);
+  const safePeriods = Math.floor(toFiniteNumber(periods));
 
-    return (target * periodRate) / ((1 + periodRate) ** periods - 1);
+  if (safePeriods <= 0) return 0;
+  if (safeRate === 0) return safeTarget / safePeriods;
+
+  return (safeTarget * safeRate) / ((1 + safeRate) ** safePeriods - 1);
 }
 
 export function fmtCurrency(value, decimals = 0) {
-    return new Intl.NumberFormat("en-US", {
-        style: "currency",
-        currency: "USD",
-        maximumFractionDigits: decimals,
-    }).format(value);
+  const safeValue = Number(value);
+
+  if (!Number.isFinite(safeValue)) return "—";
+
+  const fractionDigits = Math.max(
+    0,
+    Math.min(20, Math.floor(toFiniteNumber(decimals))),
+  );
+
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: fractionDigits,
+  }).format(safeValue);
 }
 
 export function fmtPct(value, decimals = 2) {
-    return `${(value * 100).toFixed(decimals)}%`;
+  const safeValue = Number(value);
+
+  if (!Number.isFinite(safeValue)) return "—";
+
+  const fractionDigits = Math.max(
+    0,
+    Math.min(20, Math.floor(toFiniteNumber(decimals, 2))),
+  );
+
+  return `${(safeValue * 100).toFixed(fractionDigits)}%`;
 }
 
 export function goldValue(amount, currencyPerOunce) {
-  const ounces = currencyPerOunce > 0 ? amount / currencyPerOunce : 0;
+  const safeAmount = toFiniteNumber(amount);
+  const safePrice = toFiniteNumber(currencyPerOunce);
+  const ounces = safePrice > 0 ? safeAmount / safePrice : 0;
 
   return {
     ounces,
@@ -44,34 +81,40 @@ export function goldValue(amount, currencyPerOunce) {
 }
 
 export function fmtNum(value, decimals = 2) {
+  const safeValue = Number(value);
+
+  if (!Number.isFinite(safeValue)) return "—";
+
+  const fractionDigits = Math.max(
+    0,
+    Math.min(20, Math.floor(toFiniteNumber(decimals, 2))),
+  );
+
   return new Intl.NumberFormat("en-US", {
-    maximumFractionDigits: decimals,
-  }).format(value);
+    maximumFractionDigits: fractionDigits,
+  }).format(safeValue);
 }
 
-export function loanSchedule(
-  principal,
-  annualRate,
-  years,
-  frequency = 12,
-) {
-  const safePrincipal = Math.max(Number(principal) || 0, 0);
-  const safeRate = Math.max(Number(annualRate) || 0, 0);
-  const safeYears = Math.max(Number(years) || 0, 0);
-  const safeFrequency = Math.max(Number(frequency) || 1, 1);
-
+export function loanSchedule(principal, annualRate, years, frequency = 12) {
+  const safePrincipal = Math.max(toFiniteNumber(principal), 0);
+  const safeRate = Math.max(toFiniteNumber(annualRate), 0);
+  const safeYears = Math.max(toFiniteNumber(years), 0);
+  const safeFrequency = normalizeFrequency(frequency);
   const periods = Math.round(safeYears * safeFrequency);
   const periodRate = safeRate / safeFrequency;
 
   if (periods === 0) {
-    return { rows: [], totals: { principal: 0, interest: 0, payment: 0 } };
+    return {
+      rows: [],
+      pmt: 0,
+      totals: { principal: 0, interest: 0, payment: 0 },
+    };
   }
 
   const payment =
     periodRate === 0
       ? safePrincipal / periods
-      : (safePrincipal * periodRate) /
-        (1 - (1 + periodRate) ** -periods);
+      : (safePrincipal * periodRate) / (1 - (1 + periodRate) ** -periods);
 
   let balance = safePrincipal;
   const rows = [];
@@ -79,11 +122,9 @@ export function loanSchedule(
   for (let period = 1; period <= periods; period += 1) {
     const interest = balance * periodRate;
     const principalPaid =
-      period === periods
-        ? balance
-        : Math.min(payment - interest, balance);
-
+      period === periods ? balance : Math.min(payment - interest, balance);
     const actualPayment = principalPaid + interest;
+
     balance = Math.max(balance - principalPaid, 0);
 
     rows.push({
@@ -104,5 +145,39 @@ export function loanSchedule(
     { principal: 0, interest: 0, payment: 0 },
   );
 
-  return { rows, totals };
+  return { rows, pmt: payment, totals };
+}
+
+export function annualPayment(principal, annualRate, years, frequency = 12) {
+  const safeFrequency = normalizeFrequency(frequency);
+  const { pmt } = loanSchedule(principal, annualRate, years, safeFrequency);
+
+  return pmt * safeFrequency;
+}
+
+export function comfortBands(annualPaymentAmount, annualIncome) {
+  const income = toFiniteNumber(annualIncome);
+  const payment = toFiniteNumber(annualPaymentAmount);
+  const ratio = income > 0 ? payment / income : Infinity;
+
+  if (ratio <= 0.28) {
+    return { ratio, band: "Comfortable", color: "success" };
+  }
+
+  if (ratio <= 0.36) {
+    return { ratio, band: "Stretched", color: "warning" };
+  }
+
+  return { ratio, band: "Overextended", color: "destructive" };
+}
+
+// UI heuristic only; this is not a standardized financial risk measure.
+export function riskIndex(annualRate, years, paymentIncomeRatio) {
+  const clamp01 = (value) => Math.max(0, Math.min(value, 1));
+  const rateScore = clamp01(toFiniteNumber(annualRate) / 0.15);
+  const termScore = clamp01(toFiniteNumber(years) / 30);
+  const ratio = Number(paymentIncomeRatio);
+  const burdenScore = Number.isFinite(ratio) ? clamp01(ratio / 0.5) : 1;
+
+  return rateScore * 0.3 + termScore * 0.2 + burdenScore * 0.5;
 }
