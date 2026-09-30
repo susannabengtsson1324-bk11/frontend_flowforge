@@ -187,6 +187,17 @@ import {
   SelectValue,
 } from "./components/UI/select.jsx";
 
+import {
+  Sheet,
+  SheetTrigger,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+  SheetFooter,
+  SheetClose,
+} from "./components/UI/sheet.jsx";
+
 import AppearanceControls from "./components/appearancecontrols.jsx";
 import CapitalStudio from "./components/CapitalStudio.jsx";
 import CashFlowTimeline from "./components/CashFlowTimeline.jsx";
@@ -873,6 +884,29 @@ function App() {
           </CommandGroup>
         </CommandList>
       </CommandDialog>
+
+      <Sheet>
+        <SheetTrigger asChild>
+          <Button type="button" variant="outline">
+            Open settings sheet
+          </Button>
+        </SheetTrigger>
+
+        <SheetContent side="right">
+          <SheetHeader>
+            <SheetTitle>Scenario settings</SheetTitle>
+            <SheetDescription>
+              Adjust settings for this FlowForge scenario.
+            </SheetDescription>
+          </SheetHeader>
+
+          <SheetFooter>
+            <SheetClose asChild>
+              <Button type="button">Done</Button>
+            </SheetClose>
+          </SheetFooter>
+        </SheetContent>
+      </Sheet>
 
       <Drawer>
         <DrawerTrigger asChild>
