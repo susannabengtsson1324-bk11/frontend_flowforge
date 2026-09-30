@@ -14,10 +14,10 @@ import { ScrollArea } from "./components/UI/scrollarea.jsx";
 import { Separator } from "./components/UI/seperator.jsx";
 import { Skeleton } from "./components/UI/skeleton.jsx";
 import { Slider } from "./components/UI/slider.jsx";
-import { toast } from "sonner";
-import { Toaster } from "./components/UI/sonner.jsx";
 import { Switch } from "./components/UI/switch.jsx";
 import { Textarea } from "./components/UI/textarea.jsx";
+import { Toaster, toast } from "sonner";
+import { ToggleGroup, ToggleGroupItem } from "./components/UI/togglegroup.jsx";
 
 import {
   Sidebar,
@@ -267,6 +267,7 @@ function App() {
   const [viewDensity, setViewDensity] = useState("comfortable");
   const [compoundingFrequency, setCompoundingFrequency] = useState("annual");
   const [sliderValue, setSliderValue] = useState([50]);
+  const [dashboardView, setDashboardView] = useState("overview");
 
   const handleSaveScenario = () => {
     toast.success("Scenario saved", {
@@ -409,6 +410,30 @@ function App() {
           </SidebarGroup>
 
           <SidebarGroup>
+            <SidebarGroupLabel>Dashboard view</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <ToggleGroup
+                type="single"
+                value={dashboardView}
+                onValueChange={(value) => {
+                  if (value) setDashboardView(value);
+                }}
+                variant="outline"
+                aria-label="Dashboard view"
+                className="w-full"
+              >
+                <ToggleGroupItem value="overview" className="flex-1">
+                  Overview
+                </ToggleGroupItem>
+                <ToggleGroupItem value="details" className="flex-1">
+                  Details
+                </ToggleGroupItem>
+              </ToggleGroup>
+              <p aria-live="polite">Selected: {dashboardView}</p>
+            </SidebarGroupContent>
+          </SidebarGroup>
+
+          <SidebarGroup>
             <SidebarGroupLabel>Loading preview</SidebarGroupLabel>
             <Skeleton className="mx-2 h-4 w-3/4" />
           </SidebarGroup>
@@ -435,11 +460,13 @@ function App() {
 
       <SidebarInset
         style={{
-          width: "100%",
+          flex: "1 1 0%",
+          width: "auto",
           maxWidth: "100%",
           minWidth: 0,
           overflowX: "hidden",
           padding: "0.75rem",
+          boxSizing: "border-box",
         }}
       >
         <Button type="button" onClick={handleSaveScenario}>
