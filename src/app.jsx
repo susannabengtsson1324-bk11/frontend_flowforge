@@ -19,6 +19,7 @@ import { Textarea } from "./components/UI/textarea.jsx";
 import { Toaster, toast } from "sonner";
 import { ToggleGroup, ToggleGroupItem } from "./components/UI/togglegroup.jsx";
 import { Link } from "react-router-dom";
+import { exportCSV, exportJSON } from "./lib/excelExports.js";
 
 import LoanWorkbench from "./components/LoanWorkbench.jsx";
 import MobileBottomBar from "./components/MobileBottomBar.jsx";
@@ -237,6 +238,15 @@ import {
   TabsTrigger,
 } from "./components/UI/tabs.jsx";
 
+import {
+  SCENARIO_LIST,
+  fetchScenario,
+  fetchMarketTicker,
+  LOAN_SCENARIOS,
+  fetchLoanScenario,
+  fetchGoldRates,
+} from "./lib/mockData.js";
+
 import AppearanceControls from "./components/appearancecontrols.jsx";
 import CapitalStudio from "./components/CapitalStudio.jsx";
 import CashFlowTimeline from "./components/CashFlowTimeline.jsx";
@@ -300,6 +310,25 @@ function App() {
 
   const onSubmit = (values) => {
     console.log("Submitted:", values);
+  };
+
+  const handleExportJSON = () => {
+    exportJSON("flowforge-scenario.json", {
+      params,
+      cashflows,
+      loan,
+    });
+  };
+
+  const handleExportExcel = () => {
+    exportCSV("flowforge-cashflows.csv", [
+      ["Year", "Label", "Cash Flow"],
+      ...cashflows.map((cashflow) => [
+        cashflow.t,
+        cashflow.label ?? "",
+        cashflow.amount,
+      ]),
+    ]);
   };
 
   const presence = {
@@ -507,6 +536,8 @@ function App() {
             }))
           }
           ticker={[{ label: "Discount rate", value: params.discountRate }]}
+          onExportJSON={handleExportJSON}
+          onExportExcel={handleExportExcel}
         />
 
         <Button type="button" onClick={handleSaveScenario}>
