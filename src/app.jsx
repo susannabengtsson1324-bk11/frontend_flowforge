@@ -13,6 +13,8 @@ import { Image } from "./components/UI/Image.jsx";
 import { ScrollArea } from "./components/UI/scrollarea.jsx";
 import { Separator } from "./components/UI/seperator.jsx";
 import { Skeleton } from "./components/UI/skeleton.jsx";
+import { Slider } from "./components/UI/slider.jsx";
+
 import {
   Sidebar,
   SidebarContent,
@@ -243,6 +245,7 @@ function App() {
   const [showGrid, setShowGrid] = useState(false);
   const [viewDensity, setViewDensity] = useState("comfortable");
   const [compoundingFrequency, setCompoundingFrequency] = useState("annual");
+  const [sliderValue, setSliderValue] = useState([50]);
 
   const verifyOtp = () => {
     setOtpMessage(
@@ -652,8 +655,8 @@ function App() {
                   <AccordionItem value="interest">
                     <AccordionTrigger>Interest</AccordionTrigger>
                     <AccordionContent>
-                      Annual interest rate:{" "}
-                      {(loan.annualRate * 100).toFixed(2)}%.
+                      Annual interest rate: {(loan.annualRate * 100).toFixed(2)}
+                      %.
                     </AccordionContent>
                   </AccordionItem>
 
@@ -755,7 +758,9 @@ function App() {
                 zIndex: 10,
               }}
             >
-              {selectedDate ? selectedDate.toLocaleDateString() : "Choose a date"}
+              {selectedDate
+                ? selectedDate.toLocaleDateString()
+                : "Choose a date"}
             </span>
           )}
         </div>
@@ -843,6 +848,21 @@ function App() {
               <SelectItem value="monthly">Monthly</SelectItem>
             </SelectContent>
           </Select>
+        </div>
+
+        <div className="my-4 w-full max-w-xs">
+          <label htmlFor="investment-slider">
+            Investment allocation: {sliderValue[0]}%
+          </label>
+          <Slider
+            id="investment-slider"
+            aria-label="Investment allocation"
+            min={0}
+            max={100}
+            step={1}
+            value={sliderValue}
+            onValueChange={setSliderValue}
+          />
         </div>
 
         <HeroHeader
