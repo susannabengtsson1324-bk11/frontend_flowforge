@@ -12,6 +12,7 @@ import { RadioGroup, RadioGroupItem } from "./components/UI/radiogroup.jsx";
 import { ResponsiveImage } from "./components/UI/responsive-image.jsx";
 import { Image } from "./components/UI/Image.jsx";
 import { ScrollArea } from "./components/UI/scrollarea.jsx";
+import { Separator } from "./components/UI/seperator.jsx";
 
 import {
   Accordion,
@@ -620,6 +621,8 @@ function App() {
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
+
+      <Separator className="my-4 h-px bg-gray-400" />
 
       <ScrollArea
         className="my-4 h-40 w-full max-w-md rounded-md border p-4"
