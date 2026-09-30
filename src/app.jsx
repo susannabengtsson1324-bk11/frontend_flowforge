@@ -18,11 +18,14 @@ import { Switch } from "./components/UI/switch.jsx";
 import { Textarea } from "./components/UI/textarea.jsx";
 import { Toaster, toast } from "sonner";
 import { ToggleGroup, ToggleGroupItem } from "./components/UI/togglegroup.jsx";
+import { Link } from "react-router-dom";
+
 import LoanWorkbench from "./components/LoanWorkbench.jsx";
 import MobileBottomBar from "./components/MobileBottomBar.jsx";
 import NpvAlertStrip from "./components/NpvAlertStrip.jsx";
 import ParameterConsole from "./components/ParameterConsole.jsx";
 import UserNotRegisteredError from "./components/UserNotRegisteredError.jsx";
+import ScrollToTop from "./components/ScrollToTop.jsx";
 
 import {
   Sidebar,
@@ -391,6 +394,7 @@ function App() {
 
   return (
     <SidebarProvider>
+      <ScrollToTop />
       <Toaster />
 
       <Sidebar collapsible="icon">
@@ -975,6 +979,8 @@ function App() {
 
         <LoanWorkbench />
 
+        <Link to="/#capital">Capital planning</Link>
+
         <Tabs defaultValue="overview" className="my-6">
           <TabsList aria-label="Scenario sections">
             <TabsTrigger value="overview">Overview</TabsTrigger>
@@ -1291,7 +1297,9 @@ function App() {
 
         <NpvAlertStrip />
 
-        <CapitalStudio />
+        <div id="capital">
+          <CapitalStudio />
+        </div>
 
         <LoanAmortizationChart loan={loan} />
 
