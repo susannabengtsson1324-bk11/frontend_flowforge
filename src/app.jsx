@@ -21,6 +21,7 @@ import { ToggleGroup, ToggleGroupItem } from "./components/UI/togglegroup.jsx";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { exportCSV, exportJSON } from "./lib/excelExports.js";
 import { createPageUrl } from "./components/utils";
+import { resetPassword } from "./lib/authApi.js";
 
 import LoanWorkbench from "./components/LoanWorkbench.jsx";
 import MobileBottomBar from "./components/MobileBottomBar.jsx";
@@ -33,6 +34,7 @@ import UtilityRail from "./components/UtilityRail.jsx";
 import ValuationMatrix from "./components/ValuationMatrix.jsx";
 import Home from "./pages/Home.jsx";
 import Register from "./pages/Register.jsx";
+import ResetPassword from "./pages/ResetPassword.jsx";
 
 import {
   Sidebar,
@@ -302,13 +304,16 @@ function App() {
     },
   });
 
-  const onSubmit = (values) => {
+    const onSubmit = (values) => {
     console.log("Submitted:", values);
   };
 
   const isHomePage = pathname === "/home";
   const isDashboardPage = pathname === "/";
+  const isLoginPage = pathname === "/login";
   const isRegisterPage = pathname === "/register";
+  const isForgotPasswordPage = pathname === "/forgot-password";
+  const isResetPasswordPage = pathname === "/reset-password";
   const isOAuthConsent =
     pathname === "/oauth-consent" || pathname === "/oauth/consent";
 
@@ -430,24 +435,28 @@ function App() {
           setSignedIn(true);
           navigate("/", { replace: true });
         }}
-        onBackToLogin={() => navigate("/", { replace: true })}
+        onBackToLogin={() => navigate("/login", { replace: true })}
       />
     );
   }
 
-  if (!isDashboardPage) {
+  if (isResetPasswordPage) {
+    return <ResetPassword onResetPassword={resetPassword} />;
+  }
+
+  if (isForgotPasswordPage) {
+    return <ForgotPassword onBackToLogin={() => navigate("/login")} />;
+  }
+
+  if (!isDashboardPage && !isLoginPage) {
     return <PageNotFound />;
   }
 
-  if (!signedIn && authPage === "forgot-password") {
-    return <ForgotPassword onBackToLogin={() => setAuthPage("login")} />;
-  }
-
-  if (!signedIn) {
+  if (isLoginPage || !signedIn) {
     return (
       <LogIn
         onLogin={() => setSignedIn(true)}
-        onForgotPassword={() => setAuthPage("forgot-password")}
+        onForgotPassword={() => navigate("/forgot-password")}
       />
     );
   }
