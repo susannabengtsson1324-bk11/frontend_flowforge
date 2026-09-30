@@ -269,7 +269,9 @@ function App() {
   const [sliderValue, setSliderValue] = useState([50]);
 
   const handleSaveScenario = () => {
-    toast("Scenario saved");
+    toast.success("Scenario saved", {
+      description: "Your changes have been saved.",
+    });
   };
 
   const verifyOtp = () => {
