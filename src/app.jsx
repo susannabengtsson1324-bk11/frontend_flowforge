@@ -19,6 +19,7 @@ import { Textarea } from "./components/UI/textarea.jsx";
 import { Toaster, toast } from "sonner";
 import { ToggleGroup, ToggleGroupItem } from "./components/UI/togglegroup.jsx";
 import LoanWorkbench from "./components/LoanWorkbench.jsx";
+import MobileBottomBar from "./components/MobileBottomBar.jsx";
 
 import {
   Sidebar,
@@ -1398,6 +1399,7 @@ function App() {
         </Pagination>
 
         <TableDemo />
+        <MobileBottomBar />
       </SidebarInset>
     </SidebarProvider>
   );
