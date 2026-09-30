@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Lock, LogIn as LogInIcon, Mail, Loader2 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { safeReturnTo } from "../lib/authReturnTo.js";
 import { Input } from "../components/UI/input.jsx";
 import AuthLayout from "../components/AuthLayout.jsx";
@@ -12,6 +12,7 @@ export default function LogIn({ onLogin, onForgotPassword }) {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const returnTo = safeReturnTo();
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -21,7 +22,7 @@ export default function LogIn({ onLogin, onForgotPassword }) {
 
     setLoading(false);
     onLogin?.();
-    navigate(safeReturnTo(), { replace: true });
+    navigate(returnTo, { replace: true });
   }
 
   return (
@@ -50,7 +51,6 @@ export default function LogIn({ onLogin, onForgotPassword }) {
 
         <div className="auth-password-label">
           <label htmlFor="login-password">Password</label>
-
           <button
             type="button"
             className="auth-back-link"
@@ -93,6 +93,16 @@ export default function LogIn({ onLogin, onForgotPassword }) {
         <GoogleIcon />
         <span>Continue with Google</span>
       </button>
+
+      <p className="mt-4 text-center text-sm">
+        Don’t have an account?{" "}
+        <Link
+          to={`/register${returnTo !== "/" ? `?returnTo=${encodeURIComponent(returnTo)}` : ""}`}
+          className="font-medium text-primary hover:underline"
+        >
+          Create an account
+        </Link>
+      </p>
     </AuthLayout>
   );
 }

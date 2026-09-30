@@ -18,7 +18,7 @@ import { Switch } from "./components/UI/switch.jsx";
 import { Textarea } from "./components/UI/textarea.jsx";
 import { Toaster, toast } from "sonner";
 import { ToggleGroup, ToggleGroupItem } from "./components/UI/togglegroup.jsx";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { exportCSV, exportJSON } from "./lib/excelExports.js";
 
 import LoanWorkbench from "./components/LoanWorkbench.jsx";
@@ -30,6 +30,8 @@ import ScrollToTop from "./components/ScrollToTop.jsx";
 import SpreadsheetGrid from "./components/SpreadsheetGrid.jsx";
 import UtilityRail from "./components/UtilityRail.jsx";
 import ValuationMatrix from "./components/ValuationMatrix.jsx";
+import Home from "./pages/Home.jsx";
+import Register from "./pages/Register.jsx";
 
 import {
   Sidebar,
@@ -269,6 +271,9 @@ import InvestmentImage from "./assets/Logotype-3.svg";
 import PageNotFound from "./lib/PageNotFound.jsx";
 
 function App() {
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+
   const [signedIn, setSignedIn] = useState(false);
   const [authPage, setAuthPage] = useState("login");
   const [openAccordion, setOpenAccordion] = useState("");
@@ -290,6 +295,21 @@ function App() {
   const [compoundingFrequency, setCompoundingFrequency] = useState("annual");
   const [sliderValue, setSliderValue] = useState([50]);
   const [dashboardView, setDashboardView] = useState("overview");
+  const form = useForm({
+    defaultValues: {
+      email: "",
+    },
+  });
+
+  const onSubmit = (values) => {
+    console.log("Submitted:", values);
+  };
+
+  const isHomePage = pathname === "/home";
+  const isDashboardPage = pathname === "/";
+  const isRegisterPage = pathname === "/register";
+  const isOAuthConsent =
+    pathname === "/oauth-consent" || pathname === "/oauth/consent";
 
   const handleSaveScenario = () => {
     toast.success("Scenario saved", {
@@ -301,16 +321,6 @@ function App() {
     setOtpMessage(
       otp === "123456" ? "Code verified." : "Invalid verification code.",
     );
-  };
-
-  const form = useForm({
-    defaultValues: {
-      email: "",
-    },
-  });
-
-  const onSubmit = (values) => {
-    console.log("Submitted:", values);
   };
 
   const handleExportJSON = () => {
@@ -404,19 +414,27 @@ function App() {
     );
   }, [titleSize]);
 
-  const pathname = window.location.pathname;
-  const isOAuthConsent =
-    pathname === "/oauth-consent" || pathname === "/oauth/consent";
-
   if (isOAuthConsent) {
     return <OAuthConsent />;
   }
 
-  if (isOAuthConsent) {
-    return <OAuthConsent />;
+  if (isHomePage) {
+    return <Home />;
   }
 
-  if (pathname !== "/") {
+  if (isRegisterPage) {
+    return (
+      <Register
+        onRegister={() => {
+          setSignedIn(true);
+          navigate("/", { replace: true });
+        }}
+        onBackToLogin={() => navigate("/", { replace: true })}
+      />
+    );
+  }
+
+  if (!isDashboardPage) {
     return <PageNotFound />;
   }
 
@@ -829,7 +847,7 @@ function App() {
         <Breadcrumb style={{ margin: "0.75rem 0" }}>
           <BreadcrumbList>
             <BreadcrumbItem>
-              <BreadcrumbLink href="/">Home</BreadcrumbLink>
+              <BreadcrumbLink href="/">Login</BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
@@ -837,6 +855,8 @@ function App() {
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
+
+        <Link to="/home">Home page</Link>
 
         <Separator className="my-4 h-px bg-gray-400" />
 
