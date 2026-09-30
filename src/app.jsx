@@ -14,6 +14,8 @@ import { ScrollArea } from "./components/UI/scrollarea.jsx";
 import { Separator } from "./components/UI/seperator.jsx";
 import { Skeleton } from "./components/UI/skeleton.jsx";
 import { Slider } from "./components/UI/slider.jsx";
+import { toast } from "sonner";
+import { Toaster } from "./components/UI/sonner.jsx";
 
 import {
   Sidebar,
@@ -247,6 +249,10 @@ function App() {
   const [compoundingFrequency, setCompoundingFrequency] = useState("annual");
   const [sliderValue, setSliderValue] = useState([50]);
 
+  const handleSaveScenario = () => {
+    toast("Scenario saved");
+  };
+
   const verifyOtp = () => {
     setOtpMessage(
       otp === "123456" ? "Code verified." : "Invalid verification code.",
@@ -349,6 +355,8 @@ function App() {
 
   return (
     <SidebarProvider>
+      <Toaster />
+
       <Sidebar collapsible="icon">
         <SidebarHeader>
           <SidebarTrigger />
@@ -400,6 +408,10 @@ function App() {
           padding: "0.75rem",
         }}
       >
+        <Button type="button" onClick={handleSaveScenario}>
+          Save scenario
+        </Button>
+
         <NavigationMenu>
           <NavigationMenuList>
             <NavigationMenuItem>
@@ -773,7 +785,7 @@ function App() {
               <MenubarItem onSelect={() => console.log("New scenario")}>
                 New scenario <MenubarShortcut>Ctrl+N</MenubarShortcut>
               </MenubarItem>
-              <MenubarItem onSelect={() => console.log("Save scenario")}>
+              <MenubarItem onSelect={handleSaveScenario}>
                 Save scenario <MenubarShortcut>Ctrl+S</MenubarShortcut>
               </MenubarItem>
               <MenubarSeparator />
@@ -1237,6 +1249,7 @@ function App() {
         <RequestBuilder />
         <EmptyState />
         <DataTable />
+
         <Pagination>
           <PaginationContent>
             <PaginationItem>
@@ -1261,6 +1274,7 @@ function App() {
             </PaginationItem>
           </PaginationContent>
         </Pagination>
+
         <TableDemo />
       </SidebarInset>
     </SidebarProvider>
