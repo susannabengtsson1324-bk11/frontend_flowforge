@@ -1,10 +1,9 @@
-import { useEffect } from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
 import { mockUser } from "./mockUser.js";
 import { AspectRatio } from "./components/UI/AspectRatio.jsx";
 import { Button } from "./components/UI/button.jsx";
 import { Checkbox } from "./components/UI/checkbox.jsx";
-import { useForm } from "react-hook-form";
 import { Input } from "./components/UI/input.jsx";
 import { Label } from "./components/UI/label.jsx";
 import { Progress } from "./components/UI/progress.jsx";
@@ -13,7 +12,23 @@ import { ResponsiveImage } from "./components/UI/responsive-image.jsx";
 import { Image } from "./components/UI/Image.jsx";
 import { ScrollArea } from "./components/UI/scrollarea.jsx";
 import { Separator } from "./components/UI/seperator.jsx";
-
+import { Skeleton } from "./components/UI/skeleton.jsx";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarSeparator,
+  SidebarTrigger,
+} from "./components/UI/sidebar.jsx";
 import {
   Accordion,
   AccordionContent,
@@ -108,7 +123,6 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "./components/UI/drawer.jsx";
-
 import {
   Form,
   FormControl,
@@ -118,19 +132,16 @@ import {
   FormLabel,
   FormMessage,
 } from "./components/UI/form.jsx";
-
 import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
 } from "./components/UI/hover-card.jsx";
-
 import {
   InputOTP,
   InputOTPGroup,
   InputOTPSlot,
 } from "./components/UI/input-otp.jsx";
-
 import {
   Menubar,
   MenubarCheckboxItem,
@@ -147,7 +158,6 @@ import {
   MenubarSubTrigger,
   MenubarTrigger,
 } from "./components/UI/menue-bar.jsx";
-
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -156,7 +166,6 @@ import {
   NavigationMenuList,
   NavigationMenuTrigger,
 } from "./components/UI/navigation-menue.jsx";
-
 import {
   Pagination,
   PaginationContent,
@@ -166,19 +175,16 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "./components/UI/pagination.jsx";
-
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "./components/UI/popover.jsx";
-
 import {
   ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
 } from "./components/UI/resizable.jsx";
-
 import {
   Select,
   SelectContent,
@@ -186,7 +192,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "./components/UI/select.jsx";
-
 import {
   Sheet,
   SheetTrigger,
@@ -340,860 +345,905 @@ function App() {
   }
 
   return (
-    <main
-      style={{
-        width: "100%",
-        maxWidth: "100%",
-        minWidth: 0,
-        overflowX: "hidden",
-        padding: "0.75rem",
-      }}
-    >
-      <NavigationMenu>
-        <NavigationMenuList>
-          <NavigationMenuItem>
-            <NavigationMenuLink href="/">Dashboard</NavigationMenuLink>
-          </NavigationMenuItem>
+    <SidebarProvider>
+      <Sidebar collapsible="icon">
+        <SidebarHeader>
+          <SidebarTrigger />
+          <strong>FlowForge</strong>
+        </SidebarHeader>
 
-          <NavigationMenuItem>
-            <NavigationMenuTrigger>Scenarios</NavigationMenuTrigger>
-            <NavigationMenuContent>
-              <ul className="grid gap-2 p-4 md:w-[300px]">
-                <li>
-                  <NavigationMenuLink href="#capital">
-                    Capital planning
-                  </NavigationMenuLink>
-                </li>
-                <li>
-                  <NavigationMenuLink href="#cash-flow">
-                    Cash flow analysis
-                  </NavigationMenuLink>
-                </li>
-              </ul>
-            </NavigationMenuContent>
-          </NavigationMenuItem>
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupLabel>Workspace</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton asChild>
+                    <a href="/">Dashboard</a>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton asChild>
+                    <a href="#capital">Capital planning</a>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton asChild>
+                    <a href="#cash-flow">Cash flow analysis</a>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
 
-          <NavigationMenuItem>
-            <NavigationMenuTrigger>Resources</NavigationMenuTrigger>
-            <NavigationMenuContent>
-              <ul className="grid gap-2 p-4 md:w-[220px]">
-                <li>
-                  <NavigationMenuLink href="#loan-chart">
-                    Loan chart
-                  </NavigationMenuLink>
-                </li>
-                <li>
-                  <NavigationMenuLink href="#help">Help</NavigationMenuLink>
-                </li>
-              </ul>
-            </NavigationMenuContent>
-          </NavigationMenuItem>
-        </NavigationMenuList>
-      </NavigationMenu>
+          <SidebarGroup>
+            <SidebarGroupLabel>Loading preview</SidebarGroupLabel>
+            <Skeleton className="mx-2 h-4 w-3/4" />
+          </SidebarGroup>
+        </SidebarContent>
 
-      <Dialog>
-        <DialogTrigger asChild>
-          <Button variant="outline" type="button">
-            Open dialog
-          </Button>
-        </DialogTrigger>
+        <SidebarFooter>
+          <SidebarSeparator />
+          <span>FlowForge dashboard</span>
+        </SidebarFooter>
+      </Sidebar>
 
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>FlowForge dialog</DialogTitle>
-            <DialogDescription>
-              This dialog component is now available in the app.
-            </DialogDescription>
-          </DialogHeader>
-
-          <DialogFooter>
-            <Button type="button">Continue</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      <Popover>
-        <PopoverTrigger asChild>
-          <Button type="button" variant="outline">
-            Open popover
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent>
-          <p>Popover is working.</p>
-        </PopoverContent>
-      </Popover>
-
-      <Box
-        css={{
-          backgroundColor: "surface",
-          padding: "medium",
-          borderRadius: "medium",
-        }}
+      <SidebarInset
         style={{
-          position: "relative",
-          zIndex: 100,
           width: "100%",
+          maxWidth: "100%",
           minWidth: 0,
-          boxSizing: "border-box",
-          backgroundColor: "#000",
+          overflowX: "hidden",
+          padding: "0.75rem",
         }}
       >
-        <header
+        <NavigationMenu>
+          <NavigationMenuList>
+            <NavigationMenuItem>
+              <NavigationMenuLink href="/">Dashboard</NavigationMenuLink>
+            </NavigationMenuItem>
+
+            <NavigationMenuItem>
+              <NavigationMenuTrigger>Scenarios</NavigationMenuTrigger>
+              <NavigationMenuContent>
+                <ul className="grid gap-2 p-4 md:w-[300px]">
+                  <li>
+                    <NavigationMenuLink href="#capital">
+                      Capital planning
+                    </NavigationMenuLink>
+                  </li>
+                  <li>
+                    <NavigationMenuLink href="#cash-flow">
+                      Cash flow analysis
+                    </NavigationMenuLink>
+                  </li>
+                </ul>
+              </NavigationMenuContent>
+            </NavigationMenuItem>
+
+            <NavigationMenuItem>
+              <NavigationMenuTrigger>Resources</NavigationMenuTrigger>
+              <NavigationMenuContent>
+                <ul className="grid gap-2 p-4 md:w-[220px]">
+                  <li>
+                    <NavigationMenuLink href="#loan-chart">
+                      Loan chart
+                    </NavigationMenuLink>
+                  </li>
+                  <li>
+                    <NavigationMenuLink href="#help">Help</NavigationMenuLink>
+                  </li>
+                </ul>
+              </NavigationMenuContent>
+            </NavigationMenuItem>
+          </NavigationMenuList>
+        </NavigationMenu>
+
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button variant="outline" type="button">
+              Open dialog
+            </Button>
+          </DialogTrigger>
+
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>FlowForge dialog</DialogTitle>
+              <DialogDescription>
+                This dialog component is now available in the app.
+              </DialogDescription>
+            </DialogHeader>
+
+            <DialogFooter>
+              <Button type="button">Continue</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button type="button" variant="outline">
+              Open popover
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent>
+            <p>Popover is working.</p>
+          </PopoverContent>
+        </Popover>
+
+        <Box
+          css={{
+            backgroundColor: "surface",
+            padding: "medium",
+            borderRadius: "medium",
+          }}
           style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            flexWrap: "wrap",
+            position: "relative",
+            zIndex: 100,
             width: "100%",
             minWidth: 0,
-            gap: "0.75rem",
+            boxSizing: "border-box",
+            backgroundColor: "#000",
           }}
         >
-          <div
+          <header
             style={{
               display: "flex",
               alignItems: "center",
-              flex: "1 1 12rem",
+              justifyContent: "space-between",
+              flexWrap: "wrap",
+              width: "100%",
               minWidth: 0,
-              gap: "0.5rem",
+              gap: "0.75rem",
             }}
           >
-            <img
-              src={Logotype}
-              alt="FlowForge logo"
+            <div
               style={{
-                display: "block",
-                width: "clamp(30px, 10vw, 48px)",
-                height: "auto",
-                flex: "0 0 auto",
+                display: "flex",
+                alignItems: "center",
+                flex: "1 1 12rem",
+                minWidth: 0,
+                gap: "0.5rem",
               }}
-            />
+            >
+              <img
+                src={Logotype}
+                alt="FlowForge logo"
+                style={{
+                  display: "block",
+                  width: "clamp(30px, 10vw, 48px)",
+                  height: "auto",
+                  flex: "0 0 auto",
+                }}
+              />
 
-            <span
+              <span
+                aria-hidden="true"
+                style={{
+                  width: "2px",
+                  height: "clamp(32px, 7vw, 56px)",
+                  flex: "0 0 auto",
+                  backgroundColor: "#00ff66",
+                  borderRadius: "999px",
+                }}
+              />
+
+              <img
+                id="profile-mini"
+                src={ProfileMini}
+                alt="Profile"
+                style={{
+                  display: "block",
+                  width: "15px",
+                  height: "15px",
+                  padding: "2px",
+                  boxSizing: "content-box",
+                  objectFit: "cover",
+                  borderRadius: "30%",
+                  outline: "1px solid #fff",
+                  outlineOffset: "2px",
+                  marginLeft: "10px",
+                }}
+              />
+
+              <span style={{ color: "#fff", fontSize: "0.75rem" }}>
+                Welcome, {mockUser.name}
+              </span>
+
+              <span
+                onMouseEnter={() => setPresenceHovered(true)}
+                onMouseLeave={() => setPresenceHovered(false)}
+                onFocus={() => setPresenceHovered(true)}
+                onBlur={() => setPresenceHovered(false)}
+                tabIndex={0}
+                style={{
+                  position: "relative",
+                  display: "inline-flex",
+                  cursor: "default",
+                }}
+              >
+                <span
+                  aria-label={presence.label}
+                  role="img"
+                  style={{
+                    width: "8px",
+                    height: "8px",
+                    borderRadius: "50%",
+                    backgroundColor: presence.color,
+                  }}
+                />
+
+                {presenceHovered && (
+                  <span
+                    role="tooltip"
+                    style={{
+                      position: "absolute",
+                      top: "14px",
+                      left: "50%",
+                      transform: "translateX(-50%)",
+                      padding: "4px 8px",
+                      borderRadius: "4px",
+                      backgroundColor: "#222",
+                      color: "#00ff66",
+                      fontSize: "9px",
+                      whiteSpace: "nowrap",
+                      zIndex: 10,
+                    }}
+                  >
+                    {presence.label}
+                  </span>
+                )}
+              </span>
+            </div>
+
+            <Menu
+              trigger={
+                <button
+                  type="button"
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    padding: "4px 7px",
+                    color: "#fff",
+                    background: "transparent",
+                    border: "0.5px solid rgba(245, 245, 240, 0.6)",
+                    borderRadius: "4px",
+                    fontSize: "0.7rem",
+                    fontWeight: "bold",
+                    whiteSpace: "nowrap",
+                    cursor: "pointer",
+                  }}
+                >
+                  Menu
+                </button>
+              }
+            >
+              <MenuGroup title="Actions">
+                <MenuItem id="duplicate">Duplicate</MenuItem>
+                <MenuItem id="edit">Edit</MenuItem>
+                <MenuItem id="delete">Delete</MenuItem>
+              </MenuGroup>
+
+              <MenuDivider />
+
+              <MenuGroup title="Connections">
+                <MenuItem id="customer">View customer</MenuItem>
+                <MenuItem id="subscription">View subscription</MenuItem>
+                <MenuItem id="account">View account</MenuItem>
+              </MenuGroup>
+
+              <MenuDivider />
+
+              <div className="literaturnaya-accordion">
+                <Accordion
+                  type="single"
+                  collapsible
+                  value={openAccordion}
+                  onValueChange={setOpenAccordion}
+                >
+                  <AccordionItem value="principal">
+                    <AccordionTrigger>Principal</AccordionTrigger>
+                    <AccordionContent>
+                      Initial loan amount: ${loan.principal.toLocaleString()}.
+                    </AccordionContent>
+                  </AccordionItem>
+
+                  <AccordionItem value="interest">
+                    <AccordionTrigger>Interest</AccordionTrigger>
+                    <AccordionContent>
+                      Annual interest rate:{" "}
+                      {(loan.annualRate * 100).toFixed(2)}%.
+                    </AccordionContent>
+                  </AccordionItem>
+
+                  <AccordionItem value="balance">
+                    <AccordionTrigger>Remaining balance</AccordionTrigger>
+                    <AccordionContent>
+                      View the amortization chart below to see how the balance
+                      changes over the loan term.
+                    </AccordionContent>
+                  </AccordionItem>
+                </Accordion>
+              </div>
+            </Menu>
+          </header>
+        </Box>
+
+        <Breadcrumb style={{ margin: "0.75rem 0" }}>
+          <BreadcrumbList>
+            <BreadcrumbItem>
+              <BreadcrumbLink href="/">Home</BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbPage>Dashboard</BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
+
+        <Separator className="my-4 h-px bg-gray-400" />
+
+        <ScrollArea
+          className="my-4 h-40 w-full max-w-md rounded-md border p-4"
+          aria-label="Recent scenario activity"
+        >
+          <h2 className="mb-3 font-semibold">Recent activity</h2>
+          <ul className="space-y-3">
+            <li>Capital assumptions updated</li>
+            <li>Cash flow forecast recalculated</li>
+            <li>Loan balance chart refreshed</li>
+            <li>Scenario saved</li>
+            <li>Investment return reviewed</li>
+            <li>Annual interest rate changed</li>
+            <li>New scenario created</li>
+          </ul>
+        </ScrollArea>
+
+        <div
+          className="calendar-trigger-wrap"
+          onMouseEnter={() => setCalendarHovered(true)}
+          onMouseLeave={() => setCalendarHovered(false)}
+        >
+          <button
+            type="button"
+            className="calendar-trigger"
+            aria-label={
+              selectedDate
+                ? `Selected date: ${selectedDate.toLocaleDateString()}`
+                : "Choose a date"
+            }
+            aria-expanded={calendarOpen}
+            onFocus={() => setCalendarHovered(true)}
+            onBlur={() => setCalendarHovered(false)}
+            onClick={() => setCalendarOpen((open) => !open)}
+          >
+            <img
+              src={CalendarButtonImage}
+              alt=""
               aria-hidden="true"
-              style={{
-                width: "2px",
-                height: "clamp(32px, 7vw, 56px)",
-                flex: "0 0 auto",
-                backgroundColor: "#00ff66",
-                borderRadius: "999px",
-              }}
-            />
-
-            <img
-              id="profile-mini"
-              src={ProfileMini}
-              alt="Profile"
               style={{
                 display: "block",
                 width: "15px",
                 height: "15px",
                 padding: "2px",
+                backgroundColor: "#fff",
                 boxSizing: "content-box",
-                objectFit: "cover",
+                objectFit: "contain",
+                outline: "3px solid #66ff11",
                 borderRadius: "30%",
-                outline: "1px solid #fff",
-                outlineOffset: "2px",
-                marginLeft: "10px",
               }}
             />
+          </button>
 
-            <span style={{ color: "#fff", fontSize: "0.75rem" }}>
-              Welcome, {mockUser.name}
-            </span>
-
+          {calendarHovered && (
             <span
-              onMouseEnter={() => setPresenceHovered(true)}
-              onMouseLeave={() => setPresenceHovered(false)}
-              onFocus={() => setPresenceHovered(true)}
-              onBlur={() => setPresenceHovered(false)}
-              tabIndex={0}
+              id="calendar-tooltip"
+              role="tooltip"
               style={{
-                position: "relative",
-                display: "inline-flex",
-                cursor: "default",
+                position: "absolute",
+                top: "calc(100% + 6px)",
+                left: "calc(50% + 20px)",
+                transform: "translateX(-50%)",
+                pointerEvents: "none",
+                padding: "4px 8px",
+                borderRadius: "4px",
+                backgroundColor: "#222",
+                color: "#00ff66",
+                fontSize: "9px",
+                whiteSpace: "nowrap",
+                zIndex: 10,
               }}
             >
-              <span
-                aria-label={presence.label}
-                role="img"
-                style={{
-                  width: "8px",
-                  height: "8px",
-                  borderRadius: "50%",
-                  backgroundColor: presence.color,
-                }}
-              />
-
-              {presenceHovered && (
-                <span
-                  role="tooltip"
-                  style={{
-                    position: "absolute",
-                    top: "14px",
-                    left: "50%",
-                    transform: "translateX(-50%)",
-                    padding: "4px 8px",
-                    borderRadius: "4px",
-                    backgroundColor: "#222",
-                    color: "#00ff66",
-                    fontSize: "9px",
-                    whiteSpace: "nowrap",
-                    zIndex: 10,
-                  }}
-                >
-                  {presence.label}
-                </span>
-              )}
+              {selectedDate ? selectedDate.toLocaleDateString() : "Choose a date"}
             </span>
-          </div>
+          )}
+        </div>
 
-          <Menu
-            trigger={
-              <button
-                type="button"
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  padding: "4px 7px",
-                  color: "#fff",
-                  background: "transparent",
-                  border: "0.5px solid rgba(245, 245, 240, 0.6)",
-                  borderRadius: "4px",
-                  fontSize: "0.7rem",
-                  fontWeight: "bold",
-                  whiteSpace: "nowrap",
-                  cursor: "pointer",
-                }}
+        <Menubar aria-label="Application menu">
+          <MenubarMenu>
+            <MenubarTrigger>File</MenubarTrigger>
+            <MenubarContent>
+              <MenubarLabel>Scenario</MenubarLabel>
+              <MenubarItem onSelect={() => console.log("New scenario")}>
+                New scenario <MenubarShortcut>Ctrl+N</MenubarShortcut>
+              </MenubarItem>
+              <MenubarItem onSelect={() => console.log("Save scenario")}>
+                Save scenario <MenubarShortcut>Ctrl+S</MenubarShortcut>
+              </MenubarItem>
+              <MenubarSeparator />
+              <MenubarSub>
+                <MenubarSubTrigger>Export</MenubarSubTrigger>
+                <MenubarSubContent>
+                  <MenubarItem onSelect={() => console.log("Exported CSV")}>
+                    CSV
+                  </MenubarItem>
+                  <MenubarItem onSelect={() => console.log("Exported PDF")}>
+                    PDF
+                  </MenubarItem>
+                </MenubarSubContent>
+              </MenubarSub>
+            </MenubarContent>
+          </MenubarMenu>
+
+          <MenubarMenu>
+            <MenubarTrigger>View</MenubarTrigger>
+            <MenubarContent>
+              <MenubarCheckboxItem
+                checked={showGrid}
+                onCheckedChange={setShowGrid}
               >
-                Menu
-              </button>
-            }
+                Show grid
+              </MenubarCheckboxItem>
+              <MenubarSeparator />
+              <MenubarLabel>Density</MenubarLabel>
+              <MenubarRadioGroup
+                value={viewDensity}
+                onValueChange={setViewDensity}
+              >
+                <MenubarRadioItem value="comfortable">
+                  Comfortable
+                </MenubarRadioItem>
+                <MenubarRadioItem value="compact">Compact</MenubarRadioItem>
+              </MenubarRadioGroup>
+            </MenubarContent>
+          </MenubarMenu>
+        </Menubar>
+
+        <fieldset>
+          <legend>Display density</legend>
+          <RadioGroup
+            value={viewDensity}
+            onValueChange={setViewDensity}
+            aria-label="Display density"
           >
-            <MenuGroup title="Actions">
-              <MenuItem id="duplicate">Duplicate</MenuItem>
-              <MenuItem id="edit">Edit</MenuItem>
-              <MenuItem id="delete">Delete</MenuItem>
-            </MenuGroup>
-
-            <MenuDivider />
-
-            <MenuGroup title="Connections">
-              <MenuItem id="customer">View customer</MenuItem>
-              <MenuItem id="subscription">View subscription</MenuItem>
-              <MenuItem id="account">View account</MenuItem>
-            </MenuGroup>
-
-            <MenuDivider />
-
-            <div className="literaturnaya-accordion">
-              <Accordion
-                type="single"
-                collapsible
-                value={openAccordion}
-                onValueChange={setOpenAccordion}
-              >
-                <AccordionItem value="principal">
-                  <AccordionTrigger>Principal</AccordionTrigger>
-                  <AccordionContent>
-                    Initial loan amount: ${loan.principal.toLocaleString()}.
-                  </AccordionContent>
-                </AccordionItem>
-
-                <AccordionItem value="interest">
-                  <AccordionTrigger>Interest</AccordionTrigger>
-                  <AccordionContent>
-                    Annual interest rate: {(loan.annualRate * 100).toFixed(2)}%.
-                  </AccordionContent>
-                </AccordionItem>
-
-                <AccordionItem value="balance">
-                  <AccordionTrigger>Remaining balance</AccordionTrigger>
-                  <AccordionContent>
-                    View the amortization chart below to see how the balance
-                    changes over the loan term.
-                  </AccordionContent>
-                </AccordionItem>
-              </Accordion>
+            <div>
+              <RadioGroupItem value="comfortable" id="density-comfortable" />
+              <label htmlFor="density-comfortable">Comfortable</label>
             </div>
-          </Menu>
-        </header>
-      </Box>
+            <div>
+              <RadioGroupItem value="compact" id="density-compact" />
+              <label htmlFor="density-compact">Compact</label>
+            </div>
+          </RadioGroup>
+        </fieldset>
 
-      <Breadcrumb style={{ margin: "0.75rem 0" }}>
-        <BreadcrumbList>
-          <BreadcrumbItem>
-            <BreadcrumbLink href="/">Home</BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbPage>Dashboard</BreadcrumbPage>
-          </BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
+        <div className="my-4 w-full max-w-xs">
+          <label htmlFor="compounding-frequency">Compounding frequency</label>
+          <Select
+            value={compoundingFrequency}
+            onValueChange={setCompoundingFrequency}
+          >
+            <SelectTrigger id="compounding-frequency">
+              <SelectValue placeholder="Select frequency" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="annual">Annual</SelectItem>
+              <SelectItem value="quarterly">Quarterly</SelectItem>
+              <SelectItem value="monthly">Monthly</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
 
-      <Separator className="my-4 h-px bg-gray-400" />
+        <HeroHeader
+          scenario={{
+            subtitle: "Evaluate investment decisions",
+            description: "Explore how timing and compounding affect capital.",
+          }}
+          npvValue={5000}
+          ear={0.0725}
+          compounding={compoundingFrequency}
+        />
 
-      <ScrollArea
-        className="my-4 h-40 w-full max-w-md rounded-md border p-4"
-        aria-label="Recent scenario activity"
-      >
-        <h2 className="mb-3 font-semibold">Recent activity</h2>
-        <ul className="space-y-3">
-          <li>Capital assumptions updated</li>
-          <li>Cash flow forecast recalculated</li>
-          <li>Loan balance chart refreshed</li>
-          <li>Scenario saved</li>
-          <li>Investment return reviewed</li>
-          <li>Annual interest rate changed</li>
-          <li>New scenario created</li>
-        </ul>
-      </ScrollArea>
-
-      <div
-        className="calendar-trigger-wrap"
-        onMouseEnter={() => setCalendarHovered(true)}
-        onMouseLeave={() => setCalendarHovered(false)}
-      >
-        <button
-          type="button"
-          className="calendar-trigger"
-          aria-label={
-            selectedDate
-              ? `Selected date: ${selectedDate.toLocaleDateString()}`
-              : "Choose a date"
-          }
-          aria-expanded={calendarOpen}
-          onFocus={() => setCalendarHovered(true)}
-          onBlur={() => setCalendarHovered(false)}
-          onClick={() => setCalendarOpen((open) => !open)}
+        <ResizablePanelGroup
+          orientation="horizontal"
+          className="my-4 rounded-md border"
+          style={{ height: "180px" }}
         >
-          <img
-            src={CalendarButtonImage}
-            alt=""
-            aria-hidden="true"
-            style={{
-              display: "block",
-              width: "15px",
-              height: "15px",
-              padding: "2px",
-              backgroundColor: "#fff",
-              boxSizing: "content-box",
-              objectFit: "contain",
-              outline: "3px solid #66ff11",
-              borderRadius: "30%",
-            }}
+          <ResizablePanel defaultSize={50} minSize={25}>
+            <div style={{ padding: "1rem" }}>Scenario overview</div>
+          </ResizablePanel>
+
+          <ResizableHandle withHandle />
+
+          <ResizablePanel defaultSize={50} minSize={25}>
+            <div style={{ padding: "1rem" }}>Analysis details</div>
+          </ResizablePanel>
+        </ResizablePanelGroup>
+
+        <div>
+          <Label htmlFor="demo-input">Click this label</Label>
+          <Input id="demo-input" placeholder="The label focuses this input" />
+        </div>
+
+        <Label htmlFor="verification-code">Verification code</Label>
+        <InputOTP
+          id="verification-code"
+          maxLength={6}
+          value={otp}
+          onChange={setOtp}
+          aria-label="One-time password"
+        >
+          <InputOTPGroup>
+            <InputOTPSlot index={0} />
+            <InputOTPSlot index={1} />
+            <InputOTPSlot index={2} />
+            <InputOTPSlot index={3} />
+            <InputOTPSlot index={4} />
+            <InputOTPSlot index={5} />
+          </InputOTPGroup>
+        </InputOTP>
+
+        <p>Code: {otp}</p>
+
+        <Button type="button" disabled={otp.length !== 6} onClick={verifyOtp}>
+          Verify code
+        </Button>
+
+        {otpMessage && <p>{otpMessage}</p>}
+
+        <Progress
+          value={(otp.length / 6) * 100}
+          aria-label="Verification code completion"
+          className="my-2"
+        />
+        <p>{otp.length} of 6 digits entered</p>
+
+        <Image
+          src={InvestmentImage}
+          alt="Investment scenario"
+          width="1024"
+          height="576"
+        />
+
+        <CommandDialog open={commandOpen} onOpenChange={setCommandOpen}>
+          <CommandInput placeholder="Search actions..." />
+          <CommandList>
+            <CommandEmpty>No actions found.</CommandEmpty>
+            <CommandGroup heading="Actions">
+              <CommandItem onSelect={() => setCommandOpen(false)}>
+                Open dashboard
+              </CommandItem>
+              <CommandItem onSelect={() => setCommandOpen(false)}>
+                Adjust capital
+              </CommandItem>
+              <CommandItem onSelect={() => setCommandOpen(false)}>
+                View loan chart
+              </CommandItem>
+            </CommandGroup>
+          </CommandList>
+        </CommandDialog>
+
+        <Sheet>
+          <SheetTrigger asChild>
+            <Button type="button" variant="outline">
+              Open settings sheet
+            </Button>
+          </SheetTrigger>
+
+          <SheetContent side="right">
+            <SheetHeader>
+              <SheetTitle>Scenario settings</SheetTitle>
+              <SheetDescription>
+                Adjust settings for this FlowForge scenario.
+              </SheetDescription>
+            </SheetHeader>
+
+            <SheetFooter>
+              <SheetClose asChild>
+                <Button type="button">Done</Button>
+              </SheetClose>
+            </SheetFooter>
+          </SheetContent>
+        </Sheet>
+
+        <Drawer>
+          <DrawerTrigger asChild>
+            <Button variant="outline" type="button">
+              Open drawer
+            </Button>
+          </DrawerTrigger>
+
+          <DrawerContent>
+            <DrawerHeader>
+              <DrawerTitle>FlowForge drawer</DrawerTitle>
+              <DrawerDescription>
+                This drawer slides up from the bottom of the screen.
+              </DrawerDescription>
+            </DrawerHeader>
+
+            <DrawerFooter>
+              <DrawerClose asChild>
+                <Button type="button">Close</Button>
+              </DrawerClose>
+            </DrawerFooter>
+          </DrawerContent>
+        </Drawer>
+
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "0.5rem",
+            margin: "1rem 0",
+          }}
+        >
+          <Checkbox
+            id="checkbox-test"
+            checked={checkboxChecked}
+            onCheckedChange={setCheckboxChecked}
           />
-        </button>
+          <label htmlFor="checkbox-test" style={{ color: "var(--text-color)" }}>
+            Test checkbox {checkboxChecked ? "(checked)" : "(unchecked)"}
+          </label>
+        </div>
 
-        {calendarHovered && (
-          <span
-            id="calendar-tooltip"
-            role="tooltip"
-            style={{
-              position: "absolute",
-              top: "calc(100% + 6px)",
-              left: "calc(50% + 20px)",
-              transform: "translateX(-50%)",
-              pointerEvents: "none",
-              padding: "4px 8px",
-              borderRadius: "4px",
-              backgroundColor: "#222",
-              color: "#00ff66",
-              fontSize: "9px",
-              whiteSpace: "nowrap",
-              zIndex: 10,
-            }}
-          >
-            {selectedDate ? selectedDate.toLocaleDateString() : "Choose a date"}
-          </span>
-        )}
-      </div>
+        <Collapsible>
+          <CollapsibleTrigger asChild>
+            <Button variant="outline">Show scenario details</Button>
+          </CollapsibleTrigger>
 
-      <Menubar aria-label="Application menu">
-        <MenubarMenu>
-          <MenubarTrigger>File</MenubarTrigger>
-          <MenubarContent>
-            <MenubarLabel>Scenario</MenubarLabel>
-            <MenubarItem onSelect={() => console.log("New scenario")}>
-              New scenario <MenubarShortcut>Ctrl+N</MenubarShortcut>
-            </MenubarItem>
-            <MenubarItem onSelect={() => console.log("Save scenario")}>
-              Save scenario <MenubarShortcut>Ctrl+S</MenubarShortcut>
-            </MenubarItem>
-            <MenubarSeparator />
-            <MenubarSub>
-              <MenubarSubTrigger>Export</MenubarSubTrigger>
-              <MenubarSubContent>
-                <MenubarItem onSelect={() => console.log("Exported CSV")}>
-                  CSV
-                </MenubarItem>
-                <MenubarItem onSelect={() => console.log("Exported PDF")}>
-                  PDF
-                </MenubarItem>
-              </MenubarSubContent>
-            </MenubarSub>
-          </MenubarContent>
-        </MenubarMenu>
+          <CollapsibleContent>
+            <Card style={{ marginTop: "0.75rem" }}>
+              <CardHeader>
+                <CardTitle>Scenario details</CardTitle>
+                <CardDescription>
+                  Review the assumptions used in this scenario.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                Principal: ${loan.principal.toLocaleString()} · Rate:{" "}
+                {(loan.annualRate * 100).toFixed(2)}%
+              </CardContent>
+            </Card>
+          </CollapsibleContent>
+        </Collapsible>
 
-        <MenubarMenu>
-          <MenubarTrigger>View</MenubarTrigger>
-          <MenubarContent>
-            <MenubarCheckboxItem
-              checked={showGrid}
-              onCheckedChange={setShowGrid}
+        <Card>
+          <CardHeader>
+            <CardTitle>Loan balance</CardTitle>
+            <CardDescription>
+              Illustrative balance over the loan term.
+            </CardDescription>
+          </CardHeader>
+
+          <CardContent>
+            <ChartContainer
+              config={{ balance: { label: "Balance", color: "#00ff66" } }}
+              style={{ minHeight: "260px" }}
             >
-              Show grid
-            </MenubarCheckboxItem>
-            <MenubarSeparator />
-            <MenubarLabel>Density</MenubarLabel>
-            <MenubarRadioGroup
-              value={viewDensity}
-              onValueChange={setViewDensity}
+              <AreaChart data={chartData} accessibilityLayer>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="year" tickFormatter={(year) => `${year}y`} />
+                <YAxis
+                  tickFormatter={(value) => `$${Math.round(value / 1000)}k`}
+                />
+                <ChartTooltip content={<ChartTooltipContent />} />
+                <Area
+                  dataKey="balance"
+                  type="monotone"
+                  stroke="var(--color-balance)"
+                  fill="var(--color-balance)"
+                  fillOpacity={0.18}
+                />
+              </AreaChart>
+            </ChartContainer>
+          </CardContent>
+        </Card>
+
+        <HoverCard>
+          <HoverCardTrigger asChild>
+            <Button variant="outline" type="button">
+              Hover for scenario details
+            </Button>
+          </HoverCardTrigger>
+
+          <HoverCardContent>
+            <strong>Scenario details</strong>
+            <p>
+              Review how timing, compounding, and interest affect your capital.
+            </p>
+          </HoverCardContent>
+        </HoverCard>
+
+        <ContextMenu>
+          <ContextMenuTrigger asChild>
+            <section
+              style={{
+                margin: "1rem 0",
+                padding: "1.5rem",
+                color: "#fff",
+                background: "#111",
+                border: "1px dashed var(--accent-color)",
+                borderRadius: "0.5rem",
+              }}
             >
-              <MenubarRadioItem value="comfortable">
-                Comfortable
-              </MenubarRadioItem>
-              <MenubarRadioItem value="compact">Compact</MenubarRadioItem>
-            </MenubarRadioGroup>
-          </MenubarContent>
-        </MenubarMenu>
-      </Menubar>
-
-      <fieldset>
-        <legend>Display density</legend>
-        <RadioGroup
-          value={viewDensity}
-          onValueChange={setViewDensity}
-          aria-label="Display density"
-        >
-          <div>
-            <RadioGroupItem value="comfortable" id="density-comfortable" />
-            <label htmlFor="density-comfortable">Comfortable</label>
-          </div>
-          <div>
-            <RadioGroupItem value="compact" id="density-compact" />
-            <label htmlFor="density-compact">Compact</label>
-          </div>
-        </RadioGroup>
-      </fieldset>
-
-      <div className="my-4 w-full max-w-xs">
-        <label htmlFor="compounding-frequency">Compounding frequency</label>
-        <Select
-          value={compoundingFrequency}
-          onValueChange={setCompoundingFrequency}
-        >
-          <SelectTrigger id="compounding-frequency">
-            <SelectValue placeholder="Select frequency" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="annual">Annual</SelectItem>
-            <SelectItem value="quarterly">Quarterly</SelectItem>
-            <SelectItem value="monthly">Monthly</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-
-      <HeroHeader
-        scenario={{
-          subtitle: "Evaluate investment decisions",
-          description: "Explore how timing and compounding affect capital.",
-        }}
-        npvValue={5000}
-        ear={0.0725}
-        compounding={compoundingFrequency}
-      />
-
-      <ResizablePanelGroup
-        orientation="horizontal"
-        className="my-4 rounded-md border"
-        style={{ height: "180px" }}
-      >
-        <ResizablePanel defaultSize={50} minSize={25}>
-          <div style={{ padding: "1rem" }}>Scenario overview</div>
-        </ResizablePanel>
-
-        <ResizableHandle withHandle />
-
-        <ResizablePanel defaultSize={50} minSize={25}>
-          <div style={{ padding: "1rem" }}>Analysis details</div>
-        </ResizablePanel>
-      </ResizablePanelGroup>
-
-      <div>
-        <Label htmlFor="demo-input">Click this label</Label>
-        <Input id="demo-input" placeholder="The label focuses this input" />
-      </div>
-
-      <Label htmlFor="verification-code">Verification code</Label>
-      <InputOTP
-        id="verification-code"
-        maxLength={6}
-        value={otp}
-        onChange={setOtp}
-        aria-label="One-time password"
-      >
-        <InputOTPGroup>
-          <InputOTPSlot index={0} />
-          <InputOTPSlot index={1} />
-          <InputOTPSlot index={2} />
-          <InputOTPSlot index={3} />
-          <InputOTPSlot index={4} />
-          <InputOTPSlot index={5} />
-        </InputOTPGroup>
-      </InputOTP>
-
-      <p>Code: {otp}</p>
-
-      <Button type="button" disabled={otp.length !== 6} onClick={verifyOtp}>
-        Verify code
-      </Button>
-
-      {otpMessage && <p>{otpMessage}</p>}
-
-      <Progress
-        value={(otp.length / 6) * 100}
-        aria-label="Verification code completion"
-        className="my-2"
-      />
-      <p>{otp.length} of 6 digits entered</p>
-
-      <Image
-        src={InvestmentImage}
-        alt="Investment scenario"
-        width="1024"
-        height="576"
-      />
-
-      <CommandDialog open={commandOpen} onOpenChange={setCommandOpen}>
-        <CommandInput placeholder="Search actions..." />
-        <CommandList>
-          <CommandEmpty>No actions found.</CommandEmpty>
-          <CommandGroup heading="Actions">
-            <CommandItem onSelect={() => setCommandOpen(false)}>
-              Open dashboard
-            </CommandItem>
-            <CommandItem onSelect={() => setCommandOpen(false)}>
-              Adjust capital
-            </CommandItem>
-            <CommandItem onSelect={() => setCommandOpen(false)}>
-              View loan chart
-            </CommandItem>
-          </CommandGroup>
-        </CommandList>
-      </CommandDialog>
-
-      <Sheet>
-        <SheetTrigger asChild>
-          <Button type="button" variant="outline">
-            Open settings sheet
-          </Button>
-        </SheetTrigger>
-
-        <SheetContent side="right">
-          <SheetHeader>
-            <SheetTitle>Scenario settings</SheetTitle>
-            <SheetDescription>
-              Adjust settings for this FlowForge scenario.
-            </SheetDescription>
-          </SheetHeader>
-
-          <SheetFooter>
-            <SheetClose asChild>
-              <Button type="button">Done</Button>
-            </SheetClose>
-          </SheetFooter>
-        </SheetContent>
-      </Sheet>
-
-      <Drawer>
-        <DrawerTrigger asChild>
-          <Button variant="outline" type="button">
-            Open drawer
-          </Button>
-        </DrawerTrigger>
-
-        <DrawerContent>
-          <DrawerHeader>
-            <DrawerTitle>FlowForge drawer</DrawerTitle>
-            <DrawerDescription>
-              This drawer slides up from the bottom of the screen.
-            </DrawerDescription>
-          </DrawerHeader>
-
-          <DrawerFooter>
-            <DrawerClose asChild>
-              <Button type="button">Close</Button>
-            </DrawerClose>
-          </DrawerFooter>
-        </DrawerContent>
-      </Drawer>
-
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "0.5rem",
-          margin: "1rem 0",
-        }}
-      >
-        <Checkbox
-          id="checkbox-test"
-          checked={checkboxChecked}
-          onCheckedChange={setCheckboxChecked}
-        />
-        <label htmlFor="checkbox-test" style={{ color: "var(--text-color)" }}>
-          Test checkbox {checkboxChecked ? "(checked)" : "(unchecked)"}
-        </label>
-      </div>
-
-      <Collapsible>
-        <CollapsibleTrigger asChild>
-          <Button variant="outline">Show scenario details</Button>
-        </CollapsibleTrigger>
-
-        <CollapsibleContent>
-          <Card style={{ marginTop: "0.75rem" }}>
-            <CardHeader>
-              <CardTitle>Scenario details</CardTitle>
-              <CardDescription>
-                Review the assumptions used in this scenario.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              Principal: ${loan.principal.toLocaleString()} · Rate:{" "}
-              {(loan.annualRate * 100).toFixed(2)}%
-            </CardContent>
-          </Card>
-        </CollapsibleContent>
-      </Collapsible>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Loan balance</CardTitle>
-          <CardDescription>
-            Illustrative balance over the loan term.
-          </CardDescription>
-        </CardHeader>
-
-        <CardContent>
-          <ChartContainer
-            config={{ balance: { label: "Balance", color: "#00ff66" } }}
-            style={{ minHeight: "260px" }}
-          >
-            <AreaChart data={chartData} accessibilityLayer>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="year" tickFormatter={(year) => `${year}y`} />
-              <YAxis
-                tickFormatter={(value) => `$${Math.round(value / 1000)}k`}
-              />
-              <ChartTooltip content={<ChartTooltipContent />} />
-              <Area
-                dataKey="balance"
-                type="monotone"
-                stroke="var(--color-balance)"
-                fill="var(--color-balance)"
-                fillOpacity={0.18}
-              />
-            </AreaChart>
-          </ChartContainer>
-        </CardContent>
-      </Card>
-
-      <HoverCard>
-        <HoverCardTrigger asChild>
-          <Button variant="outline" type="button">
-            Hover for scenario details
-          </Button>
-        </HoverCardTrigger>
-
-        <HoverCardContent>
-          <strong>Scenario details</strong>
-          <p>
-            Review how timing, compounding, and interest affect your capital.
-          </p>
-        </HoverCardContent>
-      </HoverCard>
-
-      <ContextMenu>
-        <ContextMenuTrigger asChild>
-          <section
-            style={{
-              margin: "1rem 0",
-              padding: "1.5rem",
-              color: "#fff",
-              background: "#111",
-              border: "1px dashed var(--accent-color)",
-              borderRadius: "0.5rem",
-            }}
-          >
-            Right-click this area to test the context menu.
-            {contextOptionEnabled && (
-              <p style={{ color: "var(--accent-color)", marginBottom: 0 }}>
-                Context option enabled.
-              </p>
-            )}
-          </section>
-        </ContextMenuTrigger>
-
-        <ContextMenuContent>
-          <ContextMenuLabel>Scenario actions</ContextMenuLabel>
-          <ContextMenuSeparator />
-
-          <ContextMenuItem onSelect={() => console.log("Dashboard selected")}>
-            Open dashboard
-          </ContextMenuItem>
-
-          <ContextMenuItem onSelect={() => console.log("Capital selected")}>
-            Adjust capital
-          </ContextMenuItem>
-
-          <ContextMenuCheckboxItem
-            checked={contextOptionEnabled}
-            onCheckedChange={setContextOptionEnabled}
-          >
-            Enable scenario option
-          </ContextMenuCheckboxItem>
-        </ContextMenuContent>
-      </ContextMenu>
-
-      <AlertDialog>
-        <AlertDialogTrigger asChild>
-          <Button variant="outline">Show alert dialog</Button>
-        </AlertDialogTrigger>
-
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Confirm action</AlertDialogTitle>
-            <AlertDialogDescription>
-              This is a demo alert dialog. Choose an option to continue.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={() => console.log("Confirmed")}>
-              Continue
-            </AlertDialogAction>
-          </AlertDialogFooter>
-
-          <Alert variant="destructive">
-            <AlertTitle>Something went wrong</AlertTitle>
-            <AlertDescription>Please try again.</AlertDescription>
-          </Alert>
-        </AlertDialogContent>
-      </AlertDialog>
-
-      <GoldCurrencyStrip gold={gold} amount={10000} currencyCode="SEK" />
-
-      <Carousel aria-label="Scenario options" opts={{ loop: false }}>
-        <CarouselContent>
-          <CarouselItem>
-            <Card>{/* Scenario content */}</Card>
-          </CarouselItem>
-          <CarouselItem>
-            <Card>{/* Another scenario */}</Card>
-          </CarouselItem>
-        </CarouselContent>
-        <CarouselPrevious />
-        <CarouselNext />
-      </Carousel>
-
-      <CapitalStudio />
-
-      <LoanAmortizationChart loan={loan} />
-
-      <CashFlowTimeline
-        cashflows={cashflows}
-        setCashflows={setCashflows}
-        rate={0.05}
-        compounding={compoundingFrequency}
-        maxT={20}
-      />
-
-      <AspectRatio ratio={16 / 9}>
-        <ResponsiveImage
-          src={Logotype}
-          alt="FlowForge logo"
-          fittingType="fit"
-          style={{ width: "100%", height: "100%" }}
-        />
-      </AspectRatio>
-
-      <TypographyDemo />
-
-      <section className="module">
-        <h2 className="subtitle subtitle-large">Example form</h2>
-
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)}>
-            <FormField
-              control={form.control}
-              name="email"
-              rules={{ required: "Email is required" }}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Email</FormLabel>
-                  <FormControl>
-                    <Input
-                      type="email"
-                      placeholder="you@example.com"
-                      autoComplete="email"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormDescription>Enter your email address.</FormDescription>
-                  <FormMessage />
-                </FormItem>
+              Right-click this area to test the context menu.
+              {contextOptionEnabled && (
+                <p style={{ color: "var(--accent-color)", marginBottom: 0 }}>
+                  Context option enabled.
+                </p>
               )}
-            />
+            </section>
+          </ContextMenuTrigger>
 
-            <Button type="submit">Submit</Button>
-          </form>
-        </Form>
-      </section>
+          <ContextMenuContent>
+            <ContextMenuLabel>Scenario actions</ContextMenuLabel>
+            <ContextMenuSeparator />
 
-      <AppearanceControls
-        theme={theme}
-        setTheme={setTheme}
-        accent={accent}
-        setAccent={setAccent}
-        titleSize={titleSize}
-        setTitleSize={setTitleSize}
-      />
+            <ContextMenuItem onSelect={() => console.log("Dashboard selected")}>
+              Open dashboard
+            </ContextMenuItem>
 
-      <LanguageSwitcher />
-      <RequestBuilder />
-      <EmptyState />
-      <DataTable />
-      <Pagination>
-        <PaginationContent>
-          <PaginationItem>
-            <PaginationPrevious href="#previous" />
-          </PaginationItem>
-          <PaginationItem>
-            <PaginationLink href="#page-1">1</PaginationLink>
-          </PaginationItem>
-          <PaginationItem>
-            <PaginationLink href="#page-2" isActive>
-              2
-            </PaginationLink>
-          </PaginationItem>
-          <PaginationItem>
-            <PaginationLink href="#page-3">3</PaginationLink>
-          </PaginationItem>
-          <PaginationItem>
-            <PaginationEllipsis />
-          </PaginationItem>
-          <PaginationItem>
-            <PaginationNext href="#next" />
-          </PaginationItem>
-        </PaginationContent>
-      </Pagination>
-      <TableDemo />
-    </main>
+            <ContextMenuItem onSelect={() => console.log("Capital selected")}>
+              Adjust capital
+            </ContextMenuItem>
+
+            <ContextMenuCheckboxItem
+              checked={contextOptionEnabled}
+              onCheckedChange={setContextOptionEnabled}
+            >
+              Enable scenario option
+            </ContextMenuCheckboxItem>
+          </ContextMenuContent>
+        </ContextMenu>
+
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button variant="outline">Show alert dialog</Button>
+          </AlertDialogTrigger>
+
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Confirm action</AlertDialogTitle>
+              <AlertDialogDescription>
+                This is a demo alert dialog. Choose an option to continue.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction onClick={() => console.log("Confirmed")}>
+                Continue
+              </AlertDialogAction>
+            </AlertDialogFooter>
+
+            <Alert variant="destructive">
+              <AlertTitle>Something went wrong</AlertTitle>
+              <AlertDescription>Please try again.</AlertDescription>
+            </Alert>
+          </AlertDialogContent>
+        </AlertDialog>
+
+        <GoldCurrencyStrip gold={gold} amount={10000} currencyCode="SEK" />
+
+        <Carousel aria-label="Scenario options" opts={{ loop: false }}>
+          <CarouselContent>
+            <CarouselItem>
+              <Card>{/* Scenario content */}</Card>
+            </CarouselItem>
+            <CarouselItem>
+              <Card>{/* Another scenario */}</Card>
+            </CarouselItem>
+          </CarouselContent>
+          <CarouselPrevious />
+          <CarouselNext />
+        </Carousel>
+
+        <CapitalStudio />
+
+        <LoanAmortizationChart loan={loan} />
+
+        <CashFlowTimeline
+          cashflows={cashflows}
+          setCashflows={setCashflows}
+          rate={0.05}
+          compounding={compoundingFrequency}
+          maxT={20}
+        />
+
+        <AspectRatio ratio={16 / 9}>
+          <ResponsiveImage
+            src={Logotype}
+            alt="FlowForge logo"
+            fittingType="fit"
+            style={{ width: "100%", height: "100%" }}
+          />
+        </AspectRatio>
+
+        <TypographyDemo />
+
+        <section className="module">
+          <h2 className="subtitle subtitle-large">Example form</h2>
+
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)}>
+              <FormField
+                control={form.control}
+                name="email"
+                rules={{ required: "Email is required" }}
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Email</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="email"
+                        placeholder="you@example.com"
+                        autoComplete="email"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormDescription>Enter your email address.</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <Button type="submit">Submit</Button>
+            </form>
+          </Form>
+        </section>
+
+        <AppearanceControls
+          theme={theme}
+          setTheme={setTheme}
+          accent={accent}
+          setAccent={setAccent}
+          titleSize={titleSize}
+          setTitleSize={setTitleSize}
+        />
+
+        <LanguageSwitcher />
+        <RequestBuilder />
+        <EmptyState />
+        <DataTable />
+        <Pagination>
+          <PaginationContent>
+            <PaginationItem>
+              <PaginationPrevious href="#previous" />
+            </PaginationItem>
+            <PaginationItem>
+              <PaginationLink href="#page-1">1</PaginationLink>
+            </PaginationItem>
+            <PaginationItem>
+              <PaginationLink href="#page-2" isActive>
+                2
+              </PaginationLink>
+            </PaginationItem>
+            <PaginationItem>
+              <PaginationLink href="#page-3">3</PaginationLink>
+            </PaginationItem>
+            <PaginationItem>
+              <PaginationEllipsis />
+            </PaginationItem>
+            <PaginationItem>
+              <PaginationNext href="#next" />
+            </PaginationItem>
+          </PaginationContent>
+        </Pagination>
+        <TableDemo />
+      </SidebarInset>
+    </SidebarProvider>
   );
 }
 
