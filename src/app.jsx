@@ -22,6 +22,7 @@ import LoanWorkbench from "./components/LoanWorkbench.jsx";
 import MobileBottomBar from "./components/MobileBottomBar.jsx";
 import NpvAlertStrip from "./components/NpvAlertStrip.jsx";
 import ParameterConsole from "./components/ParameterConsole.jsx";
+import UserNotRegisteredError from "./components/UserNotRegisteredError.jsx";
 
 import {
   Sidebar,
