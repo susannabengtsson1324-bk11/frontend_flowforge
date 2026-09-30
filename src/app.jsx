@@ -26,6 +26,7 @@ import NpvAlertStrip from "./components/NpvAlertStrip.jsx";
 import ParameterConsole from "./components/ParameterConsole.jsx";
 import UserNotRegisteredError from "./components/UserNotRegisteredError.jsx";
 import ScrollToTop from "./components/ScrollToTop.jsx";
+import SpreadsheetGrid from "./components/SpreadsheetGrid.jsx";
 
 import {
   Sidebar,
@@ -1309,6 +1310,16 @@ function App() {
           rate={0.05}
           compounding={compoundingFrequency}
           maxT={20}
+        />
+
+        <SpreadsheetGrid
+          cashflows={cashflows}
+          setCashflows={setCashflows}
+          params={params}
+          marketRates={{
+            apr: loan.annualRate,
+            compoundingPerYear: loan.frequency,
+          }}
         />
 
         <AspectRatio ratio={16 / 9}>
