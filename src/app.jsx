@@ -27,6 +27,7 @@ import ParameterConsole from "./components/ParameterConsole.jsx";
 import UserNotRegisteredError from "./components/UserNotRegisteredError.jsx";
 import ScrollToTop from "./components/ScrollToTop.jsx";
 import SpreadsheetGrid from "./components/SpreadsheetGrid.jsx";
+import UtilityRail from "./components/UtilityRail.jsx";
 
 import {
   Sidebar,
@@ -490,6 +491,23 @@ function App() {
           boxSizing: "border-box",
         }}
       >
+        <UtilityRail
+          compounding={params.compounding}
+          setCompounding={(mode) =>
+            setParams((current) => ({
+              ...current,
+              compounding: mode,
+              frequency:
+                mode === "continuous"
+                  ? Infinity
+                  : current.frequency === Infinity
+                    ? 1
+                    : current.frequency,
+            }))
+          }
+          ticker={[{ label: "Discount rate", value: params.discountRate }]}
+        />
+
         <Button type="button" onClick={handleSaveScenario}>
           Save scenario
         </Button>
