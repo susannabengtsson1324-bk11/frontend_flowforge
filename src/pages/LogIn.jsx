@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Lock, LogIn as LogInIcon, Mail, Loader2 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { safeReturnTo } from "../lib/authReturnTo.js";
 import { Input } from "../components/UI/input.jsx";
 import AuthLayout from "../components/AuthLayout.jsx";
 import GoogleIcon from "../components/GoogleIcon.jsx";
@@ -9,6 +11,7 @@ export default function LogIn({ onLogin, onForgotPassword }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -18,6 +21,7 @@ export default function LogIn({ onLogin, onForgotPassword }) {
 
     setLoading(false);
     onLogin?.();
+    navigate(safeReturnTo(), { replace: true });
   }
 
   return (
