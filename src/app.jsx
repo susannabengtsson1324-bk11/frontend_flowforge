@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
+import { useState } from "react";
 import { mockUser } from "./mockUser.js";
 import { AspectRatio } from "./components/UI/AspectRatio.jsx";
 import { Button } from "./components/UI/button.jsx";
@@ -177,6 +178,14 @@ import {
   ResizablePanelGroup,
 } from "./components/UI/resizable.jsx";
 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "./components/UI/select.jsx";
+
 import AppearanceControls from "./components/appearancecontrols.jsx";
 import CapitalStudio from "./components/CapitalStudio.jsx";
 import CashFlowTimeline from "./components/CashFlowTimeline.jsx";
@@ -216,6 +225,7 @@ function App() {
   const [otpMessage, setOtpMessage] = useState("");
   const [showGrid, setShowGrid] = useState(false);
   const [viewDensity, setViewDensity] = useState("comfortable");
+  const [compoundingFrequency, setCompoundingFrequency] = useState("annual");
 
   const verifyOtp = () => {
     setOtpMessage(
@@ -755,6 +765,23 @@ function App() {
         </RadioGroup>
       </fieldset>
 
+      <div className="my-4 w-full max-w-xs">
+        <label htmlFor="compounding-frequency">Compounding frequency</label>
+        <Select
+          value={compoundingFrequency}
+          onValueChange={setCompoundingFrequency}
+        >
+          <SelectTrigger id="compounding-frequency">
+            <SelectValue placeholder="Select frequency" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="annual">Annual</SelectItem>
+            <SelectItem value="quarterly">Quarterly</SelectItem>
+            <SelectItem value="monthly">Monthly</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
       <HeroHeader
         scenario={{
           subtitle: "Evaluate investment decisions",
@@ -762,7 +789,7 @@ function App() {
         }}
         npvValue={5000}
         ear={0.0725}
-        compounding="annual"
+        compounding={compoundingFrequency}
       />
 
       <ResizablePanelGroup
@@ -1045,7 +1072,7 @@ function App() {
         cashflows={cashflows}
         setCashflows={setCashflows}
         rate={0.05}
-        compounding="annual"
+        compounding={compoundingFrequency}
         maxT={20}
       />
 
