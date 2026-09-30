@@ -218,6 +218,13 @@ import {
   TableRow,
 } from "./components/UI/table.jsx";
 
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "./components/UI/tabs.jsx";
+
 import AppearanceControls from "./components/appearancecontrols.jsx";
 import CapitalStudio from "./components/CapitalStudio.jsx";
 import CashFlowTimeline from "./components/CashFlowTimeline.jsx";
@@ -906,6 +913,25 @@ function App() {
           ear={0.0725}
           compounding={compoundingFrequency}
         />
+
+        <Tabs defaultValue="overview" className="my-6">
+          <TabsList aria-label="Scenario sections">
+            <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="cash-flow">Cash flow</TabsTrigger>
+            <TabsTrigger value="loan">Loan</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="overview">
+            Review your scenario assumptions and investment allocation.
+          </TabsContent>
+          <TabsContent value="cash-flow">
+            {cashflows.length} cash-flow entries in this scenario.
+          </TabsContent>
+          <TabsContent value="loan">
+            Loan principal: ${loan.principal.toLocaleString()} at{" "}
+            {(loan.annualRate * 100).toFixed(2)}% annual interest.
+          </TabsContent>
+        </Tabs>
 
         <ResizablePanelGroup
           orientation="horizontal"
