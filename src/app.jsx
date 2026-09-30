@@ -21,6 +21,7 @@ import { ToggleGroup, ToggleGroupItem } from "./components/UI/togglegroup.jsx";
 import LoanWorkbench from "./components/LoanWorkbench.jsx";
 import MobileBottomBar from "./components/MobileBottomBar.jsx";
 import NpvAlertStrip from "./components/NpvAlertStrip.jsx";
+import ParameterConsole from "./components/ParameterConsole.jsx";
 
 import {
   Sidebar,
@@ -321,6 +322,15 @@ function App() {
     frequency: 12,
   };
 
+  const [params, setParams] = useState({
+    discountRate: 0.05,
+    taxRate: 0.25,
+    inflation: 0.02,
+    riskPremium: 0.03,
+    frequency: 12,
+    compounding: "discrete",
+  });
+
   const gold = {
     spotUSD: 2650.75,
     asOf: new Date().toISOString(),
@@ -387,6 +397,8 @@ function App() {
           <SidebarTrigger />
           <strong>FlowForge</strong>
         </SidebarHeader>
+
+        <ParameterConsole params={params} setParams={setParams} />
 
         <SidebarContent>
           <SidebarGroup>
