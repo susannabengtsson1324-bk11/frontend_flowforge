@@ -17,6 +17,7 @@ import { Slider } from "./components/UI/slider.jsx";
 import { toast } from "sonner";
 import { Toaster } from "./components/UI/sonner.jsx";
 import { Switch } from "./components/UI/switch.jsx";
+import { Textarea } from "./components/UI/textarea.jsx";
 
 import {
   Sidebar,
@@ -408,6 +409,19 @@ function App() {
           <SidebarGroup>
             <SidebarGroupLabel>Loading preview</SidebarGroupLabel>
             <Skeleton className="mx-2 h-4 w-3/4" />
+          </SidebarGroup>
+
+          <SidebarGroup>
+            <SidebarGroupLabel>Scenario notes</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <Textarea
+                id="sidebar-scenario-notes"
+                aria-label="Scenario notes"
+                placeholder="Add notes..."
+                rows={3}
+                className="mx-2 w-[calc(100%-1rem)]"
+              />
+            </SidebarGroupContent>
           </SidebarGroup>
         </SidebarContent>
 
