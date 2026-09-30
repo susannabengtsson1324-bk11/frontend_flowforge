@@ -161,6 +161,12 @@ import {
   PaginationPrevious,
 } from "./components/UI/pagination.jsx";
 
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "./components/UI/popover.jsx";
+
 import AppearanceControls from "./components/appearancecontrols.jsx";
 import CapitalStudio from "./components/CapitalStudio.jsx";
 import CashFlowTimeline from "./components/CashFlowTimeline.jsx";
@@ -369,12 +375,21 @@ function App() {
           </DialogHeader>
 
           <DialogFooter>
-            <DialogTrigger asChild>
-              <Button type="button">Continue</Button>
-            </DialogTrigger>
+            <Button type="button">Continue</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <Popover>
+        <PopoverTrigger asChild>
+          <Button type="button" variant="outline">
+            Open popover
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent>
+          <p>Popover is working.</p>
+        </PopoverContent>
+      </Popover>
 
       <Box
         css={{
