@@ -8,6 +8,7 @@ import { Image } from "./components/UI/Image.jsx";
 import { Input } from "./components/UI/input.jsx";
 import { Label } from "./components/UI/label.jsx";
 import { Progress } from "./components/UI/progress.jsx";
+import { RadioGroup, RadioGroupItem } from "./components/UI/radiogroup.jsx";
 
 import {
   Accordion,
@@ -712,6 +713,24 @@ function App() {
         </MenubarMenu>
       </Menubar>
 
+      <fieldset>
+        <legend>Display density</legend>
+        <RadioGroup
+          value={viewDensity}
+          onValueChange={setViewDensity}
+          aria-label="Display density"
+        >
+          <div>
+            <RadioGroupItem value="comfortable" id="density-comfortable" />
+            <label htmlFor="density-comfortable">Comfortable</label>
+          </div>
+          <div>
+            <RadioGroupItem value="compact" id="density-compact" />
+            <label htmlFor="density-compact">Compact</label>
+          </div>
+        </RadioGroup>
+      </fieldset>
+
       <HeroHeader
         scenario={{
           subtitle: "Evaluate investment decisions",
@@ -753,7 +772,7 @@ function App() {
 
       {otpMessage && <p>{otpMessage}</p>}
 
-            <Progress
+      <Progress
         value={(otp.length / 6) * 100}
         aria-label="Verification code completion"
         className="my-2"
