@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Lock, LogIn as LogInIcon, Mail, Loader2 } from "lucide-react";
+import { Input } from "../components/UI/input.jsx";
 import AuthLayout from "../components/AuthLayout.jsx";
 import GoogleIcon from "../components/GoogleIcon.jsx";
 import Logotype from "../assets/Logotype.svg";
@@ -32,11 +33,10 @@ export default function LogIn({ onLogin, onForgotPassword }) {
 
         <div className="auth-input-with-icon">
           <Mail size={16} aria-hidden="true" />
-          <input
+          <Input
             id="login-email"
             type="email"
             autoComplete="email"
-            autoFocus
             placeholder="you@example.com"
             value={email}
             onChange={(event) => setEmail(event.target.value)}

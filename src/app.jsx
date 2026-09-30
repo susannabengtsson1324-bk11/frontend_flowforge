@@ -5,6 +5,8 @@ import { Button } from "./components/UI/button.jsx";
 import { Checkbox } from "./components/UI/checkbox.jsx";
 import { useForm } from "react-hook-form";
 import { Image } from "./components/UI/Image.jsx";
+import { Input } from "./components/UI/input.jsx";
+import { Label } from "./components/UI/label.jsx";
 import {
   Accordion,
   AccordionContent,
@@ -573,7 +575,14 @@ function App() {
         compounding="annual"
       />
 
+      <div>
+        <Label htmlFor="demo-input">Click this label</Label>
+        <Input id="demo-input" placeholder="The label focuses this input" />
+      </div>
+
+      <Label htmlFor="verification-code">Verification code</Label>
       <InputOTP
+        id="verification-code"
         maxLength={6}
         value={otp}
         onChange={setOtp}
@@ -845,16 +854,15 @@ function App() {
             <FormField
               control={form.control}
               name="email"
-              rules={{
-                required: "Email is required",
-              }}
+              rules={{ required: "Email is required" }}
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Email</FormLabel>
                   <FormControl>
-                    <input
+                    <Input
                       type="email"
                       placeholder="you@example.com"
+                      autoComplete="email"
                       {...field}
                     />
                   </FormControl>
