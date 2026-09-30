@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { createPageUrl } from "../components/utils";
 import {
   SCENARIO_LIST,
   SCENARIOS,
@@ -93,8 +95,12 @@ export default function Home() {
   }, [activeKey]);
 
   useEffect(() => {
-    fetchMarketTicker().then(setTicker).catch(() => setTicker([]));
-    fetchGoldRates().then(setGold).catch(() => setGold(null));
+    fetchMarketTicker()
+      .then(setTicker)
+      .catch(() => setTicker([]));
+    fetchGoldRates()
+      .then(setGold)
+      .catch(() => setGold(null));
   }, []);
 
   const rate = params.discountRate;
@@ -221,6 +227,8 @@ export default function Home() {
           ))}
         </div>
       </div>
+
+      <Link to={createPageUrl("home")}>Home</Link>
 
       <div className="space-y-4 p-3 sm:p-4">
         <GoldCurrencyStrip gold={gold} />
