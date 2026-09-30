@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import { Image } from "./components/UI/Image.jsx";
 import { Input } from "./components/UI/input.jsx";
 import { Label } from "./components/UI/label.jsx";
+
 import {
   Accordion,
   AccordionContent,
@@ -140,6 +141,25 @@ import {
   MenubarSubTrigger,
   MenubarTrigger,
 } from "./components/UI/menue-bar.jsx";
+
+import {
+  NavigationMenu,
+  NavigationMenuContent,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+  NavigationMenuTrigger,
+} from "./components/UI/navigation-menue.jsx";
+
+import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "./components/UI/pagination.jsx";
 
 import AppearanceControls from "./components/appearancecontrols.jsx";
 import CapitalStudio from "./components/CapitalStudio.jsx";
@@ -291,6 +311,48 @@ function App() {
         padding: "0.75rem",
       }}
     >
+      <NavigationMenu>
+        <NavigationMenuList>
+          <NavigationMenuItem>
+            <NavigationMenuLink href="/">Dashboard</NavigationMenuLink>
+          </NavigationMenuItem>
+
+          <NavigationMenuItem>
+            <NavigationMenuTrigger>Scenarios</NavigationMenuTrigger>
+            <NavigationMenuContent>
+              <ul className="grid gap-2 p-4 md:w-[300px]">
+                <li>
+                  <NavigationMenuLink href="#capital">
+                    Capital planning
+                  </NavigationMenuLink>
+                </li>
+                <li>
+                  <NavigationMenuLink href="#cash-flow">
+                    Cash flow analysis
+                  </NavigationMenuLink>
+                </li>
+              </ul>
+            </NavigationMenuContent>
+          </NavigationMenuItem>
+
+          <NavigationMenuItem>
+            <NavigationMenuTrigger>Resources</NavigationMenuTrigger>
+            <NavigationMenuContent>
+              <ul className="grid gap-2 p-4 md:w-[220px]">
+                <li>
+                  <NavigationMenuLink href="#loan-chart">
+                    Loan chart
+                  </NavigationMenuLink>
+                </li>
+                <li>
+                  <NavigationMenuLink href="#help">Help</NavigationMenuLink>
+                </li>
+              </ul>
+            </NavigationMenuContent>
+          </NavigationMenuItem>
+        </NavigationMenuList>
+      </NavigationMenu>
+
       <Dialog>
         <DialogTrigger asChild>
           <Button variant="outline" type="button">
@@ -959,6 +1021,30 @@ function App() {
       <RequestBuilder />
       <EmptyState />
       <DataTable />
+      <Pagination>
+        <PaginationContent>
+          <PaginationItem>
+            <PaginationPrevious href="#previous" />
+          </PaginationItem>
+          <PaginationItem>
+            <PaginationLink href="#page-1">1</PaginationLink>
+          </PaginationItem>
+          <PaginationItem>
+            <PaginationLink href="#page-2" isActive>
+              2
+            </PaginationLink>
+          </PaginationItem>
+          <PaginationItem>
+            <PaginationLink href="#page-3">3</PaginationLink>
+          </PaginationItem>
+          <PaginationItem>
+            <PaginationEllipsis />
+          </PaginationItem>
+          <PaginationItem>
+            <PaginationNext href="#next" />
+          </PaginationItem>
+        </PaginationContent>
+      </Pagination>
       <TableDemo />
     </main>
   );
