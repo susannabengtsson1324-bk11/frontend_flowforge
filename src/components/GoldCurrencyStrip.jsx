@@ -42,15 +42,10 @@ export default function GoldCurrencyStrip({
           <span className="text-muted-foreground">
             {amount.toLocaleString()} {active.code} ≈{" "}
           </span>
-          <span className="text-primary">
-            {fmtNum(value.grams, 3)} g Au
-          </span>
+          <span className="text-primary">{fmtNum(value.grams, 3)} g Au</span>
         </span>
 
-        <time
-          dateTime={gold.asOf}
-          className="text-muted-foreground sm:ml-auto"
-        >
+        <time dateTime={gold.asOf} className="text-muted-foreground sm:ml-auto">
           as of {asOf}
         </time>
       </div>

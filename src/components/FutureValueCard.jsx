@@ -49,17 +49,15 @@ export default function FutureValueCard() {
               onChange={setAmount}
               step={100}
             />
-
             <Field
               id="future-value-years"
               label="Years"
               value={years}
               onChange={setYears}
             />
-
             <Field
               id="future-value-rate"
-              label="Rate"
+              label="Rate (decimal; 0.07 = 7%)"
               value={rate}
               onChange={setRate}
               step={0.001}

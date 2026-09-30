@@ -17,14 +17,11 @@ export default function HeroHeader({
         <div className="mb-3 flex min-w-0 items-center gap-2 text-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground sm:text-[11px] sm:tracking-[0.2em]">
           <span className="h-2 w-2 shrink-0 rounded-full bg-primary shadow-glow-purple" />
           <span className="truncate">
-            TVCE //{" "}
-            {compounding === "continuous" ? "CONTINUOUS" : "DISCRETE"} MODE
+            TVCE // {compounding === "continuous" ? "CONTINUOUS" : "DISCRETE"} MODE
           </span>
         </div>
 
-        <h1
-          className="max-w-full break-words font-display text-[clamp(2rem,11vw,4.5rem)] font-bold leading-[0.95] tracking-tight"
-        >
+        <h1 className="max-w-full break-words font-display text-[clamp(2rem,11vw,4.5rem)] font-bold leading-[0.95] tracking-tight">
           TIME VALUE
           <br />
           <span className="gradient-text">CAPITAL ENGINE</span>

@@ -9,7 +9,6 @@ export default function CapitalStudio() {
       <div className="flex min-w-0 flex-col items-start gap-2 rounded-xl border border-border glass px-3 py-3 shadow-soft sm:flex-row sm:items-center sm:gap-2 sm:px-4">
         <div className="flex min-w-0 items-center gap-2">
           <span className="h-3 w-1 shrink-0 rounded-full gradient-bar" />
-
           <span className="text-mono text-[10px] uppercase tracking-[0.12em] text-foreground sm:text-[11px] sm:tracking-wider">
             Capital Studio
           </span>
