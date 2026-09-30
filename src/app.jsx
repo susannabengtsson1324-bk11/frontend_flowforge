@@ -10,6 +10,7 @@ import { Progress } from "./components/UI/progress.jsx";
 import { RadioGroup, RadioGroupItem } from "./components/UI/radiogroup.jsx";
 import { ResponsiveImage } from "./components/UI/responsive-image.jsx";
 import { Image } from "./components/UI/Image.jsx";
+import { ScrollArea } from "./components/UI/scrollarea.jsx";
 
 import {
   Accordion,
@@ -609,6 +610,22 @@ function App() {
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
+
+      <ScrollArea
+        className="my-4 h-40 w-full max-w-md rounded-md border p-4"
+        aria-label="Recent scenario activity"
+      >
+        <h2 className="mb-3 font-semibold">Recent activity</h2>
+        <ul className="space-y-3">
+          <li>Capital assumptions updated</li>
+          <li>Cash flow forecast recalculated</li>
+          <li>Loan balance chart refreshed</li>
+          <li>Scenario saved</li>
+          <li>Investment return reviewed</li>
+          <li>Annual interest rate changed</li>
+          <li>New scenario created</li>
+        </ul>
+      </ScrollArea>
 
       <div
         className="calendar-trigger-wrap"
