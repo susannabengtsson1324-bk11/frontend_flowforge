@@ -266,6 +266,7 @@ import Logotype from "./assets/Logotype.svg";
 import ProfileMini from "./assets/Logotype-6.svg";
 import CalendarButtonImage from "./assets/calender-button.png";
 import InvestmentImage from "./assets/Logotype-3.svg";
+import PageNotFound from "./lib/PageNotFound.jsx";
 
 function App() {
   const [signedIn, setSignedIn] = useState(false);
@@ -409,6 +410,14 @@ function App() {
 
   if (isOAuthConsent) {
     return <OAuthConsent />;
+  }
+
+  if (isOAuthConsent) {
+    return <OAuthConsent />;
+  }
+
+  if (pathname !== "/") {
+    return <PageNotFound />;
   }
 
   if (!signedIn && authPage === "forgot-password") {
