@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import { Image } from "./components/UI/Image.jsx";
 import { Input } from "./components/UI/input.jsx";
 import { Label } from "./components/UI/label.jsx";
+import { Progress } from "./components/UI/progress.jsx";
 
 import {
   Accordion,
@@ -751,6 +752,13 @@ function App() {
       </Button>
 
       {otpMessage && <p>{otpMessage}</p>}
+
+            <Progress
+        value={(otp.length / 6) * 100}
+        aria-label="Verification code completion"
+        className="my-2"
+      />
+      <p>{otp.length} of 6 digits entered</p>
 
       <Image
         src={InvestmentImage}
