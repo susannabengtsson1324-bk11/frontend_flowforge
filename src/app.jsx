@@ -16,6 +16,7 @@ import { Skeleton } from "./components/UI/skeleton.jsx";
 import { Slider } from "./components/UI/slider.jsx";
 import { toast } from "sonner";
 import { Toaster } from "./components/UI/sonner.jsx";
+import { Switch } from "./components/UI/switch.jsx";
 
 import {
   Sidebar,
@@ -206,6 +207,16 @@ import {
   SheetFooter,
   SheetClose,
 } from "./components/UI/sheet.jsx";
+
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "./components/UI/table.jsx";
 
 import AppearanceControls from "./components/appearancecontrols.jsx";
 import CapitalStudio from "./components/CapitalStudio.jsx";
@@ -827,6 +838,15 @@ function App() {
           </MenubarMenu>
         </Menubar>
 
+        <div className="my-4 flex items-center gap-2">
+          <Switch
+            id="show-grid"
+            checked={showGrid}
+            onCheckedChange={setShowGrid}
+          />
+          <Label htmlFor="show-grid">Show grid</Label>
+        </div>
+
         <fieldset>
           <legend>Display density</legend>
           <RadioGroup
@@ -1248,7 +1268,37 @@ function App() {
         <LanguageSwitcher />
         <RequestBuilder />
         <EmptyState />
+
         <DataTable />
+        <section className="my-6">
+          <h2 className="mb-3 text-lg font-semibold">Cash-flow schedule</h2>
+          <Table>
+            <TableCaption>Projected cash flows by year.</TableCaption>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Year</TableHead>
+                <TableHead>Type</TableHead>
+                <TableHead className="text-right">Amount</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {cashflows.map((cashflow) => (
+                <TableRow key={cashflow.t}>
+                  <TableCell>{cashflow.t}</TableCell>
+                  <TableCell>
+                    {cashflow.t === 0 ? "Initial investment" : "Projected"}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    {cashflow.amount.toLocaleString("en-US", {
+                      style: "currency",
+                      currency: "USD",
+                    })}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </section>
 
         <Pagination>
           <PaginationContent>
