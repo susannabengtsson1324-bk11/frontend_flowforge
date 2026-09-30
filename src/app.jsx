@@ -28,6 +28,7 @@ import UserNotRegisteredError from "./components/UserNotRegisteredError.jsx";
 import ScrollToTop from "./components/ScrollToTop.jsx";
 import SpreadsheetGrid from "./components/SpreadsheetGrid.jsx";
 import UtilityRail from "./components/UtilityRail.jsx";
+import ValuationMatrix from "./components/ValuationMatrix.jsx";
 
 import {
   Sidebar,
@@ -1337,6 +1338,16 @@ function App() {
           marketRates={{
             apr: loan.annualRate,
             compoundingPerYear: loan.frequency,
+          }}
+        />
+
+        <ValuationMatrix
+          cashflows={cashflows}
+          params={params}
+          annuity={{
+            n: 20,
+            pmt: 5000,
+            growth: 0.02,
           }}
         />
 
