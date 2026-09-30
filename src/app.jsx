@@ -124,6 +124,23 @@ import {
   InputOTPSlot,
 } from "./components/UI/input-otp.jsx";
 
+import {
+  Menubar,
+  MenubarCheckboxItem,
+  MenubarContent,
+  MenubarItem,
+  MenubarLabel,
+  MenubarMenu,
+  MenubarRadioGroup,
+  MenubarRadioItem,
+  MenubarSeparator,
+  MenubarShortcut,
+  MenubarSub,
+  MenubarSubContent,
+  MenubarSubTrigger,
+  MenubarTrigger,
+} from "./components/UI/menue-bar.jsx";
+
 import AppearanceControls from "./components/appearancecontrols.jsx";
 import CapitalStudio from "./components/CapitalStudio.jsx";
 import CashFlowTimeline from "./components/CashFlowTimeline.jsx";
@@ -161,6 +178,8 @@ function App() {
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [otp, setOtp] = useState("");
   const [otpMessage, setOtpMessage] = useState("");
+  const [showGrid, setShowGrid] = useState(false);
+  const [viewDensity, setViewDensity] = useState("comfortable");
 
   const verifyOtp = () => {
     setOtpMessage(
@@ -564,6 +583,56 @@ function App() {
           </span>
         )}
       </div>
+
+      <Menubar aria-label="Application menu">
+        <MenubarMenu>
+          <MenubarTrigger>File</MenubarTrigger>
+          <MenubarContent>
+            <MenubarLabel>Scenario</MenubarLabel>
+            <MenubarItem onSelect={() => console.log("New scenario")}>
+              New scenario <MenubarShortcut>Ctrl+N</MenubarShortcut>
+            </MenubarItem>
+            <MenubarItem onSelect={() => console.log("Save scenario")}>
+              Save scenario <MenubarShortcut>Ctrl+S</MenubarShortcut>
+            </MenubarItem>
+            <MenubarSeparator />
+            <MenubarSub>
+              <MenubarSubTrigger>Export</MenubarSubTrigger>
+              <MenubarSubContent>
+                <MenubarItem onSelect={() => console.log("Exported CSV")}>
+                  CSV
+                </MenubarItem>
+                <MenubarItem onSelect={() => console.log("Exported PDF")}>
+                  PDF
+                </MenubarItem>
+              </MenubarSubContent>
+            </MenubarSub>
+          </MenubarContent>
+        </MenubarMenu>
+
+        <MenubarMenu>
+          <MenubarTrigger>View</MenubarTrigger>
+          <MenubarContent>
+            <MenubarCheckboxItem
+              checked={showGrid}
+              onCheckedChange={setShowGrid}
+            >
+              Show grid
+            </MenubarCheckboxItem>
+            <MenubarSeparator />
+            <MenubarLabel>Density</MenubarLabel>
+            <MenubarRadioGroup
+              value={viewDensity}
+              onValueChange={setViewDensity}
+            >
+              <MenubarRadioItem value="comfortable">
+                Comfortable
+              </MenubarRadioItem>
+              <MenubarRadioItem value="compact">Compact</MenubarRadioItem>
+            </MenubarRadioGroup>
+          </MenubarContent>
+        </MenubarMenu>
+      </Menubar>
 
       <HeroHeader
         scenario={{
