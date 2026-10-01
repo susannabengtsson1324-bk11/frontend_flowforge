@@ -7,16 +7,16 @@
    ========================================================================== */
 
 @font-face {
-  font-family: "Literaturnaya";
-  src: url("./assets/Literaturnaya%20Book.ttf") format("truetype");
-  font-weight: 400;
+  font-family: "SeoulNamsan";
+  src: url("./assets/seoul-namsan-light.ttf") format("truetype");
+  font-weight: 300;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "Briqusion";
-  src: url("./assets/Briqusion.otf") format("opentype");
+  font-family: "Literaturnaya";
+  src: url("./assets/Literaturnaya%20Book.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -25,7 +25,7 @@
 :root {
   /* Demo theme: black backgrounds, white text, green accents */
   --bg-color: #000;
-  --surface-color: #111;
+  --surface-color: #011604;
   --text-color: #00ff66;
   --accent-color: #00ff66;
   --muted-color: rgb(255 255 255 / 70%);
@@ -66,12 +66,12 @@
   --sidebar-ring: 144 100% 50%;
 
   --title-size: clamp(1.75rem, 8vw, 2rem);
-  --font-family: "Literaturnaya", sans-serif;
-  --title-font-family: "Briqusion", var(--font-family), sans-serif;
+  --font-family: "SeoulNamsan", sans-serif;
+  --title-font-family: "Hanken Grotesk", var(--font-family), sans-serif;
 
   color: var(--text-color);
   background: var(--bg-color);
-  font-family: var(--font-family);
+  font-family: "SeoulNamsan", sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   color-scheme: dark;
@@ -155,26 +155,46 @@ select:focus-visible {
    ========================================================================== */
 
 h1,
-h2,
-h3,
-h4,
-h5,
-h6,
-.title-main,
-.title-line,
 .auth-header h1 {
-  font-family: var(--title-font-family);
-  font-weight: 400;
-}
-
-h1,
-.auth-header h1 {
-  line-height: 1.2;
+  font-family: "Hanken Grotesk", sans-serif;
+  font-size: clamp(1.75rem, 7vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.15;
 }
 
 h1.title-main {
   overflow-wrap: anywhere;
-  font-size: var(--title-size);
+  font-size: clamp(1.75rem, 7vw, 2.5rem);
+}
+
+h2,
+h3 {
+  font-family: "SeoulNamsan", "Malgun Gothic", sans-serif;
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+h2 {
+  font-size: clamp(1.35rem, 5vw, 1.9rem);
+}
+
+h3 {
+  font-size: clamp(1.15rem, 4vw, 1.5rem);
+}
+
+h4,
+h5,
+h6,
+.title-main,
+.title-line {
+  font-family: "Hanken Grotesk", sans-serif;
+  font-weight: 700;
+}
+
+/* Add this class only to titles that should stand out. */
+.title-limelight {
+  font-family: "Limelight", Georgia, serif;
+  font-weight: 400;
 }
 
 .title-line {
@@ -946,13 +966,14 @@ textarea::placeholder {
 
 .auth-header h1 {
   margin-bottom: 0.5rem;
-  color: var(--text-color);
+  color: #fff;
   font-size: clamp(1.6rem, 8vw, 2rem);
 }
 
 .auth-header p,
 .auth-footer {
-  color: var(--muted-color);
+  font-family: "Fredoka", sans-serif;
+  font-weight: 300;
 }
 
 .auth-card {

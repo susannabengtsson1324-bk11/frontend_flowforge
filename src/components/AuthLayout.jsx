@@ -12,7 +12,7 @@ export default function AuthLayout({
         <header className="auth-header">
           <div className="auth-icon" aria-hidden={logo ? undefined : true}>
             {logo ? (
-              <img src={logo} alt="FlowForge" className="auth-logo" />
+              <img src={logo} alt="FlowForge Logotype" className="auth-logo" />
             ) : Icon ? (
               <Icon size={28} aria-hidden="true" />
             ) : null}

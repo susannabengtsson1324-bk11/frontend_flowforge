@@ -5,7 +5,7 @@ import { safeReturnTo } from "../lib/authReturnTo.js";
 import { Input } from "../components/UI/input.jsx";
 import AuthLayout from "../components/AuthLayout.jsx";
 import GoogleIcon from "../components/GoogleIcon.jsx";
-import Logotype from "../assets/Logotype.svg";
+import FlowForgeLogo from "../assets/FlowForge-1.svg";
 
 export default function LogIn({ onLogin, onForgotPassword }) {
   const [email, setEmail] = useState("");
@@ -27,7 +27,7 @@ export default function LogIn({ onLogin, onForgotPassword }) {
 
   return (
     <AuthLayout
-      logo={Logotype}
+      logo={FlowForgeLogo}
       icon={LogInIcon}
       title="Welcome back"
       subtitle="Log in to your account"
