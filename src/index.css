@@ -23,6 +23,7 @@
 }
 
 :root {
+  /* Demo theme: black backgrounds, white text, green accents */
   --bg-color: #000;
   --surface-color: #111;
   --text-color: #00ff66;
@@ -31,6 +32,39 @@
   --border-color: rgb(245 245 240 / 60%);
   --white: #fff;
   --black: #000;
+
+  /* Semantic HSL tokens for Tailwind/shadcn-style components */
+  --background: 0 0% 0%;
+  --foreground: 0 0% 100%;
+  --card: 0 0% 5%;
+  --card-foreground: 0 0% 100%;
+  --popover: 0 0% 7%;
+  --popover-foreground: 0 0% 100%;
+  --primary: 144 100% 50%;
+  --primary-foreground: 0 0% 0%;
+  --secondary: 0 0% 14%;
+  --secondary-foreground: 0 0% 100%;
+  --muted: 0 0% 14%;
+  --muted-foreground: 0 0% 68%;
+  --accent: 144 100% 50%;
+  --accent-foreground: 0 0% 0%;
+  --destructive: 0 72% 51%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 0 0% 24%;
+  --input: 0 0% 24%;
+  --ring: 144 100% 50%;
+  --radius: 0.5rem;
+
+  /* Sidebar semantic tokens */
+  --sidebar-background: 0 0% 5%;
+  --sidebar-foreground: 0 0% 100%;
+  --sidebar-primary: 144 100% 50%;
+  --sidebar-primary-foreground: 0 0% 0%;
+  --sidebar-accent: 0 0% 14%;
+  --sidebar-accent-foreground: 0 0% 100%;
+  --sidebar-border: 0 0% 24%;
+  --sidebar-ring: 144 100% 50%;
+
   --title-size: clamp(1.75rem, 8vw, 2rem);
   --font-family: "Literaturnaya", sans-serif;
   --title-font-family: "Briqusion", var(--font-family), sans-serif;
@@ -40,6 +74,7 @@
   font-family: var(--font-family);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+  color-scheme: dark;
 }
 
 /* ==========================================================================
