@@ -105,7 +105,7 @@ export default function LogIn({ onLogin, onForgotPassword }) {
         <span>Continue with Google</span>
       </button>
 
-      <p className="mt-4 text-center text-sm">
+      <p className="mt-7 text-center text-sm">
         Don’t have an account?{" "}
         <Link
           to={`/register${returnTo !== "/" ? `?returnTo=${encodeURIComponent(returnTo)}` : ""}`}
