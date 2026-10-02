@@ -930,16 +930,6 @@ textarea::placeholder {
    13. Authentication
    ========================================================================== */
 
-.auth-layout:has(#login-email) .auth-card label,
-.auth-layout:has(#login-email) .auth-back-link,
-.auth-layout:has(#login-email) .auth-submit,
-.auth-layout:has(#login-email) .auth-divider,
-.auth-layout:has(#login-email) .auth-google,
-.auth-layout:has(#login-email) p:has(a[href^="/register"]),
-.auth-layout:has(#login-email) .auth-footer {
-  font-family: var(--font-heading);
-}
-
 .auth-layout {
   display: flex;
   align-items: center;
@@ -977,8 +967,6 @@ textarea::placeholder {
   margin-bottom: 0.5rem;
   color: #fff;
   font-size: clamp(1.6rem, 8vw, 2rem);
-  font-family: var(--font-h1);
-  font-weight: 700;
 }
 
 .auth-header p {
@@ -1054,6 +1042,10 @@ textarea::placeholder {
   border: 1px solid var(--accent-color);
 }
 
+.auth-card form > .auth-submit {
+  margin-top: 0.5rem;
+}
+
 .auth-submit:hover:not(:disabled) {
   color: var(--black);
   background: var(--white);
@@ -1079,16 +1071,22 @@ textarea::placeholder {
 }
 
 .auth-back-link {
-  display: inline-flex !important;
+  display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  width: auto !important;
-  min-height: auto !important;
-  padding: 0 !important;
+  width: auto;
+  min-height: auto;
+  padding: 0;
   color: var(--accent-color);
   background: transparent;
   border: 0;
   font-size: 0.8rem;
+}
+
+.auth-password-label .auth-back-link {
+  width: auto;
+  flex: 0 0 auto;
+  margin-left: auto;
 }
 
 .auth-back-link:hover {
@@ -1109,12 +1107,12 @@ textarea::placeholder {
 }
 
 .auth-input-with-icon input {
-  position: relative;
-  z-index: 1;
   width: 100%;
-  min-height: 2.5rem;
-  padding-left: 2.5rem;
-  color: #111;
+  height: 3rem;
+  padding: 0.5rem 1rem 0.5rem 2.75rem;
+  font-family: Arial, sans-serif;
+  line-height: normal;
+  color: hsl(0, 0%, 7%);
   background: #fff;
   caret-color: #111;
   -webkit-text-fill-color: #111;
@@ -1123,12 +1121,40 @@ textarea::placeholder {
 .auth-input-with-icon > svg {
   position: absolute;
   left: 0.75rem;
-  z-index: 3;
+  z-index: 1;
   width: 1rem;
   height: 1rem;
   color: #333;
-  stroke: #333;
   pointer-events: none;
+}
+
+/* Login-only typography and button appearance. */
+.login-page .auth-card label,
+.login-page .auth-back-link,
+.login-page .auth-submit,
+.login-page .auth-divider,
+.login-page .auth-google,
+.login-page .auth-card > p,
+.login-page .auth-footer {
+  font-family: var(--font-heading);
+}
+
+.login-page .auth-submit,
+.login-page .auth-google {
+  color: #66ff10;
+  background: #000;
+  border: 1px solid #fff;
+}
+
+.login-page .auth-google {
+  gap: 0.65rem;
+}
+
+.login-page .auth-submit:hover:not(:disabled),
+.login-page .auth-google:hover:not(:disabled) {
+  color: #000;
+  background: rgb(0 255 102 / 40%);
+  border-color: #66ff10;
 }
 
 .auth-spinner {
