@@ -39,7 +39,7 @@ export default function ForgotPassword({ onBackToLogin }) {
           reset link shortly.
         </p>
       ) : (
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} className="forgot-password-form">
           <label htmlFor="reset-email">Email address</label>
 
           <div className="auth-input-with-icon">
@@ -56,11 +56,7 @@ export default function ForgotPassword({ onBackToLogin }) {
             />
           </div>
 
-          <button
-            type="submit"
-            className="auth-submit"
-            disabled={loading}
-          >
+          <button type="submit" className="auth-submit" disabled={loading}>
             {loading ? (
               <>
                 <Loader2 size={16} className="auth-spinner" />

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button } from "../components/UI/button.jsx";
 import { Input } from "../components/UI/input.jsx";
 import { Label } from "../components/UI/label.jsx";
+import FlowForgeLogo from "../assets/FlowForge-1.svg";
 
 export default function Register({ onRegister, onBackToLogin }) {
   const [email, setEmail] = useState("");
@@ -9,7 +10,7 @@ export default function Register({ onRegister, onBackToLogin }) {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
 
-  const handleSubmit = (event) => {
+  function handleSubmit(event) {
     event.preventDefault();
     setError("");
 
@@ -24,11 +25,12 @@ export default function Register({ onRegister, onBackToLogin }) {
     }
 
     onRegister?.({ email });
-  };
+  }
 
   return (
-    <main className="mx-auto w-full max-w-md space-y-6 p-6">
-      <header>
+    <main className="register-page mx-auto w-full max-w-md space-y-6 p-6">
+      <header className="register-header">
+        <img src={FlowForgeLogo} alt="FlowForge" className="register-logo" />
         <h1 className="text-2xl font-semibold">Create your account</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Sign up to get started.
@@ -36,12 +38,15 @@ export default function Register({ onRegister, onBackToLogin }) {
       </header>
 
       {error && (
-        <p role="alert" className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
+        <p
+          role="alert"
+          className="rounded-md bg-destructive/10 p-3 text-sm text-destructive"
+        >
           {error}
         </p>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="register-form">
         <div className="space-y-2">
           <Label htmlFor="register-email">Email</Label>
           <Input
@@ -78,7 +83,7 @@ export default function Register({ onRegister, onBackToLogin }) {
           />
         </div>
 
-        <Button type="submit" className="w-full">
+        <Button type="submit" className="auth-submit">
           Create account
         </Button>
       </form>
