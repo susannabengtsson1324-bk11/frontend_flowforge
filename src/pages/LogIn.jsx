@@ -6,6 +6,7 @@ import { Input } from "../components/UI/input.jsx";
 import AuthLayout from "../components/AuthLayout.jsx";
 import GoogleIcon from "../components/GoogleIcon.jsx";
 import FlowForgeLogo from "../assets/FlowForge-1.svg";
+import FlowForgeWordmark from "../assets/FlowForgeWordmark.svg";
 
 export default function LogIn({ onLogin, onForgotPassword }) {
   const [email, setEmail] = useState("");
@@ -32,7 +33,16 @@ export default function LogIn({ onLogin, onForgotPassword }) {
       icon={LogInIcon}
       title="Welcome back"
       subtitle="Log in to your account"
-      footer={<span>© 2026 FlowForge</span>}
+      footer={
+        <span className="auth-footer-content">
+          <span>© 2026</span>
+          <img
+            src={FlowForgeWordmark}
+            alt="FlowForge"
+            className="auth-footer-logo"
+          />
+        </span>
+      }
     >
       <form onSubmit={handleSubmit}>
         <label htmlFor="login-email">Email</label>

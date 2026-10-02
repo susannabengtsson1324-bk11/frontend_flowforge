@@ -1099,6 +1099,22 @@ textarea::placeholder {
   font-size: 0.8rem;
 }
 
+.auth-footer-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.auth-footer-content > span:first-child {
+  margin-top: 2.3em;
+}
+
+.auth-footer-logo {
+  display: block;
+  width: auto;
+  height: 5em;
+}
+
 .auth-input-with-icon {
   position: relative;
   display: flex;
