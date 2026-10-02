@@ -123,6 +123,7 @@ select {
 
 button {
   cursor: pointer;
+   border-radius: 0.5rem;
 }
 
 button:disabled {
@@ -995,6 +996,10 @@ textarea::placeholder {
   color: var(--white);
 }
 
+.auth-layout .auth-card label {
+  font-family: var(--font-heading);
+}
+
 .auth-card button {
   display: flex;
   align-items: center;
@@ -1037,9 +1042,15 @@ textarea::placeholder {
 }
 
 .auth-submit {
-  color: var(--black);
-  background: var(--accent-color);
-  border: 1px solid var(--accent-color);
+  color: #66ff10;
+  background: #000;
+  border: 1px solid #fff;
+  border-radius: 0.5rem;
+}
+
+.auth-layout .auth-submit {
+  width: 40%;
+  margin-inline: auto;
 }
 
 .auth-card form > .auth-submit {
@@ -1047,9 +1058,9 @@ textarea::placeholder {
 }
 
 .auth-submit:hover:not(:disabled) {
-  color: var(--black);
-  background: var(--white);
-  border-color: var(--white);
+  color: #000;
+  background: rgb(0 255 102 / 40%);
+  border-color: #66ff10;
 }
 
 .auth-google {
@@ -1057,12 +1068,6 @@ textarea::placeholder {
   color: var(--white);
   background: transparent;
   border: 1px solid var(--border-color);
-}
-
-.auth-google:hover:not(:disabled) {
-  color: var(--black);
-  background: var(--accent-color);
-  border-color: var(--accent-color);
 }
 
 .auth-google svg {
@@ -1085,8 +1090,10 @@ textarea::placeholder {
 
 .auth-password-label .auth-back-link {
   width: auto;
+  min-height: auto;
   flex: 0 0 auto;
   margin-left: auto;
+  padding: 0;
 }
 
 .auth-back-link:hover {
@@ -1146,13 +1153,26 @@ textarea::placeholder {
 
 /* Login-only typography and button appearance. */
 .login-page .auth-card label,
-.login-page .auth-back-link,
-.login-page .auth-submit,
 .login-page .auth-divider,
 .login-page .auth-google,
 .login-page .auth-card > p,
 .login-page .auth-footer {
   font-family: var(--font-heading);
+}
+
+.auth-layout .auth-back-link,
+.auth-layout .auth-submit {
+  font-family: var(--font-heading);
+}
+
+.login-page .auth-google {
+   width: 70%;
+  margin-inline: auto;
+  border-radius: 0.5rem;
+  gap: 0.65rem;
+  color: #66ff10;
+  background: #000;
+  border: 1px solid #fff;
 }
 
 .login-page .auth-submit,
@@ -1162,11 +1182,6 @@ textarea::placeholder {
   border: 1px solid #fff;
 }
 
-.login-page .auth-google {
-  gap: 0.65rem;
-}
-
-.login-page .auth-submit:hover:not(:disabled),
 .login-page .auth-google:hover:not(:disabled) {
   color: #000;
   background: rgb(0 255 102 / 40%);
