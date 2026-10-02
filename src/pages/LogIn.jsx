@@ -27,6 +27,7 @@ export default function LogIn({ onLogin, onForgotPassword }) {
 
   return (
     <AuthLayout
+      className="login-page"
       logo={FlowForgeLogo}
       icon={LogInIcon}
       title="Welcome back"

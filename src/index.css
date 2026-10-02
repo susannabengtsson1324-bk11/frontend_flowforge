@@ -3,16 +3,8 @@
 @tailwind utilities;
 
 /* ==========================================================================
-   1. Theme and fonts
+   1. Fonts and theme tokens
    ========================================================================== */
-
-@font-face {
-  font-family: "SeoulNamsan";
-  src: url("./assets/seoul-namsan-light.ttf") format("truetype");
-  font-weight: 300;
-  font-style: normal;
-  font-display: swap;
-}
 
 @font-face {
   font-family: "Literaturnaya";
@@ -23,7 +15,7 @@
 }
 
 :root {
-  /* Demo theme: black backgrounds, white text, green accents */
+  /* Theme */
   --bg-color: #000;
   --surface-color: #011604;
   --text-color: #00ff66;
@@ -33,7 +25,16 @@
   --white: #fff;
   --black: #000;
 
-  /* Semantic HSL tokens for Tailwind/shadcn-style components */
+  /* Font families */
+  --font-body: "Literaturnaya", serif;
+  --font-heading: "Fredoka", sans-serif;
+  --font-h1: "Hanken Grotesk", sans-serif;
+  --font-display: "Limelight", Georgia, serif;
+
+  /* Typography scale */
+  --title-size: clamp(1.75rem, 8vw, 2rem);
+
+  /* Semantic HSL tokens */
   --background: 0 0% 0%;
   --foreground: 0 0% 100%;
   --card: 0 0% 5%;
@@ -65,20 +66,17 @@
   --sidebar-border: 0 0% 24%;
   --sidebar-ring: 144 100% 50%;
 
-  --title-size: clamp(1.75rem, 8vw, 2rem);
-  --font-family: "SeoulNamsan", sans-serif;
-  --title-font-family: "Hanken Grotesk", var(--font-family), sans-serif;
-
+  /* Default document styling */
   color: var(--text-color);
   background: var(--bg-color);
-  font-family: "SeoulNamsan", sans-serif;
+  font-family: var(--font-body);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   color-scheme: dark;
 }
 
 /* ==========================================================================
-   2. Base and reset
+   2. Base styles and reset
    ========================================================================== */
 
 *,
@@ -98,7 +96,7 @@ body {
 
 body {
   color: var(--text-color);
-  font-family: var(--font-family);
+  font-family: var(--font-body);
   font-weight: 400;
 }
 
@@ -156,9 +154,9 @@ select:focus-visible {
 
 h1,
 .auth-header h1 {
-  font-family: "Hanken Grotesk", sans-serif;
+  font-family: var(--font-h1);
   font-size: clamp(1.75rem, 7vw, 2.5rem);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.15;
 }
 
@@ -167,11 +165,22 @@ h1.title-main {
   font-size: clamp(1.75rem, 7vw, 2.5rem);
 }
 
+/* Other headings and title utility classes use Fredoka Light. */
 h2,
-h3 {
-  font-family: "SeoulNamsan", "Malgun Gothic", sans-serif;
-  font-weight: 400;
+h3,
+h4,
+h5,
+h6,
+.title-main,
+.title-line {
+  font-family: var(--font-heading);
+  font-weight: 300;
   line-height: 1.25;
+}
+
+h1.title-main {
+  font-family: var(--font-h1);
+  font-weight: 700;
 }
 
 h2 {
@@ -182,18 +191,9 @@ h3 {
   font-size: clamp(1.15rem, 4vw, 1.5rem);
 }
 
-h4,
-h5,
-h6,
-.title-main,
-.title-line {
-  font-family: "Hanken Grotesk", sans-serif;
-  font-weight: 700;
-}
-
-/* Add this class only to titles that should stand out. */
+/* Apply Limelight only to explicitly marked titles. */
 .title-limelight {
-  font-family: "Limelight", Georgia, serif;
+  font-family: var(--font-display);
   font-weight: 400;
 }
 
@@ -930,6 +930,16 @@ textarea::placeholder {
    13. Authentication
    ========================================================================== */
 
+.auth-layout:has(#login-email) .auth-card label,
+.auth-layout:has(#login-email) .auth-back-link,
+.auth-layout:has(#login-email) .auth-submit,
+.auth-layout:has(#login-email) .auth-divider,
+.auth-layout:has(#login-email) .auth-google,
+.auth-layout:has(#login-email) p:has(a[href^="/register"]),
+.auth-layout:has(#login-email) .auth-footer {
+  font-family: var(--font-heading);
+}
+
 .auth-layout {
   display: flex;
   align-items: center;
@@ -937,7 +947,6 @@ textarea::placeholder {
   width: 100%;
   min-height: 100vh;
   padding: 1rem;
-  font-family: var(--title-font-family);
 }
 
 .auth-container {
@@ -968,11 +977,12 @@ textarea::placeholder {
   margin-bottom: 0.5rem;
   color: #fff;
   font-size: clamp(1.6rem, 8vw, 2rem);
+  font-family: var(--font-h1);
+  font-weight: 700;
 }
 
-.auth-header p,
-.auth-footer {
-  font-family: "Fredoka", sans-serif;
+.auth-header p {
+  font-family: var(--font-heading);
   font-weight: 300;
 }
 
