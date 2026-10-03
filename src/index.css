@@ -1388,7 +1388,7 @@ textarea::placeholder {
 }
 
 /* ==========================================================================
-   15. Modules, accordion, and tables
+   15. Modules, accordion, and tables (New update Menue)
    ========================================================================== */
 
 .module {
@@ -1405,6 +1405,42 @@ textarea::placeholder {
   width: 100%;
   margin: 1rem 0;
   border-top: 1px solid var(--border-color);
+}
+
+.Dropdown-accordion {
+  width: 100%;
+  margin: 0;
+  color: #fff;
+  font-family: "Fredoka", sans-serif;
+  font-size: 0.8rem;
+}
+
+.Dropdown-accordion *,
+.Dropdown-accordion button,
+.Dropdown-accordion [role="region"] {
+  font-family: "Fredoka", sans-serif !important;
+  font-size: 0.8rem !important;
+}
+
+.Dropdown-accordion > div {
+  border-bottom: 1px solid rgb(255 255 255 / 20%);
+}
+
+.Dropdown-accordion > div:last-child {
+  border-bottom: 0 !important;
+}
+
+.Dropdown-accordion button {
+  color: #00ff66;
+}
+
+.Dropdown-accordion button:hover {
+  color: #66ff10 !important;
+}
+
+.Dropdown-accordion button:focus-visible {
+  outline: 2px solid #00ff66;
+  outline-offset: 2px;
 }
 
 .accordion-item {
@@ -1431,11 +1467,6 @@ textarea::placeholder {
   padding-bottom: 1rem;
   color: var(--muted-color);
   font-size: 0.9rem;
-}
-
-.literaturnaya-accordion,
-.literaturnaya-accordion * {
-  font-family: "Literaturnaya", Georgia, serif !important;
 }
 
 .data-table,

@@ -54,12 +54,6 @@ import {
   SidebarTrigger,
 } from "./components/UI/sidebar.jsx";
 import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "./components/UI/accordion.jsx";
-import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
@@ -77,12 +71,16 @@ import {
 } from "./components/UI/alertbox.jsx";
 import { Alert, AlertDescription, AlertTitle } from "./components/UI/alert.jsx";
 import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
   Box,
   Menu,
   MenuDivider,
   MenuGroup,
   MenuItem,
-} from "./components/UI/Menu.jsx";
+} from "./components/UI/Menu";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -276,10 +274,9 @@ import PageNotFound from "./lib/PageNotFound.jsx";
 function App() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
-
+  const [openAccordion, setOpenAccordion] = useState("");
   const [signedIn, setSignedIn] = useState(false);
   const [authPage, setAuthPage] = useState("login");
-  const [openAccordion, setOpenAccordion] = useState("");
   const [theme, setTheme] = useState("dark");
   const [accent, setAccent] = useState(70);
   const [titleSize, setTitleSize] = useState(32);
@@ -485,7 +482,6 @@ function App() {
           borderRadius: "30%",
           outline: "1px solid #fff",
           outlineOffset: "2px",
-          marginLeft: "10px",
         }}
       />
 
@@ -598,36 +594,34 @@ function App() {
 
       <MenuDivider />
 
-      <div className="literaturnaya-accordion">
-        <Accordion
-          type="single"
-          collapsible
-          value={openAccordion}
-          onValueChange={setOpenAccordion}
-        >
-          <AccordionItem value="principal">
-            <AccordionTrigger>Principal</AccordionTrigger>
-            <AccordionContent>
-              Initial loan amount: ${loan.principal.toLocaleString()}.
-            </AccordionContent>
-          </AccordionItem>
+      <Accordion
+        type="single"
+        collapsible
+        value={openAccordion}
+        onValueChange={setOpenAccordion}
+      >
+        <AccordionItem value="principal">
+          <AccordionTrigger>Principal</AccordionTrigger>
+          <AccordionContent>
+            Initial loan amount: ${loan.principal.toLocaleString()}.
+          </AccordionContent>
+        </AccordionItem>
 
-          <AccordionItem value="interest">
-            <AccordionTrigger>Interest</AccordionTrigger>
-            <AccordionContent>
-              Annual interest rate: {(loan.annualRate * 100).toFixed(2)}%.
-            </AccordionContent>
-          </AccordionItem>
+        <AccordionItem value="interest">
+          <AccordionTrigger>Interest</AccordionTrigger>
+          <AccordionContent>
+            Annual interest rate: {(loan.annualRate * 100).toFixed(2)}%.
+          </AccordionContent>
+        </AccordionItem>
 
-          <AccordionItem value="balance">
-            <AccordionTrigger>Remaining balance</AccordionTrigger>
-            <AccordionContent>
-              View the amortization chart below to see how the balance changes
-              over the loan term.
-            </AccordionContent>
-          </AccordionItem>
-        </Accordion>
-      </div>
+        <AccordionItem value="balance" style={{ borderBottom: 0 }}>
+          <AccordionTrigger>Remaining balance</AccordionTrigger>
+          <AccordionContent>
+            View the amortization chart below to see how the balance changes
+            over the loan term.
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
     </Menu>
   );
 
