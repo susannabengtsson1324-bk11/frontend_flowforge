@@ -16,29 +16,42 @@ export default function UtilityRail({
       aria-label="Scenario utilities"
       className="utility-rail sticky top-0 z-40 overflow-hidden border-b border-border glass"
     >
-      <div className="utility-rail__row flex min-h-16 w-full min-w-0 flex-nowrap items-center gap-2 px-2 py-3 text-mono text-[11px] sm:gap-3 sm:px-4">
+      <div className="utility-rail__row flex w-full min-w-0 flex-nowrap items-center gap-2 px-2 py-4 text-mono text-[11px] sm:gap-3 sm:px-4">
         <div className="flex shrink-0 items-center">{branding}</div>
 
         <div
           role="group"
-          aria-label="Scenarios"
-          className="utility-rail__scenarios flex h-9 w-40 shrink-0 items-center gap-1 overflow-x-auto overflow-y-hidden px-1 sm:w-40"
+          aria-label="Scenario selection"
+          className="flex min-w-0 shrink-0 items-center gap-2 rounded-lg border-[0.5px] border-white/20 bg-gradient-to-r from-muted/20 via-muted/10 to-muted/20 px-2 py-1.5"
         >
-          {scenarios.map((scenario) => (
-            <button
-              key={scenario.key}
-              type="button"
-              aria-pressed={activeKey === scenario.key}
-              onClick={() => onSelect?.(scenario.key)}
-              className={`utility-rail__scenario h-6 w-[9.5rem] shrink-0 truncate rounded border px-2 text-left text-[10px] font-medium transition-colors ${
-                activeKey === scenario.key
-                  ? "utility-rail__scenario--active"
-                  : ""
-              }`}
-            >
-              {scenario.name}
-            </button>
-          ))}
+          <span
+            className="shrink-0 whitespace-nowrap text-secondary"
+            style={{ fontFamily: "'Fredoka', sans-serif" }}
+          >
+            Scenario
+          </span>
+
+          <div
+            role="group"
+            aria-label="Available scenarios"
+            className="utility-rail__scenarios flex h-9 w-40 min-w-0 items-center gap-1 overflow-x-auto overflow-y-hidden px-1 sm:w-40"
+          >
+            {scenarios.map((scenario) => (
+              <button
+                key={scenario.key}
+                type="button"
+                aria-pressed={activeKey === scenario.key}
+                onClick={() => onSelect?.(scenario.key)}
+                className={`utility-rail__scenario h-6 w-[9.5rem] shrink-0 truncate rounded border px-2 text-left text-[10px] font-medium transition-colors ${
+                  activeKey === scenario.key
+                    ? "utility-rail__scenario--active"
+                    : ""
+                }`}
+              >
+                {scenario.name}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="ml-auto hidden min-w-0 items-center gap-3 border-l border-border pl-3 lg:flex">

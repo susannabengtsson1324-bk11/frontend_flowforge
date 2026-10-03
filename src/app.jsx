@@ -541,16 +541,6 @@ function App() {
           </span>
         )}
       </span>
-      <span
-        style={{
-          color: "#fff",
-          fontSize: "0.75rem",
-          fontFamily: "'Fredoka', sans-serif",
-          whiteSpace: "nowrap",
-        }}
-      >
-        Scenario
-      </span>
     </div>
   );
 
