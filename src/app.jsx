@@ -23,7 +23,6 @@ import { exportCSV, exportJSON } from "./lib/excelExports.js";
 import { createPageUrl } from "./components/utils";
 import { resetPassword } from "./lib/authApi.js";
 
-
 import LoanWorkbench from "./components/LoanWorkbench.jsx";
 import MobileBottomBar from "./components/MobileBottomBar.jsx";
 import NpvAlertStrip from "./components/NpvAlertStrip.jsx";
@@ -36,7 +35,7 @@ import ValuationMatrix from "./components/ValuationMatrix.jsx";
 import Home from "./pages/Home.jsx";
 import Register from "./pages/Register.jsx";
 import ResetPassword from "./pages/ResetPassword.jsx";
-
+import Logotype from "./assets/FlowForge-1.svg";
 
 import {
   Sidebar,
@@ -269,7 +268,6 @@ import TypographyDemo from "./components/typographydemo.jsx";
 import ForgotPassword from "./pages/ForgotPassword.jsx";
 import LogIn from "./pages/LogIn.jsx";
 import OAuthConsent from "./pages/OAuthConsent.jsx";
-import Logotype from "./assets/Logotype.svg";
 import ProfileMini from "./assets/Logotype-6.svg";
 import CalendarButtonImage from "./assets/calender-button.png";
 import InvestmentImage from "./assets/Logotype-3.svg";
@@ -300,13 +298,21 @@ function App() {
   const [compoundingFrequency, setCompoundingFrequency] = useState("annual");
   const [sliderValue, setSliderValue] = useState([50]);
   const [dashboardView, setDashboardView] = useState("overview");
+  const [activeScenarioKey, setActiveScenarioKey] = useState("corporate-ma");
+
+  const scenarioTabs = [
+    { key: "corporate-ma", name: "Corporate M&A" },
+    { key: "personal-annuity", name: "Personal Annuity" },
+    { key: "continuous-compounding", name: "Continuous compounding" },
+  ];
+
   const form = useForm({
     defaultValues: {
       email: "",
     },
   });
 
-    const onSubmit = (values) => {
+  const onSubmit = (values) => {
     console.log("Submitted:", values);
   };
 
@@ -454,6 +460,177 @@ function App() {
     return <PageNotFound />;
   }
 
+  const branding = (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        flex: "0 1 auto",
+        minWidth: 0,
+        gap: "0.5rem",
+        marginLeft: "0",
+      }}
+    >
+      <img
+        id="profile-mini"
+        src={ProfileMini}
+        alt="Profile"
+        style={{
+          display: "block",
+          width: "15px",
+          height: "15px",
+          padding: "2px",
+          boxSizing: "content-box",
+          objectFit: "cover",
+          borderRadius: "30%",
+          outline: "1px solid #fff",
+          outlineOffset: "2px",
+          marginLeft: "10px",
+        }}
+      />
+
+      <span
+        style={{
+          color: "#fff",
+          fontSize: "0.75rem",
+          fontFamily: "'Fredoka', sans-serif",
+          whiteSpace: "nowrap",
+        }}
+      >
+        Welcome, {mockUser.name}
+      </span>
+
+      <span
+        onMouseEnter={() => setPresenceHovered(true)}
+        onMouseLeave={() => setPresenceHovered(false)}
+        onFocus={() => setPresenceHovered(true)}
+        onBlur={() => setPresenceHovered(false)}
+        tabIndex={0}
+        style={{
+          position: "relative",
+          display: "inline-flex",
+          flex: "0 0 auto",
+          cursor: "default",
+        }}
+      >
+        <span
+          aria-label={presence.label}
+          role="img"
+          style={{
+            width: "8px",
+            height: "8px",
+            borderRadius: "50%",
+            backgroundColor: presence.color,
+          }}
+        />
+
+        {presenceHovered && (
+          <span
+            role="tooltip"
+            style={{
+              position: "absolute",
+              top: "14px",
+              left: "50%",
+              transform: "translateX(-50%)",
+              padding: "4px 8px",
+              borderRadius: "4px",
+              backgroundColor: "#222",
+              color: "#00ff66",
+              fontSize: "9px",
+              whiteSpace: "nowrap",
+              zIndex: 10,
+            }}
+          >
+            {presence.label}
+          </span>
+        )}
+      </span>
+      <span
+        style={{
+          color: "#fff",
+          fontSize: "0.75rem",
+          fontFamily: "'Fredoka', sans-serif",
+          whiteSpace: "nowrap",
+        }}
+      >
+        Scenario
+      </span>
+    </div>
+  );
+
+  const menu = (
+    <Menu
+      trigger={
+        <button
+          type="button"
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "4px 7px",
+            color: "#fff",
+            background: "transparent",
+            border: "0.5px solid rgba(245, 245, 240, 0.6)",
+            borderRadius: "4px",
+            fontSize: "0.7rem",
+            fontWeight: "bold",
+            whiteSpace: "nowrap",
+            cursor: "pointer",
+          }}
+        >
+          Menu
+        </button>
+      }
+    >
+      <MenuGroup title="Actions">
+        <MenuItem id="duplicate">Duplicate</MenuItem>
+        <MenuItem id="edit">Edit</MenuItem>
+        <MenuItem id="delete">Delete</MenuItem>
+      </MenuGroup>
+
+      <MenuDivider />
+
+      <MenuGroup title="Connections">
+        <MenuItem id="customer">View customer</MenuItem>
+        <MenuItem id="subscription">View subscription</MenuItem>
+        <MenuItem id="account">View account</MenuItem>
+      </MenuGroup>
+
+      <MenuDivider />
+
+      <div className="literaturnaya-accordion">
+        <Accordion
+          type="single"
+          collapsible
+          value={openAccordion}
+          onValueChange={setOpenAccordion}
+        >
+          <AccordionItem value="principal">
+            <AccordionTrigger>Principal</AccordionTrigger>
+            <AccordionContent>
+              Initial loan amount: ${loan.principal.toLocaleString()}.
+            </AccordionContent>
+          </AccordionItem>
+
+          <AccordionItem value="interest">
+            <AccordionTrigger>Interest</AccordionTrigger>
+            <AccordionContent>
+              Annual interest rate: {(loan.annualRate * 100).toFixed(2)}%.
+            </AccordionContent>
+          </AccordionItem>
+
+          <AccordionItem value="balance">
+            <AccordionTrigger>Remaining balance</AccordionTrigger>
+            <AccordionContent>
+              View the amortization chart below to see how the balance changes
+              over the loan term.
+            </AccordionContent>
+          </AccordionItem>
+        </Accordion>
+      </div>
+    </Menu>
+  );
+
   if (isLoginPage || !signedIn) {
     return (
       <LogIn
@@ -561,6 +738,11 @@ function App() {
         }}
       >
         <UtilityRail
+          branding={branding}
+          menu={menu}
+          scenarios={scenarioTabs}
+          activeKey={activeScenarioKey}
+          onSelect={setActiveScenarioKey}
           compounding={params.compounding}
           setCompounding={(mode) =>
             setParams((current) => ({
@@ -656,205 +838,6 @@ function App() {
             <p>Popover is working.</p>
           </PopoverContent>
         </Popover>
-
-        <Box
-          css={{
-            backgroundColor: "surface",
-            padding: "medium",
-            borderRadius: "medium",
-          }}
-          style={{
-            position: "relative",
-            zIndex: 100,
-            width: "100%",
-            minWidth: 0,
-            boxSizing: "border-box",
-            backgroundColor: "#000",
-          }}
-        >
-          <header
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              flexWrap: "wrap",
-              width: "100%",
-              minWidth: 0,
-              gap: "0.75rem",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                flex: "1 1 12rem",
-                minWidth: 0,
-                gap: "0.5rem",
-              }}
-            >
-              <img
-                src={Logotype}
-                alt="FlowForge logo"
-                style={{
-                  display: "block",
-                  width: "clamp(30px, 10vw, 48px)",
-                  height: "auto",
-                  flex: "0 0 auto",
-                }}
-              />
-
-              <span
-                aria-hidden="true"
-                style={{
-                  width: "2px",
-                  height: "clamp(32px, 7vw, 56px)",
-                  flex: "0 0 auto",
-                  backgroundColor: "#00ff66",
-                  borderRadius: "999px",
-                }}
-              />
-
-              <img
-                id="profile-mini"
-                src={ProfileMini}
-                alt="Profile"
-                style={{
-                  display: "block",
-                  width: "15px",
-                  height: "15px",
-                  padding: "2px",
-                  boxSizing: "content-box",
-                  objectFit: "cover",
-                  borderRadius: "30%",
-                  outline: "1px solid #fff",
-                  outlineOffset: "2px",
-                  marginLeft: "10px",
-                }}
-              />
-
-              <span style={{ color: "#fff", fontSize: "0.75rem" }}>
-                Welcome, {mockUser.name}
-              </span>
-
-              <span
-                onMouseEnter={() => setPresenceHovered(true)}
-                onMouseLeave={() => setPresenceHovered(false)}
-                onFocus={() => setPresenceHovered(true)}
-                onBlur={() => setPresenceHovered(false)}
-                tabIndex={0}
-                style={{
-                  position: "relative",
-                  display: "inline-flex",
-                  cursor: "default",
-                }}
-              >
-                <span
-                  aria-label={presence.label}
-                  role="img"
-                  style={{
-                    width: "8px",
-                    height: "8px",
-                    borderRadius: "50%",
-                    backgroundColor: presence.color,
-                  }}
-                />
-
-                {presenceHovered && (
-                  <span
-                    role="tooltip"
-                    style={{
-                      position: "absolute",
-                      top: "14px",
-                      left: "50%",
-                      transform: "translateX(-50%)",
-                      padding: "4px 8px",
-                      borderRadius: "4px",
-                      backgroundColor: "#222",
-                      color: "#00ff66",
-                      fontSize: "9px",
-                      whiteSpace: "nowrap",
-                      zIndex: 10,
-                    }}
-                  >
-                    {presence.label}
-                  </span>
-                )}
-              </span>
-            </div>
-
-            <Menu
-              trigger={
-                <button
-                  type="button"
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    padding: "4px 7px",
-                    color: "#fff",
-                    background: "transparent",
-                    border: "0.5px solid rgba(245, 245, 240, 0.6)",
-                    borderRadius: "4px",
-                    fontSize: "0.7rem",
-                    fontWeight: "bold",
-                    whiteSpace: "nowrap",
-                    cursor: "pointer",
-                  }}
-                >
-                  Menu
-                </button>
-              }
-            >
-              <MenuGroup title="Actions">
-                <MenuItem id="duplicate">Duplicate</MenuItem>
-                <MenuItem id="edit">Edit</MenuItem>
-                <MenuItem id="delete">Delete</MenuItem>
-              </MenuGroup>
-
-              <MenuDivider />
-
-              <MenuGroup title="Connections">
-                <MenuItem id="customer">View customer</MenuItem>
-                <MenuItem id="subscription">View subscription</MenuItem>
-                <MenuItem id="account">View account</MenuItem>
-              </MenuGroup>
-
-              <MenuDivider />
-
-              <div className="literaturnaya-accordion">
-                <Accordion
-                  type="single"
-                  collapsible
-                  value={openAccordion}
-                  onValueChange={setOpenAccordion}
-                >
-                  <AccordionItem value="principal">
-                    <AccordionTrigger>Principal</AccordionTrigger>
-                    <AccordionContent>
-                      Initial loan amount: ${loan.principal.toLocaleString()}.
-                    </AccordionContent>
-                  </AccordionItem>
-
-                  <AccordionItem value="interest">
-                    <AccordionTrigger>Interest</AccordionTrigger>
-                    <AccordionContent>
-                      Annual interest rate: {(loan.annualRate * 100).toFixed(2)}
-                      %.
-                    </AccordionContent>
-                  </AccordionItem>
-
-                  <AccordionItem value="balance">
-                    <AccordionTrigger>Remaining balance</AccordionTrigger>
-                    <AccordionContent>
-                      View the amortization chart below to see how the balance
-                      changes over the loan term.
-                    </AccordionContent>
-                  </AccordionItem>
-                </Accordion>
-              </div>
-            </Menu>
-          </header>
-        </Box>
 
         <Breadcrumb style={{ margin: "0.75rem 0" }}>
           <BreadcrumbList>

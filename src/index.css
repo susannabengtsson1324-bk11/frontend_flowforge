@@ -322,6 +322,53 @@ h3 {
 }
 
 /* ==========================================================================
+   4. Utility Rail
+   ========================================================================== */
+
+.utility-rail__scenarios {
+  scrollbar-width: thin;
+  scrollbar-color: #00ff66 #06140a;
+}
+
+.utility-rail__scenarios::-webkit-scrollbar {
+  height: 4px;
+}
+
+.utility-rail__scenarios::-webkit-scrollbar-track {
+  background: #06140a;
+  border-radius: 999px;
+}
+
+.utility-rail__scenarios::-webkit-scrollbar-thumb {
+  background: linear-gradient(90deg, #064d20, #00ff66);
+  border-radius: 999px;
+}
+
+.utility-rail__scenarios::-webkit-scrollbar-thumb:hover {
+  background: #66ff10;
+}
+
+.utility-rail__scenario {
+  color: #66ff10;
+  background: linear-gradient(100deg, #000, #06140a);
+  border-color: rgb(255 255 255 / 60%);
+  font-family: var(--font-heading);
+}
+
+.utility-rail__scenario:hover:not(:disabled) {
+  color: #000;
+  background: rgb(0 255 102 / 40%);
+  border-color: #66ff10;
+}
+
+.utility-rail__scenario--active {
+  color: #66ff10;
+  background: linear-gradient(100deg, #000, #064d20);
+  border-color: #00ff66;
+}
+
+
+/* ==========================================================================
    4. Shared controls and forms
    ========================================================================== */
 
