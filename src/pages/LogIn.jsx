@@ -31,7 +31,7 @@ export default function LogIn({ onLogin, onForgotPassword }) {
       className="login-page"
       logo={FlowForgeLogo}
       icon={LogInIcon}
-      title="Welcome back"
+      title="Welcome Back"
       subtitle="Log in to your account"
       footer={
         <span className="auth-footer-content">

@@ -313,6 +313,14 @@ h3 {
   border-color: #66ff10;
 }
 
+.register-page > p button {
+  color: var(--accent-color);
+}
+
+.register-page > p {
+  color: #fff;
+}
+
 /* ==========================================================================
    4. Shared controls and forms
    ========================================================================== */
@@ -1179,6 +1187,15 @@ textarea::placeholder {
   color: #66ff10;
   background: #000;
   border-color: #fff;
+}
+
+.login-page .auth-card > p {
+  color: #fff;
+}
+
+.login-page .auth-card > p a,
+.login-page .auth-card > p button {
+  color: var(--accent-color);
 }
 
 .login-page .auth-google:hover:not(:disabled) {
