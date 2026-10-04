@@ -14,16 +14,42 @@ export default function UtilityRail({
   return (
     <nav
       aria-label="Scenario utilities"
-      className="utility-rail sticky top-0 z-40 overflow-hidden border-b border-border bg-black"
+      className="utility-rail sticky top-0 z-40 w-full overflow-x-hidden border-b border-border bg-black"
     >
-      <div className="utility-rail__row flex w-full min-w-0 flex-nowrap items-center gap-2 px-2 py-4 text-mono text-[11px] sm:gap-3 sm:px-4">
-        <div className="flex shrink-0 items-center">{branding}</div>
+      <div className="utility-rail__row flex w-full min-w-0 flex-wrap items-center gap-2 px-2 py-2 text-mono text-[11px] sm:flex-nowrap sm:gap-3 sm:px-3">
+        <div className="order-1 flex min-w-0 flex-1 items-center sm:flex-none">
+          {branding}
+        </div>
 
-        <div
-          role="group"
-          aria-label="Scenario selection"
-          className="flex min-w-0 shrink-0 items-center gap-2 rounded-lg border-[0.5px] border-white/20 bg-gradient-to-r from-muted/20 via-muted/10 to-muted/20 px-2 py-1.5"
-        >
+        <div className="order-2 ml-auto flex shrink-0 items-center gap-1.5 sm:order-4 sm:ml-0">
+          <button
+            type="button"
+            onClick={onExportJSON}
+            disabled={!onExportJSON}
+            aria-label="Export JSON payload"
+            title="Export JSON payload"
+            className="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-border px-2 text-muted-foreground transition-colors hover:border-secondary/40 hover:text-secondary disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <FileJson className="h-4 w-4" aria-hidden="true" />
+            <span className="hidden sm:inline">JSON</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onExportExcel}
+            disabled={!onExportExcel}
+            aria-label="Export Excel (CSV)"
+            title="Export Excel (CSV)"
+            className="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-primary/40 bg-primary/15 px-2 text-primary transition-colors hover:bg-primary/25 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Download className="h-4 w-4" aria-hidden="true" />
+            <span className="hidden sm:inline">EXCEL</span>
+          </button>
+
+          {menu}
+        </div>
+
+        <div className="order-3 flex w-full min-w-0 items-center gap-2 rounded-lg border-[0.5px] border-white/20 bg-gradient-to-r from-muted/20 via-muted/10 to-muted/20 px-2 sm:order-2 sm:w-auto sm:shrink-0">
           <span
             className="shrink-0 whitespace-nowrap text-secondary"
             style={{ fontFamily: "'Fredoka', sans-serif" }}
@@ -34,7 +60,7 @@ export default function UtilityRail({
           <div
             role="group"
             aria-label="Available scenarios"
-            className="utility-rail__scenarios flex h-9 w-40 min-w-0 items-center gap-1 overflow-x-auto overflow-y-hidden px-1 sm:w-40"
+            className="utility-rail__scenarios flex h-11 min-w-0 flex-1 items-center gap-1 overflow-x-auto overflow-y-hidden px-1 sm:w-40 sm:flex-none"
           >
             {scenarios.map((scenario) => (
               <button
@@ -42,7 +68,7 @@ export default function UtilityRail({
                 type="button"
                 aria-pressed={activeKey === scenario.key}
                 onClick={() => onSelect?.(scenario.key)}
-                className={`utility-rail__scenario h-6 w-[9.5rem] shrink-0 truncate rounded border px-2 text-left text-[10px] font-medium transition-colors ${
+                className={`utility-rail__scenario h-11 w-[9.5rem] shrink-0 truncate rounded border px-2 text-left text-[10px] font-medium transition-colors ${
                   activeKey === scenario.key
                     ? "utility-rail__scenario--active"
                     : ""
@@ -54,7 +80,7 @@ export default function UtilityRail({
           </div>
         </div>
 
-        <div className="ml-auto hidden min-w-0 items-center gap-3 border-l border-border pl-3 lg:flex">
+        <div className="order-4 hidden min-w-0 items-center gap-3 border-l border-border pl-3 lg:ml-auto lg:flex">
           {ticker.map((item, index) => (
             <span
               key={`${item.label}-${index}`}
@@ -70,32 +96,6 @@ export default function UtilityRail({
               </span>
             </span>
           ))}
-        </div>
-
-        <div className="ml-auto flex shrink-0 items-center gap-1.5">
-          <button
-            type="button"
-            onClick={onExportJSON}
-            disabled={!onExportJSON}
-            title="Export JSON payload"
-            className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-border px-2 py-1 text-muted-foreground transition-colors hover:border-secondary/40 hover:text-secondary disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <FileJson className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="hidden sm:inline">JSON</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onExportExcel}
-            disabled={!onExportExcel}
-            title="Export Excel (CSV)"
-            className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-primary/40 bg-primary/15 px-2 py-1 text-primary transition-colors hover:bg-primary/25 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <Download className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="hidden sm:inline">EXCEL</span>
-          </button>
-
-          {menu}
         </div>
       </div>
     </nav>

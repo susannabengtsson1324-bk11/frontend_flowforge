@@ -1528,6 +1528,12 @@ textarea::placeholder {
   margin-top: 0.25rem;
 }
 
+[role="menuitem"]:focus-visible,
+.Dropdown-accordion__trigger:focus-visible {
+  outline: 2px solid #00ff66;
+  outline-offset: 2px;
+}
+
 /* ==========================================================================
    16. Button component
    ========================================================================== */

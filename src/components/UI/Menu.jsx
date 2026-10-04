@@ -35,7 +35,8 @@ export function Button({ children, type = "button", style, ...props }) {
       {...props}
       style={{
         maxWidth: "100%",
-        minHeight: "30px",
+        minHeight: "44px",
+        padding: "0.5rem 0.3rem",
         fontFamily,
         fontWeight,
         ...style,
@@ -74,6 +75,7 @@ export function Menu({ trigger, children, ...props }) {
             maxWidth: "calc(100vw - 1.5rem)",
             maxHeight:
               "var(--radix-dropdown-menu-content-available-height, calc(100vh - 1rem))",
+            minHeight: "44px",
             padding: "0.25rem",
             overflowX: "hidden",
             overflowY: "auto",
@@ -154,8 +156,8 @@ export function MenuItem({
         display: "flex",
         alignItems: "center",
         width: "100%",
-        minHeight: "32px",
-        padding: "0.25rem 0.3rem",
+        minHeight: "44px",
+        padding: "0.5rem 0.3rem",
         color: "#fff",
         background: "transparent",
         border: 0,
@@ -166,7 +168,6 @@ export function MenuItem({
         fontSize: "0.8rem",
         cursor: disabled ? "not-allowed" : "pointer",
         opacity: disabled ? 0.4 : 1,
-        outline: "none",
       }}
     >
       {children}
@@ -343,6 +344,7 @@ export const AccordionTrigger = React.forwardRef(function AccordionTrigger(
         style={{
           display: "flex",
           width: "100%",
+          minHeight: "44px",
           alignItems: "center",
           justifyContent: "space-between",
           padding: "0.5rem 0.3rem",

@@ -270,6 +270,7 @@ import ProfileMini from "./assets/Logotype-6.svg";
 import CalendarButtonImage from "./assets/calender-button.png";
 import InvestmentImage from "./assets/Logotype-3.svg";
 import PageNotFound from "./lib/PageNotFound.jsx";
+import FlowForgeWordmark from "./assets/FlowForgeWordmark.svg";
 
 function App() {
   const navigate = useNavigate();
@@ -490,6 +491,9 @@ function App() {
           color: "#fff",
           fontSize: "0.75rem",
           fontFamily: "'Fredoka', sans-serif",
+          minWidth: 0,
+          overflow: "hidden",
+          textOverflow: "ellipsis",
           whiteSpace: "nowrap",
         }}
       >
@@ -553,12 +557,14 @@ function App() {
             display: "inline-flex",
             alignItems: "center",
             justifyContent: "center",
-            padding: "4px 7px",
+            minWidth: "44px",
+            minHeight: "44px",
+            padding: "0 10px",
             color: "#fff",
             background: "transparent",
             border: "0.5px solid rgba(245, 245, 240, 0.6)",
             borderRadius: "4px",
-            fontSize: "0.7rem",
+            fontSize: "0.75rem",
             fontWeight: "bold",
             whiteSpace: "nowrap",
             cursor: "pointer",
@@ -648,9 +654,15 @@ function App() {
       <Toaster />
 
       <Sidebar collapsible="icon">
-        <SidebarHeader>
-          <SidebarTrigger />
-          <strong>FlowForge</strong>
+        <SidebarHeader className="flex-row items-center gap-1 px-2">
+          <SidebarTrigger className="h-6 w-6 rounded-md border border-white" />
+          <img
+            src={FlowForgeWordmark}
+            alt="FlowForge"
+            width="160"
+            height="32"
+            className="h-8 w-40 object-contain"
+          />
         </SidebarHeader>
 
         <ParameterConsole params={params} setParams={setParams} />
