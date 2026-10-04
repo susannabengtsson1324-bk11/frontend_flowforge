@@ -568,18 +568,36 @@ function App() {
         </button>
       }
     >
-      <MenuGroup title="Actions">
-        <MenuItem id="duplicate">Duplicate</MenuItem>
-        <MenuItem id="edit">Edit</MenuItem>
-        <MenuItem id="delete">Delete</MenuItem>
+      <MenuGroup title="Dashboard">
+        <MenuItem id="duplicate" title="Overview of all saved financial models">
+          Scenario Dashboard
+        </MenuItem>
+        <MenuItem id="edit" title="Analyze loan payoffs & comfort thresholds">
+          Loan Calculations
+        </MenuItem>
+        <MenuItem id="delete" title="Model long-term savings & lost interest">
+          Saving Projects
+        </MenuItem>
       </MenuGroup>
 
       <MenuDivider />
 
-      <MenuGroup title="Connections">
-        <MenuItem id="customer">View customer</MenuItem>
-        <MenuItem id="subscription">View subscription</MenuItem>
-        <MenuItem id="account">View account</MenuItem>
+      <MenuGroup
+        title="Portfolio"
+        tooltip="Summary of active financial scenarios"
+      >
+        <MenuItem id="customer" title="Live exchange rate & gold pricing">
+          Monitor Market Rates
+        </MenuItem>
+        <MenuItem
+          id="subscription"
+          title="Overlay financial models side-by-side"
+        >
+          Scenario Comparison
+        </MenuItem>
+        <MenuItem id="account" title="View previous scenarios & changes">
+          Scenario History
+        </MenuItem>
       </MenuGroup>
 
       <MenuDivider />
@@ -716,8 +734,7 @@ function App() {
           width: "auto",
           maxWidth: "100%",
           minWidth: 0,
-          overflowX: "hidden",
-          padding: "0.75rem",
+          padding: "0 0.75rem 0.75rem",
           boxSizing: "border-box",
         }}
       >

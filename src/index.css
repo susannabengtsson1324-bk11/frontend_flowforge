@@ -330,6 +330,7 @@ h3 {
   scrollbar-color: #00ff66 #06140a;
 }
 
+
 .utility-rail__scenarios::-webkit-scrollbar {
   height: 4px;
 }
@@ -367,6 +368,24 @@ h3 {
   border-color: #00ff66;
 }
 
+.utility-rail-menu {
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.utility-rail-menu::-webkit-scrollbar {
+  display: none;
+}
+
+.utility-rail-menu-content {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.utility-rail-menu-content::-webkit-scrollbar {
+  display: none;
+}
 
 /* ==========================================================================
    4. Shared controls and forms

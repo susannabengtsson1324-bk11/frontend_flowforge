@@ -14,7 +14,7 @@ export default function UtilityRail({
   return (
     <nav
       aria-label="Scenario utilities"
-      className="utility-rail sticky top-0 z-40 overflow-hidden border-b border-border glass"
+      className="utility-rail sticky top-0 z-40 overflow-hidden border-b border-border bg-black"
     >
       <div className="utility-rail__row flex w-full min-w-0 flex-nowrap items-center gap-2 px-2 py-4 text-mono text-[11px] sm:gap-3 sm:px-4">
         <div className="flex shrink-0 items-center">{branding}</div>

@@ -12,13 +12,26 @@ function useSidebar() {
 }
 
 const SidebarProvider = React.forwardRef(
-  ({ className, children, defaultOpen = true, open: controlledOpen, onOpenChange, style, ...props }, ref) => {
-    const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
+  (
+    {
+      className,
+      children,
+      defaultOpen = true,
+      open: controlledOpen,
+      onOpenChange,
+      style,
+      ...props
+    },
+    ref,
+  ) => {
+    const [uncontrolledOpen, setUncontrolledOpen] =
+      React.useState(defaultOpen);
     const open = controlledOpen ?? uncontrolledOpen;
 
     const setOpen = React.useCallback(
       (nextOpen) => {
-        const value = typeof nextOpen === "function" ? nextOpen(open) : nextOpen;
+        const value =
+          typeof nextOpen === "function" ? nextOpen(open) : nextOpen;
         if (controlledOpen === undefined) setUncontrolledOpen(value);
         onOpenChange?.(value);
       },
@@ -87,7 +100,10 @@ const SidebarTrigger = React.forwardRef(
         data-slot="sidebar-trigger"
         aria-label={open ? "Collapse sidebar" : "Expand sidebar"}
         aria-expanded={open}
-        className={cn("inline-flex items-center justify-center rounded p-2", className)}
+        className={cn(
+          "inline-flex items-center justify-center rounded p-2",
+          className,
+        )}
         onClick={(event) => {
           onClick?.(event);
           setOpen((current) => !current);
@@ -102,42 +118,82 @@ const SidebarTrigger = React.forwardRef(
 SidebarTrigger.displayName = "SidebarTrigger";
 
 const SidebarHeader = React.forwardRef(({ className, ...props }, ref) => (
-  <div ref={ref} data-slot="sidebar-header" className={cn("flex items-center gap-2 p-2", className)} {...props} />
+  <div
+    ref={ref}
+    data-slot="sidebar-header"
+    className={cn("flex items-center gap-2 p-2", className)}
+    {...props}
+  />
 ));
 SidebarHeader.displayName = "SidebarHeader";
 
 const SidebarContent = React.forwardRef(({ className, ...props }, ref) => (
-  <div ref={ref} data-slot="sidebar-content" className={cn("flex-1 overflow-auto", className)} {...props} />
+  <div
+    ref={ref}
+    data-slot="sidebar-content"
+    className={cn("flex-1 overflow-auto", className)}
+    {...props}
+  />
 ));
 SidebarContent.displayName = "SidebarContent";
 
 const SidebarFooter = React.forwardRef(({ className, ...props }, ref) => (
-  <div ref={ref} data-slot="sidebar-footer" className={cn("mt-auto p-2", className)} {...props} />
+  <div
+    ref={ref}
+    data-slot="sidebar-footer"
+    className={cn("mt-auto p-2", className)}
+    {...props}
+  />
 ));
 SidebarFooter.displayName = "SidebarFooter";
 
 const SidebarGroup = React.forwardRef(({ className, ...props }, ref) => (
-  <section ref={ref} data-slot="sidebar-group" className={cn("px-2 py-2", className)} {...props} />
+  <section
+    ref={ref}
+    data-slot="sidebar-group"
+    className={cn("px-2 py-2", className)}
+    {...props}
+  />
 ));
 SidebarGroup.displayName = "SidebarGroup";
 
 const SidebarGroupLabel = React.forwardRef(({ className, ...props }, ref) => (
-  <h2 ref={ref} data-slot="sidebar-group-label" className={cn("px-2 py-1 text-xs font-semibold", className)} {...props} />
+  <h2
+    ref={ref}
+    data-slot="sidebar-group-label"
+    className={cn("px-2 py-1 text-xs font-semibold", className)}
+    {...props}
+  />
 ));
 SidebarGroupLabel.displayName = "SidebarGroupLabel";
 
 const SidebarGroupContent = React.forwardRef(({ className, ...props }, ref) => (
-  <div ref={ref} data-slot="sidebar-group-content" className={cn(className)} {...props} />
+  <div
+    ref={ref}
+    data-slot="sidebar-group-content"
+    className={cn(className)}
+    {...props}
+  />
 ));
 SidebarGroupContent.displayName = "SidebarGroupContent";
 
 const SidebarMenu = React.forwardRef(({ className, ...props }, ref) => (
-  <ul ref={ref} data-slot="sidebar-menu" className={cn("flex flex-col gap-1", className)} {...props} />
+  <ul
+    ref={ref}
+    data-slot="sidebar-menu"
+    className={cn("flex flex-col gap-1", className)}
+    {...props}
+  />
 ));
 SidebarMenu.displayName = "SidebarMenu";
 
 const SidebarMenuItem = React.forwardRef(({ className, ...props }, ref) => (
-  <li ref={ref} data-slot="sidebar-menu-item" className={cn(className)} {...props} />
+  <li
+    ref={ref}
+    data-slot="sidebar-menu-item"
+    className={cn(className)}
+    {...props}
+  />
 ));
 SidebarMenuItem.displayName = "SidebarMenuItem";
 
@@ -158,7 +214,13 @@ const SidebarMenuButton = React.forwardRef(
     }
 
     return (
-      <button ref={ref} type="button" data-slot="sidebar-menu-button" className={classes} {...props}>
+      <button
+        ref={ref}
+        type="button"
+        data-slot="sidebar-menu-button"
+        className={classes}
+        {...props}
+      >
         {children}
       </button>
     );
@@ -167,7 +229,12 @@ const SidebarMenuButton = React.forwardRef(
 SidebarMenuButton.displayName = "SidebarMenuButton";
 
 const SidebarSeparator = React.forwardRef(({ className, ...props }, ref) => (
-  <hr ref={ref} data-slot="sidebar-separator" className={cn("my-2 border-t", className)} {...props} />
+  <hr
+    ref={ref}
+    data-slot="sidebar-separator"
+    className={cn("my-2 border-t", className)}
+    {...props}
+  />
 ));
 SidebarSeparator.displayName = "SidebarSeparator";
 

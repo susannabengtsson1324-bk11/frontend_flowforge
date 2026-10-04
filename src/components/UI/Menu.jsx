@@ -1,11 +1,6 @@
 import * as React from "react";
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
-import {
-  Check,
-  ChevronDown,
-  ChevronRight,
-  Circle,
-} from "lucide-react";
+import { Check, ChevronDown, ChevronRight, Circle } from "lucide-react";
 
 const fontFamily = "'Fredoka', sans-serif";
 const fontWeight = 400;
@@ -70,6 +65,7 @@ export function Menu({ trigger, children, ...props }) {
 
       <DropdownMenuPrimitive.Portal>
         <DropdownMenuPrimitive.Content
+          className="utility-rail-menu-content"
           align="end"
           sideOffset={4}
           style={{
@@ -99,13 +95,14 @@ export function Menu({ trigger, children, ...props }) {
   );
 }
 
-export function MenuGroup({ title, children }) {
+export function MenuGroup({ title, tooltip, children }) {
   return (
     <DropdownMenuPrimitive.Group
       style={{ marginBottom: "0.25rem", fontFamily, fontWeight }}
     >
       {title && (
         <DropdownMenuPrimitive.Label
+          title={tooltip}
           style={{
             display: "block",
             padding: "0.25rem 0.3rem",
