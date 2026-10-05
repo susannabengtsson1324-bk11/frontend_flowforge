@@ -286,7 +286,7 @@ function App() {
   const [dashboardView, setDashboardView] = useState("overview");
   const [activeScenarioKey, setActiveScenarioKey] = useState("corporate-ma");
   const [showNpvAlerts, setShowNpvAlerts] = useState(true);
-
+  const [activeWorkspace, setActiveWorkspace] = useState("loan");
   const [params, setParams] = useState({
     discountRate: 0.05,
     taxRate: 0.25,
@@ -859,6 +859,75 @@ function App() {
           compounding={isContinuous ? Infinity : periodsPerYear}
         />
 
+        <Tabs
+          value={activeWorkspace}
+          onValueChange={setActiveWorkspace}
+          className="my-4 w-full min-w-0"
+        >
+          <div className="w-full min-w-0 rounded-xl border border-border glass p-3 shadow-soft">
+            <TabsList
+              aria-label="Financial workspaces"
+              className="flex h-auto w-full flex-wrap justify-start gap-2 rounded-lg bg-transparent p-0"
+            >
+              {[
+                { value: "valuation", label: "Valuation Lab" },
+                { value: "loan", label: "Loan Workbench" },
+                { value: "studio", label: "Capital Studio" },
+              ].map(({ value, label }) => (
+                <TabsTrigger
+                  key={value}
+                  value={value}
+                  className={`utility-rail__scenario h-9 shrink-0 rounded border px-3 text-[10px] font-medium transition-colors ${
+                    activeWorkspace === value
+                      ? "utility-rail__scenario--active"
+                      : ""
+                  }`}
+                >
+                  {label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+
+            <TabsContent value="valuation" className="mt-4">
+              <NpvAlertStrip />
+              <div className="mt-4 space-y-4">
+                <CashFlowTimeline
+                  cashflows={cashflows}
+                  setCashflows={setCashflows}
+                  rate={annualRate}
+                  compounding={params.compounding}
+                  maxT={Math.max(
+                    10,
+                    ...cashflows.map((flow) => Number(flow.t) || 0),
+                  )}
+                />
+                <ValuationMatrix
+                  cashflows={cashflows}
+                  params={params}
+                  annuity={{ n: 20, pmt: 5000, growth: 0.02 }}
+                />
+                <SpreadsheetGrid
+                  cashflows={cashflows}
+                  setCashflows={setCashflows}
+                  params={params}
+                  marketRates={{
+                    apr: annualRate,
+                    compoundingPerYear: periodsPerYear,
+                  }}
+                />
+              </div>
+            </TabsContent>
+
+            <TabsContent value="loan" className="mt-4">
+              <LoanWorkbench />
+            </TabsContent>
+
+            <TabsContent value="studio" className="mt-4">
+              <CapitalStudio />
+            </TabsContent>
+          </div>
+        </Tabs>
+
         <Button type="button" onClick={handleSaveScenario}>
           Save scenario
         </Button>
@@ -1137,8 +1206,6 @@ function App() {
             onValueChange={setSliderValue}
           />
         </div>
-
-        <LoanWorkbench />
 
         <Link to="/#capital">Capital planning</Link>
 
