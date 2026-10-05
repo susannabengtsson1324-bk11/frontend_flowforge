@@ -330,7 +330,6 @@ h3 {
   scrollbar-color: #00ff66 #06140a;
 }
 
-
 .utility-rail__scenarios::-webkit-scrollbar {
   height: 4px;
 }
@@ -368,23 +367,76 @@ h3 {
   border-color: #00ff66;
 }
 
-.utility-rail-menu {
-  overflow-y: auto;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-
-.utility-rail-menu::-webkit-scrollbar {
-  display: none;
-}
-
+.utility-rail-menu,
 .utility-rail-menu-content {
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
 
+.utility-rail-menu::-webkit-scrollbar,
 .utility-rail-menu-content::-webkit-scrollbar {
   display: none;
+}
+
+.utility-action-button {
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease,
+    transform 150ms ease;
+}
+
+.utility-action-button:hover:not(:disabled) {
+  color: #66ff10 !important;
+  background: rgb(0 255 102 / 18%) !important;
+  border-color: #66ff10 !important;
+  box-shadow: 0 0 8px rgb(0 255 102 / 25%);
+}
+
+.utility-action-button:focus-visible {
+  outline: 2px solid #00ff66;
+  outline-offset: 2px;
+}
+
+.utility-action-button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* ==========================================================================
+   4. NPV alerts
+   ========================================================================== */
+
+.npv-alert-toggle {
+  min-height: 2.25rem;
+  flex-shrink: 0;
+  padding: 0 0.75rem;
+  color: #fff;
+  background: linear-gradient(100deg, #000, #06140a);
+  border: 1px solid rgb(255 255 255 / 60%);
+  border-radius: 0.5rem;
+  transition:
+    background 150ms ease,
+    border-color 150ms ease;
+}
+
+.npv-alert-toggle:hover {
+  background: rgb(0 255 102 / 40%);
+  border-color: #66ff10;
+}
+
+.npv-alert-toggle--active {
+  color: #fff;
+  background: linear-gradient(100deg, #000, #064d20);
+  border-color: #00ff66;
+}
+
+#npv-alerts .rate-metric-label {
+  color: var(--muted-color);
+}
+
+#npv-alerts .rate-metric-value {
+  color: #00ff66;
 }
 
 /* ==========================================================================
@@ -1068,15 +1120,6 @@ textarea::placeholder {
 /* ==========================================================================
    13. Authentication
    ========================================================================== */
-
-.auth-layout {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: 100vh;
-  padding: 1rem;
-}
 
 .auth-layout {
   display: flex;

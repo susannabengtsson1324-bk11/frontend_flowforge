@@ -1,11 +1,8 @@
 import { fmtPct, fmtCurrency } from "../lib/finance.js";
 
-export default function HeroHeader({
-  scenario,
-  npvValue,
-  ear,
-  compounding,
-}) {
+export default function HeroHeader({ scenario, npvValue, ear, compounding }) {
+  const isContinuous = compounding === "continuous" || compounding === Infinity;
+
   return (
     <header className="relative w-full overflow-hidden border-b border-border">
       <div className="pointer-events-none absolute inset-0 stripe-mesh opacity-80" />
@@ -17,17 +14,74 @@ export default function HeroHeader({
         <div className="mb-3 flex min-w-0 items-center gap-2 text-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground sm:text-[11px] sm:tracking-[0.2em]">
           <span className="h-2 w-2 shrink-0 rounded-full bg-primary shadow-glow-purple" />
           <span className="truncate">
-            TVCE // {compounding === "continuous" ? "CONTINUOUS" : "DISCRETE"} MODE
+            TVCE // {isContinuous ? "CONTINUOUS" : "DISCRETE"} MODE
           </span>
         </div>
 
-        <h1 className="max-w-full break-words font-display text-[clamp(2rem,11vw,4.5rem)] font-bold leading-[0.95] tracking-tight">
-          TIME VALUE
+        <h1
+          className="max-w-full break-words text-[clamp(2rem,11vw,4.5rem)] font-bold leading-[0.95] tracking-tight"
+          style={{
+            fontFamily: "'Hanken Grotesk', sans-serif",
+            color: "#ffffff",
+          }}
+        >
+          <span
+            style={{
+              backgroundImage: "linear-gradient(90deg, #00ff66, #ffffff)",
+              backgroundClip: "text",
+              WebkitBackgroundClip: "text",
+              color: "transparent",
+            }}
+          >
+            <span
+              style={{
+                fontFamily: "'Limelight', cursive",
+                WebkitTextStroke: "0.5px rgb(0 255 102 / 40%)",
+                paintOrder: "stroke fill",
+                textShadow: `
+          0.05em 0 rgb(0 255 102 / 18%),
+          -0.035em 0.015em 0 rgb(0 255 102 / 25%),
+          0.015em -0.04em 0 rgb(0 255 102 / 20%)
+        `,
+              }}
+            >
+              T
+            </span>
+            IME
+          </span>{" "}
+          VALUE
           <br />
-          <span className="gradient-text">CAPITAL ENGINE</span>
+          CAPITAL{" "}
+          <span
+            style={{
+              backgroundImage: "linear-gradient(90deg, #00ff66, #ffffff)",
+              backgroundClip: "text",
+              WebkitBackgroundClip: "text",
+              color: "transparent",
+            }}
+          >
+            <span
+              style={{
+                fontFamily: "'Limelight', cursive",
+                WebkitTextStroke: "0.5px rgb(0 255 102 / 40%)",
+                paintOrder: "stroke fill",
+                textShadow: `
+          0.05em 0 rgb(0 255 102 / 18%),
+          -0.035em 0.015em 0 rgb(0 255 102 / 25%),
+          0.015em -0.04em 0 rgb(0 255 102 / 20%)
+        `,
+              }}
+            >
+              E
+            </span>
+            NGINE
+          </span>
         </h1>
 
-        <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">
+        <p
+          className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground"
+          style={{ fontFamily: "'Fredoka', sans-serif" }}
+        >
           {scenario.subtitle} — {scenario.description}
         </p>
 

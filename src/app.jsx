@@ -1,6 +1,14 @@
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import { Toaster, toast } from "sonner";
+
 import { mockUser } from "./mockUser.js";
+import { exportCSV, exportJSON } from "./lib/excelExports.js";
+import { resetPassword } from "./lib/authApi.js";
+import PageNotFound from "./lib/PageNotFound.jsx";
+
 import { AspectRatio } from "./components/UI/AspectRatio.jsx";
 import { Button } from "./components/UI/button.jsx";
 import { Checkbox } from "./components/UI/checkbox.jsx";
@@ -16,48 +24,18 @@ import { Skeleton } from "./components/UI/skeleton.jsx";
 import { Slider } from "./components/UI/slider.jsx";
 import { Switch } from "./components/UI/switch.jsx";
 import { Textarea } from "./components/UI/textarea.jsx";
-import { Toaster, toast } from "sonner";
 import { ToggleGroup, ToggleGroupItem } from "./components/UI/togglegroup.jsx";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { exportCSV, exportJSON } from "./lib/excelExports.js";
-import { createPageUrl } from "./components/utils";
-import { resetPassword } from "./lib/authApi.js";
-
-import LoanWorkbench from "./components/LoanWorkbench.jsx";
-import MobileBottomBar from "./components/MobileBottomBar.jsx";
-import NpvAlertStrip from "./components/NpvAlertStrip.jsx";
-import ParameterConsole from "./components/ParameterConsole.jsx";
-import UserNotRegisteredError from "./components/UserNotRegisteredError.jsx";
-import ScrollToTop from "./components/ScrollToTop.jsx";
-import SpreadsheetGrid from "./components/SpreadsheetGrid.jsx";
-import UtilityRail from "./components/UtilityRail.jsx";
-import ValuationMatrix from "./components/ValuationMatrix.jsx";
-import Home from "./pages/Home.jsx";
-import Register from "./pages/Register.jsx";
-import ResetPassword from "./pages/ResetPassword.jsx";
-import Logotype from "./assets/FlowForge-1.svg";
 
 import {
-  Sidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
-  SidebarHeader,
-  SidebarInset,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarProvider,
-  SidebarSeparator,
-  SidebarTrigger,
-} from "./components/UI/sidebar.jsx";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "./components/UI/collapsible.jsx";
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+  Menu,
+  MenuDivider,
+  MenuGroup,
+  MenuItem,
+} from "./components/UI/Menu";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -70,17 +48,6 @@ import {
   AlertDialogTrigger,
 } from "./components/UI/alertbox.jsx";
 import { Alert, AlertDescription, AlertTitle } from "./components/UI/alert.jsx";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-  Box,
-  Menu,
-  MenuDivider,
-  MenuGroup,
-  MenuItem,
-} from "./components/UI/Menu";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -112,7 +79,6 @@ import {
   ContextMenuSeparator,
   ContextMenuTrigger,
 } from "./components/UI/context-menue.jsx";
-import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import {
   ChartContainer,
   ChartTooltip,
@@ -216,15 +182,14 @@ import {
 } from "./components/UI/select.jsx";
 import {
   Sheet,
-  SheetTrigger,
+  SheetClose,
   SheetContent,
-  SheetHeader,
-  SheetTitle,
   SheetDescription,
   SheetFooter,
-  SheetClose,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
 } from "./components/UI/sheet.jsx";
-
 import {
   Table,
   TableBody,
@@ -234,23 +199,48 @@ import {
   TableHeader,
   TableRow,
 } from "./components/UI/table.jsx";
-
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
 } from "./components/UI/tabs.jsx";
-
 import {
-  SCENARIO_LIST,
-  fetchScenario,
-  fetchMarketTicker,
-  LOAN_SCENARIOS,
-  fetchLoanScenario,
-  fetchGoldRates,
-} from "./lib/mockData.js";
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarSeparator,
+  SidebarTrigger,
+} from "./components/UI/sidebar.jsx";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "./components/UI/collapsible.jsx";
 
+import LoanWorkbench from "./components/LoanWorkbench.jsx";
+import MobileBottomBar from "./components/MobileBottomBar.jsx";
+import NpvAlertStrip from "./components/NpvAlertStrip.jsx";
+import ParameterConsole from "./components/ParameterConsole.jsx";
+import ScrollToTop from "./components/ScrollToTop.jsx";
+import SpreadsheetGrid from "./components/SpreadsheetGrid.jsx";
+import UtilityRail from "./components/UtilityRail.jsx";
+import ValuationMatrix from "./components/ValuationMatrix.jsx";
+import Home from "./pages/Home.jsx";
+import Register from "./pages/Register.jsx";
+import ResetPassword from "./pages/ResetPassword.jsx";
+import ForgotPassword from "./pages/ForgotPassword.jsx";
+import LogIn from "./pages/LogIn.jsx";
+import OAuthConsent from "./pages/OAuthConsent.jsx";
 import AppearanceControls from "./components/appearancecontrols.jsx";
 import CapitalStudio from "./components/CapitalStudio.jsx";
 import CashFlowTimeline from "./components/CashFlowTimeline.jsx";
@@ -263,21 +253,19 @@ import LoanAmortizationChart from "./components/LoanAmortizationChart.jsx";
 import RequestBuilder from "./components/requestbuilder.jsx";
 import TableDemo from "./components/tabledemo.jsx";
 import TypographyDemo from "./components/typographydemo.jsx";
-import ForgotPassword from "./pages/ForgotPassword.jsx";
-import LogIn from "./pages/LogIn.jsx";
-import OAuthConsent from "./pages/OAuthConsent.jsx";
+
+import Logotype from "./assets/FlowForge-1.svg";
 import ProfileMini from "./assets/Logotype-6.svg";
 import CalendarButtonImage from "./assets/calender-button.png";
 import InvestmentImage from "./assets/Logotype-3.svg";
-import PageNotFound from "./lib/PageNotFound.jsx";
 import FlowForgeWordmark from "./assets/FlowForgeWordmark.svg";
 
 function App() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+
   const [openAccordion, setOpenAccordion] = useState("");
   const [signedIn, setSignedIn] = useState(false);
-  const [authPage, setAuthPage] = useState("login");
   const [theme, setTheme] = useState("dark");
   const [accent, setAccent] = useState(70);
   const [titleSize, setTitleSize] = useState(32);
@@ -297,6 +285,44 @@ function App() {
   const [sliderValue, setSliderValue] = useState([50]);
   const [dashboardView, setDashboardView] = useState("overview");
   const [activeScenarioKey, setActiveScenarioKey] = useState("corporate-ma");
+  const [showNpvAlerts, setShowNpvAlerts] = useState(true);
+
+  const [params, setParams] = useState({
+    discountRate: 0.05,
+    taxRate: 0.25,
+    inflation: 0.02,
+    riskPremium: 0.03,
+    frequency: 12,
+    compounding: "discrete",
+  });
+
+  const [cashflows, setCashflows] = useState([
+    { t: 0, amount: -10000 },
+    { t: 5, amount: 2500 },
+    { t: 10, amount: 15000 },
+  ]);
+
+  const annualRate = Number(params.discountRate) || 0;
+  const isContinuous = params.compounding === "continuous";
+  const periodsPerYear =
+    Number.isFinite(params.frequency) && params.frequency > 0
+      ? params.frequency
+      : 1;
+
+  const heroEar = isContinuous
+    ? Math.exp(annualRate) - 1
+    : Math.pow(1 + annualRate / periodsPerYear, periodsPerYear) - 1;
+
+  const heroNpvValue = cashflows.reduce((total, flow) => {
+    const amount = Number(flow.amount) || 0;
+    const time = Number(flow.t) || 0;
+
+    const discountFactor = isContinuous
+      ? Math.exp(-annualRate * time)
+      : Math.pow(1 + annualRate / periodsPerYear, -periodsPerYear * time);
+
+    return total + amount * discountFactor;
+  }, 0);
 
   const scenarioTabs = [
     { key: "corporate-ma", name: "Corporate M&A" },
@@ -305,9 +331,7 @@ function App() {
   ];
 
   const form = useForm({
-    defaultValues: {
-      email: "",
-    },
+    defaultValues: { email: "" },
   });
 
   const onSubmit = (values) => {
@@ -322,6 +346,15 @@ function App() {
   const isResetPasswordPage = pathname === "/reset-password";
   const isOAuthConsent =
     pathname === "/oauth-consent" || pathname === "/oauth/consent";
+
+  const aprRf = Number(params.discountRate) || 0;
+  const frequency = Number(params.frequency);
+  const ear =
+    params.compounding === "continuous"
+      ? Math.expm1(aprRf)
+      : Number.isFinite(frequency) && frequency > 0
+        ? (1 + aprRf / frequency) ** frequency - 1
+        : aprRf;
 
   const handleSaveScenario = () => {
     toast.success("Scenario saved", {
@@ -368,27 +401,12 @@ function App() {
     { year: 20, balance: 0 },
   ];
 
-  const [cashflows, setCashflows] = useState([
-    { t: 0, amount: -10000 },
-    { t: 5, amount: 2500 },
-    { t: 10, amount: 15000 },
-  ]);
-
   const loan = {
     principal: 250000,
     annualRate: 0.055,
     years: 20,
     frequency: 12,
   };
-
-  const [params, setParams] = useState({
-    discountRate: 0.05,
-    taxRate: 0.25,
-    inflation: 0.02,
-    riskPremium: 0.03,
-    frequency: 12,
-    compounding: "discrete",
-  });
 
   const gold = {
     spotUSD: 2650.75,
@@ -426,13 +444,8 @@ function App() {
     );
   }, [titleSize]);
 
-  if (isOAuthConsent) {
-    return <OAuthConsent />;
-  }
-
-  if (isHomePage) {
-    return <Home />;
-  }
+  if (isOAuthConsent) return <OAuthConsent />;
+  if (isHomePage) return <Home />;
 
   if (isRegisterPage) {
     return (
@@ -466,7 +479,7 @@ function App() {
         flex: "0 1 auto",
         minWidth: 0,
         gap: "0.5rem",
-        marginLeft: "0",
+        marginLeft: 0,
       }}
     >
       <img
@@ -553,6 +566,7 @@ function App() {
       trigger={
         <button
           type="button"
+          className="utility-action-button inline-flex min-h-11 min-w-11 items-center justify-center px-2.5 text-xs font-bold text-white"
           style={{
             display: "inline-flex",
             alignItems: "center",
@@ -774,6 +788,77 @@ function App() {
           onExportExcel={handleExportExcel}
         />
 
+        <section
+          id="npv-alerts"
+          aria-label="NPV alerts and compounding settings"
+          className="my-4 w-full min-w-0 rounded-xl border border-border glass p-3 shadow-soft"
+        >
+          <div
+            className="flex min-w-0 items-center gap-3 overflow-x-auto whitespace-nowrap"
+            style={{ fontFamily: "'Fredoka', sans-serif" }}
+          >
+            <div
+              role="group"
+              aria-label="Compounding mode"
+              className="flex shrink-0 items-center gap-1"
+            >
+              {["discrete", "continuous"].map((mode) => {
+                const selected = params.compounding === mode;
+
+                return (
+                  <button
+                    key={mode}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() =>
+                      setParams((current) => ({
+                        ...current,
+                        compounding: mode,
+                        frequency:
+                          mode === "continuous"
+                            ? Infinity
+                            : current.frequency === Infinity
+                              ? 1
+                              : current.frequency,
+                      }))
+                    }
+                    className={`utility-rail__scenario h-9 shrink-0 rounded border px-3 text-[10px] font-medium transition-colors ${
+                      selected ? "utility-rail__scenario--active" : ""
+                    }`}
+                  >
+                    {mode === "discrete" ? "Discrete" : "Continuous"}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex shrink-0 items-center gap-3 text-[10px]">
+              <span>
+                <span className="rate-metric-label">EAR</span>{" "}
+                <strong className="rate-metric-value">9.690%</strong>
+              </span>
+              <span>
+                <span className="rate-metric-label">APR</span>{" "}
+                <strong className="rate-metric-value">9.240%</strong>
+              </span>
+              <span>
+                <span className="rate-metric-label">Rf</span>{" "}
+                <strong className="rate-metric-value">3.800%</strong>
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <HeroHeader
+          scenario={{
+            subtitle: "Evaluate investment decisions",
+            description: "Explore how timing and compounding affect capital.",
+          }}
+          npvValue={heroNpvValue}
+          ear={heroEar}
+          compounding={isContinuous ? Infinity : periodsPerYear}
+        />
+
         <Button type="button" onClick={handleSaveScenario}>
           Save scenario
         </Button>
@@ -826,7 +911,6 @@ function App() {
               Open dialog
             </Button>
           </DialogTrigger>
-
           <DialogContent>
             <DialogHeader>
               <DialogTitle>FlowForge dialog</DialogTitle>
@@ -834,7 +918,6 @@ function App() {
                 This dialog component is now available in the app.
               </DialogDescription>
             </DialogHeader>
-
             <DialogFooter>
               <Button type="button">Continue</Button>
             </DialogFooter>
@@ -1055,16 +1138,6 @@ function App() {
           />
         </div>
 
-        <HeroHeader
-          scenario={{
-            subtitle: "Evaluate investment decisions",
-            description: "Explore how timing and compounding affect capital.",
-          }}
-          npvValue={5000}
-          ear={0.0725}
-          compounding={compoundingFrequency}
-        />
-
         <LoanWorkbench />
 
         <Link to="/#capital">Capital planning</Link>
@@ -1075,7 +1148,6 @@ function App() {
             <TabsTrigger value="cash-flow">Cash flow</TabsTrigger>
             <TabsTrigger value="loan">Loan</TabsTrigger>
           </TabsList>
-
           <TabsContent value="overview">
             Review your scenario assumptions and investment allocation.
           </TabsContent>
@@ -1096,9 +1168,7 @@ function App() {
           <ResizablePanel defaultSize={50} minSize={25}>
             <div style={{ padding: "1rem" }}>Scenario overview</div>
           </ResizablePanel>
-
           <ResizableHandle withHandle />
-
           <ResizablePanel defaultSize={50} minSize={25}>
             <div style={{ padding: "1rem" }}>Analysis details</div>
           </ResizablePanel>
@@ -1173,7 +1243,6 @@ function App() {
               Open settings sheet
             </Button>
           </SheetTrigger>
-
           <SheetContent side="right">
             <SheetHeader>
               <SheetTitle>Scenario settings</SheetTitle>
@@ -1181,7 +1250,6 @@ function App() {
                 Adjust settings for this FlowForge scenario.
               </SheetDescription>
             </SheetHeader>
-
             <SheetFooter>
               <SheetClose asChild>
                 <Button type="button">Done</Button>
@@ -1196,7 +1264,6 @@ function App() {
               Open drawer
             </Button>
           </DrawerTrigger>
-
           <DrawerContent>
             <DrawerHeader>
               <DrawerTitle>FlowForge drawer</DrawerTitle>
@@ -1204,7 +1271,6 @@ function App() {
                 This drawer slides up from the bottom of the screen.
               </DrawerDescription>
             </DrawerHeader>
-
             <DrawerFooter>
               <DrawerClose asChild>
                 <Button type="button">Close</Button>
@@ -1235,7 +1301,6 @@ function App() {
           <CollapsibleTrigger asChild>
             <Button variant="outline">Show scenario details</Button>
           </CollapsibleTrigger>
-
           <CollapsibleContent>
             <Card style={{ marginTop: "0.75rem" }}>
               <CardHeader>
@@ -1259,7 +1324,6 @@ function App() {
               Illustrative balance over the loan term.
             </CardDescription>
           </CardHeader>
-
           <CardContent>
             <ChartContainer
               config={{ balance: { label: "Balance", color: "#00ff66" } }}
@@ -1290,7 +1354,6 @@ function App() {
               Hover for scenario details
             </Button>
           </HoverCardTrigger>
-
           <HoverCardContent>
             <strong>Scenario details</strong>
             <p>
@@ -1319,19 +1382,15 @@ function App() {
               )}
             </section>
           </ContextMenuTrigger>
-
           <ContextMenuContent>
             <ContextMenuLabel>Scenario actions</ContextMenuLabel>
             <ContextMenuSeparator />
-
             <ContextMenuItem onSelect={() => console.log("Dashboard selected")}>
               Open dashboard
             </ContextMenuItem>
-
             <ContextMenuItem onSelect={() => console.log("Capital selected")}>
               Adjust capital
             </ContextMenuItem>
-
             <ContextMenuCheckboxItem
               checked={contextOptionEnabled}
               onCheckedChange={setContextOptionEnabled}
@@ -1345,7 +1404,6 @@ function App() {
           <AlertDialogTrigger asChild>
             <Button variant="outline">Show alert dialog</Button>
           </AlertDialogTrigger>
-
           <AlertDialogContent>
             <AlertDialogHeader>
               <AlertDialogTitle>Confirm action</AlertDialogTitle>
@@ -1353,14 +1411,12 @@ function App() {
                 This is a demo alert dialog. Choose an option to continue.
               </AlertDialogDescription>
             </AlertDialogHeader>
-
             <AlertDialogFooter>
               <AlertDialogCancel>Cancel</AlertDialogCancel>
               <AlertDialogAction onClick={() => console.log("Confirmed")}>
                 Continue
               </AlertDialogAction>
             </AlertDialogFooter>
-
             <Alert variant="destructive">
               <AlertTitle>Something went wrong</AlertTitle>
               <AlertDescription>Please try again.</AlertDescription>
@@ -1383,7 +1439,7 @@ function App() {
           <CarouselNext />
         </Carousel>
 
-        <NpvAlertStrip />
+        {showNpvAlerts && <NpvAlertStrip />}
 
         <div id="capital">
           <CapitalStudio />
@@ -1432,7 +1488,6 @@ function App() {
 
         <section className="module">
           <h2 className="subtitle subtitle-large">Example form</h2>
-
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)}>
               <FormField
@@ -1455,7 +1510,6 @@ function App() {
                   </FormItem>
                 )}
               />
-
               <Button type="submit">Submit</Button>
             </form>
           </Form>
@@ -1473,8 +1527,8 @@ function App() {
         <LanguageSwitcher />
         <RequestBuilder />
         <EmptyState />
-
         <DataTable />
+
         <section className="my-6">
           <h2 className="mb-3 text-lg font-semibold">Cash-flow schedule</h2>
           <Table>

@@ -28,7 +28,7 @@ export default function UtilityRail({
             disabled={!onExportJSON}
             aria-label="Export JSON payload"
             title="Export JSON payload"
-            className="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-border px-2 text-muted-foreground transition-colors hover:border-secondary/40 hover:text-secondary disabled:cursor-not-allowed disabled:opacity-50"
+            className="utility-action-button flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-border px-2 text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
           >
             <FileJson className="h-4 w-4" aria-hidden="true" />
             <span className="hidden sm:inline">JSON</span>
@@ -40,7 +40,7 @@ export default function UtilityRail({
             disabled={!onExportExcel}
             aria-label="Export Excel (CSV)"
             title="Export Excel (CSV)"
-            className="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-primary/40 bg-primary/15 px-2 text-primary transition-colors hover:bg-primary/25 disabled:cursor-not-allowed disabled:opacity-50"
+            className="utility-action-button flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-primary/40 bg-primary/15 px-2 text-primary disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             <span className="hidden sm:inline">EXCEL</span>
