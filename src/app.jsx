@@ -259,6 +259,7 @@ import ProfileMini from "./assets/Logotype-6.svg";
 import CalendarButtonImage from "./assets/calender-button.png";
 import InvestmentImage from "./assets/Logotype-3.svg";
 import FlowForgeWordmark from "./assets/FlowForgeWordmark.svg";
+import TechnologyGreenLinesBackground from "./assets/technology-green-lines-background.jpg";
 
 function App() {
   const navigate = useNavigate();
@@ -679,8 +680,6 @@ function App() {
           />
         </SidebarHeader>
 
-        <ParameterConsole params={params} setParams={setParams} />
-
         <SidebarContent>
           <SidebarGroup>
             <SidebarGroupLabel>Workspace</SidebarGroupLabel>
@@ -734,6 +733,15 @@ function App() {
             <Skeleton className="mx-2 h-4 w-3/4" />
           </SidebarGroup>
 
+          {activeWorkspace === "valuation" && (
+            <SidebarGroup>
+              <SidebarGroupLabel>Valuation Lab</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <ParameterConsole params={params} setParams={setParams} />
+              </SidebarGroupContent>
+            </SidebarGroup>
+          )}
+
           <SidebarGroup>
             <SidebarGroupLabel>Scenario notes</SidebarGroupLabel>
             <SidebarGroupContent>
@@ -762,6 +770,10 @@ function App() {
           minWidth: 0,
           padding: "0 0.75rem 0.75rem",
           boxSizing: "border-box",
+          backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.82)), url(${TechnologyGreenLinesBackground})`,
+          backgroundSize: "cover",
+          backgroundPosition: "center top",
+          backgroundRepeat: "no-repeat",
         }}
       >
         <UtilityRail
@@ -889,8 +901,13 @@ function App() {
             </TabsList>
 
             <TabsContent value="valuation" className="mt-4">
-              <NpvAlertStrip />
+              <GoldCurrencyStrip
+                gold={gold}
+                amount={10000}
+                currencyCode="SEK"
+              />
               <div className="mt-4 space-y-4">
+                <NpvAlertStrip />
                 <CashFlowTimeline
                   cashflows={cashflows}
                   setCashflows={setCashflows}
@@ -919,11 +936,25 @@ function App() {
             </TabsContent>
 
             <TabsContent value="loan" className="mt-4">
-              <LoanWorkbench />
+              <GoldCurrencyStrip
+                gold={gold}
+                amount={10000}
+                currencyCode="SEK"
+              />
+              <div className="mt-4">
+                <LoanWorkbench />
+              </div>
             </TabsContent>
 
             <TabsContent value="studio" className="mt-4">
-              <CapitalStudio />
+              <GoldCurrencyStrip
+                gold={gold}
+                amount={10000}
+                currencyCode="SEK"
+              />
+              <div className="mt-4">
+                <CapitalStudio />
+              </div>
             </TabsContent>
           </div>
         </Tabs>
@@ -1490,8 +1521,6 @@ function App() {
             </Alert>
           </AlertDialogContent>
         </AlertDialog>
-
-        <GoldCurrencyStrip gold={gold} amount={10000} currencyCode="SEK" />
 
         <Carousel aria-label="Scenario options" opts={{ loop: false }}>
           <CarouselContent>

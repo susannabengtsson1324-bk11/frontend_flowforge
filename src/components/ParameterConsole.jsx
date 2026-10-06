@@ -7,6 +7,11 @@ const FREQUENCY_OPTIONS = [
   { label: "Continuous", value: Infinity },
 ];
 
+const FREDOKA = { fontFamily: "'Fredoka', sans-serif" };
+const HANKEN = { fontFamily: "'Hanken Grotesk', sans-serif" };
+const LITERATA = { fontFamily: "'Literata', serif" };
+const MUTED = "var(--muted-color, rgb(255 255 255 / 70%))";
+
 function Slider({
   id,
   label,
@@ -16,30 +21,19 @@ function Slider({
   step,
   onChange,
   format,
-  accent = "primary",
+  color = "#ff6610",
 }) {
-  const accentClass = {
-    primary: "accent-[hsl(var(--primary))]",
-    secondary: "accent-[hsl(var(--secondary))]",
-    destructive: "accent-[hsl(var(--destructive))]",
-  }[accent];
-
-  const valueColor = {
-    primary: "text-primary",
-    secondary: "text-secondary",
-    destructive: "text-destructive",
-  }[accent];
-
   return (
     <div className="mb-5">
       <div className="mb-1.5 flex items-baseline justify-between gap-2">
         <label
           htmlFor={id}
-          className="text-mono text-[10px] uppercase tracking-wider text-muted-foreground"
+          className="text-[10px] uppercase tracking-wider"
+          style={{ ...FREDOKA, color: MUTED }}
         >
           {label}
         </label>
-        <span className={`font-mono-data text-sm ${valueColor}`}>
+        <span className="font-mono-data text-sm" style={{ ...LITERATA, color }}>
           {format(value)}
         </span>
       </div>
@@ -52,7 +46,8 @@ function Slider({
         step={step}
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
-        className={`h-1.5 w-full cursor-pointer appearance-none rounded-full bg-surface-raised ${accentClass}`}
+        className="thin-range w-full cursor-pointer appearance-none bg-transparent"
+        style={{ "--range-color": color }}
       />
     </div>
   );
@@ -64,15 +59,21 @@ export default function ParameterConsole({ params, setParams }) {
   };
 
   return (
-    <section className="flex h-full min-h-0 flex-col">
-      <header className="flex items-center gap-2 border-b border-border px-4 py-3">
-        <span className="h-3 w-1 rounded-full gradient-bar" />
-        <h2 className="text-mono text-[11px] uppercase tracking-wider text-foreground">
+    <section className="flex flex-col">
+      <header className="px-4 py-3 border-b border-border flex items-center gap-2">
+        <span
+          className="w-1 h-3 rounded-full"
+          style={{ background: "linear-gradient(to bottom, #66ff10, #ff6610)" }}
+        />
+        <h2
+          className="text-[11px] uppercase tracking-wider text-foreground"
+          style={FREDOKA}
+        >
           Parameter Console
         </h2>
       </header>
 
-      <div className="scrollbar-thin flex-1 overflow-y-auto px-4 py-4">
+      <div className="px-4 py-4">
         <Slider
           id="discount-rate"
           label="Discount Rate (r)"
@@ -82,6 +83,7 @@ export default function ParameterConsole({ params, setParams }) {
           step={0.001}
           onChange={(value) => updateParams({ discountRate: value })}
           format={fmtPct}
+          color="#ff6610"
         />
 
         <Slider
@@ -93,7 +95,7 @@ export default function ParameterConsole({ params, setParams }) {
           step={0.005}
           onChange={(value) => updateParams({ taxRate: value })}
           format={fmtPct}
-          accent="destructive"
+          color="#66ff10"
         />
 
         <Slider
@@ -105,7 +107,7 @@ export default function ParameterConsole({ params, setParams }) {
           step={0.001}
           onChange={(value) => updateParams({ inflation: value })}
           format={fmtPct}
-          accent="secondary"
+          color="#ffffff"
         />
 
         <Slider
@@ -117,11 +119,14 @@ export default function ParameterConsole({ params, setParams }) {
           step={0.001}
           onChange={(value) => updateParams({ riskPremium: value })}
           format={fmtPct}
-          accent="destructive"
+          color="#ff6610"
         />
 
         <fieldset className="mt-6">
-          <legend className="mb-2 block text-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+          <legend
+            className="block mb-2 text-[10px] uppercase tracking-wider"
+            style={{ ...HANKEN, color: MUTED }}
+          >
             Non-Annual Frequency
           </legend>
 
@@ -141,11 +146,10 @@ export default function ParameterConsole({ params, setParams }) {
                         option.value === Infinity ? "continuous" : "discrete",
                     })
                   }
-                  className={`rounded-lg border px-2 py-2 text-mono text-[11px] transition-colors ${
-                    active
-                      ? "border-primary/50 bg-primary/10 text-primary shadow-glow-purple"
-                      : "border-border text-muted-foreground hover:text-foreground"
+                  className={`utility-rail__scenario rounded border px-2 py-2 text-[10px] transition-all ${
+                    active ? "utility-rail__scenario--active" : ""
                   }`}
+                  style={FREDOKA}
                 >
                   {option.label.toUpperCase()}
                 </button>
@@ -154,27 +158,24 @@ export default function ParameterConsole({ params, setParams }) {
           </div>
         </fieldset>
 
-        <div className="mt-6 space-y-1 border-t border-border pt-4 text-mono text-[10px] leading-relaxed text-muted-foreground">
-          <div className="flex justify-between gap-3 py-1">
-            <span>Real rate (r − inflation)</span>
-            <span className="text-foreground">
-              {fmtPct(params.discountRate - params.inflation, 3)}
-            </span>
-          </div>
-
-          <div className="flex justify-between gap-3 py-1">
-            <span>After-tax rate</span>
-            <span className="text-foreground">
-              {fmtPct(params.discountRate * (1 - params.taxRate), 3)}
-            </span>
-          </div>
-
-          <div className="flex justify-between gap-3 py-1">
-            <span>Opportunity cost (Rf + rp)</span>
-            <span className="text-foreground">
-              {fmtPct(params.discountRate + params.riskPremium, 3)}
-            </span>
-          </div>
+        <div
+          className="mt-6 rounded-t-lg border-t px-3 pt-4 text-[10px] leading-relaxed space-y-1"
+          style={{ borderTopColor: MUTED }}
+        >
+          {[
+            ["Real rate (r − infl)", params.discountRate - params.inflation],
+            ["After-tax rate", params.discountRate * (1 - params.taxRate)],
+            ["Opp. cost (Rf+rp)", params.discountRate + params.riskPremium],
+          ].map(([text, number]) => (
+            <div key={text} className="flex justify-between gap-3 py-1">
+              <span className="text-white" style={FREDOKA}>
+                {text}
+              </span>
+              <span style={{ ...LITERATA, color: MUTED }}>
+                {fmtPct(number, 3)}
+              </span>
+            </div>
+          ))}
         </div>
       </div>
     </section>

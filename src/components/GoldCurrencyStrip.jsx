@@ -17,35 +17,56 @@ export default function GoldCurrencyStrip({
     timeStyle: "short",
   });
 
-  return (
-    <section className="w-full min-w-0 rounded-xl border border-border glass px-3 py-3 shadow-soft sm:px-4">
-      <div className="flex min-w-0 flex-col items-start gap-2 text-mono text-[10px] leading-relaxed sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5 sm:gap-y-2 sm:text-[11px]">
-        <strong className="text-muted-foreground uppercase tracking-[0.12em]">
-          Gold Standard
-        </strong>
+  const mutedStyle = { color: "rgb(148, 163, 184)" };
+  const numberStyle = { fontFamily: "'Literuynaya', serif" };
 
-        <span className="min-w-0 break-words">
-          <span className="text-muted-foreground">Spot </span>
-          <span className="text-secondary">
+  return (
+    <section
+      className="w-full min-w-0 rounded-xl border border-border glass px-4 py-3 shadow-soft"
+      style={{ fontFamily: "'Fredoka', sans-serif" }}
+    >
+      <div className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-2 text-[11px]">
+        <div className="flex items-center gap-2">
+          <span
+            aria-hidden="true"
+            className="h-3 w-1 shrink-0 rounded-full gradient-bar"
+            style={{
+              backgroundImage: "linear-gradient(to bottom, #00ff66, #000000)",
+            }}
+          />
+          <span className="uppercase tracking-wider" style={mutedStyle}>
+            Gold Standard
+          </span>
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          <span style={mutedStyle}>Spot</span>
+          <span className="text-secondary" style={numberStyle}>
             {fmtCurrency(gold.spotUSD, 2)}/oz
           </span>
-        </span>
+        </div>
 
-        <span className="min-w-0 break-words">
-          <span className="text-muted-foreground">
-            {active.flag} {active.code}/oz{" "}
+        <div className="flex items-center gap-1.5">
+          <span style={mutedStyle}>
+            {active.flag} {active.code}/oz
           </span>
-          {active.perOz.toLocaleString()}
-        </span>
+          <span style={numberStyle}>{active.perOz.toLocaleString()}</span>
+        </div>
 
-        <span className="min-w-0 break-words">
-          <span className="text-muted-foreground">
-            {amount.toLocaleString()} {active.code} ≈{" "}
+        <div className="flex items-center gap-1.5">
+          <span style={mutedStyle}>
+            {amount.toLocaleString()} {active.code} ≈
           </span>
-          <span className="text-primary">{fmtNum(value.grams, 3)} g Au</span>
-        </span>
+          <span className="text-primary" style={numberStyle}>
+            {fmtNum(value.grams, 3)} g Au
+          </span>
+        </div>
 
-        <time dateTime={gold.asOf} className="text-muted-foreground sm:ml-auto">
+        <time
+          dateTime={gold.asOf}
+          className="ml-auto text-right text-muted-foreground"
+          style={mutedStyle}
+        >
           as of {asOf}
         </time>
       </div>

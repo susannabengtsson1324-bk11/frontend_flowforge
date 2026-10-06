@@ -51,12 +51,12 @@ export default function NpvAlertStrip() {
     >
       <div className="mb-2 flex items-center gap-2">
         <AlertTriangle
-          className="h-3.5 w-3.5 text-warning"
+          className="h-3.5 w-3.5 text-[#ff6610]"
           aria-hidden="true"
         />
         <h2
           id="npv-sensitivity-title"
-          className="text-mono text-[11px] uppercase tracking-wider text-warning"
+          className="text-mono text-[11px] uppercase tracking-wider text-[#ff6610]"
         >
           NPV Sensitivity — events that move NPV
         </h2>
@@ -66,14 +66,18 @@ export default function NpvAlertStrip() {
         {EVENTS.map((event) => (
           <li key={event.key} className="flex gap-1.5">
             <span
-              className="mt-2 h-1 w-1 shrink-0 rounded-full bg-warning"
+              className="mt-1.5 h-1 w-1 shrink-0 rounded-full"
+              style={{ backgroundColor: "var(--muted-color)" }}
               aria-hidden="true"
             />
             <div>
               <span className="text-mono text-[10px] text-foreground">
                 {event.label}
               </span>
-              <span className="block text-mono text-[9px] leading-tight text-muted-foreground">
+              <span
+                className="block text-mono text-[9px] leading-tight"
+                style={{ color: "var(--muted-color)" }}
+              >
                 {event.impact}
               </span>
             </div>
