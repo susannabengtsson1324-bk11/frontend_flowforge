@@ -9,9 +9,7 @@ const toFiniteNumber = (value, fallback = 0) => {
 function getCompoundingPeriods(marketRates) {
   const periods = Number(marketRates?.compoundingPerYear);
 
-  return Number.isFinite(periods) && periods > 0
-    ? periods
-    : 1;
+  return Number.isFinite(periods) && periods > 0 ? periods : 1;
 }
 
 function earFromAPR(apr, periods) {
@@ -63,9 +61,7 @@ export default function SpreadsheetGrid({
   const updateCell = (index, field, value) => {
     setCashflows((current) =>
       current.map((cashflow, currentIndex) =>
-        currentIndex === index
-          ? { ...cashflow, [field]: value }
-          : cashflow,
+        currentIndex === index ? { ...cashflow, [field]: value } : cashflow,
       ),
     );
   };
@@ -84,83 +80,58 @@ export default function SpreadsheetGrid({
   };
 
   const stats = [
-    { label: "EAR", value: fmtPct(ear, 4), color: "text-secondary" },
-    { label: "APR", value: fmtPct(apr, 4), color: "text-foreground" },
-    {
-      label: "After-tax rate",
-      value: fmtPct(afterTax, 4),
-      color: "text-destructive",
-    },
+    { label: "EAR", value: fmtPct(ear, 4), tone: "in" },
+    { label: "APR", value: fmtPct(apr, 4), tone: "neutral" },
+    { label: "After-Tax r", value: fmtPct(afterTax, 4), tone: "out" },
     {
       label: "NPV",
       value: fmtCurrency(npvValue, 0),
-      color: Number.isFinite(npvValue)
-        ? npvValue >= 0
-          ? "text-success"
-          : "text-destructive"
-        : "text-muted-foreground",
+      tone: Number.isFinite(npvValue) && npvValue >= 0 ? "in" : "out",
     },
   ];
 
   return (
-    <section className="flex flex-col rounded-xl border border-border glass shadow-soft">
-      <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-2.5">
-        <div className="flex items-center gap-2">
-          <span className="h-3 w-1 rounded-full gradient-bar" />
-          <h2 className="text-mono text-[11px] uppercase tracking-wider text-foreground">
-            Spreadsheet &amp; After-Tax Engine
-          </h2>
+    <section className="sg">
+      <header className="sg__header">
+        <div className="sg__heading">
+          <span className="sg__pipe" />
+          <h2 className="sg__title">Spreadsheet &amp; After-Tax Engine</h2>
         </div>
 
         <button
           type="button"
           aria-expanded={showJSON}
           onClick={() => setShowJSON((visible) => !visible)}
-          className="rounded-lg border border-border px-2.5 py-1 text-mono text-[10px] text-muted-foreground transition-colors hover:border-secondary/40 hover:text-secondary"
+          className={`sg__button ${showJSON ? "sg__button--open" : ""}`}
         >
-          {showJSON ? "Hide JSON" : "Show JSON"}
+          {showJSON ? "HIDE JSON" : "SHOW JSON"}
         </button>
       </header>
 
-      <dl className="grid grid-cols-2 border-b border-border sm:grid-cols-4">
+      <dl className="sg__stats">
         {stats.map((stat) => (
-          <div
-            key={stat.label}
-            className="border-r border-border px-3 py-2 last:border-r-0"
-          >
-            <dt className="text-mono text-[9px] uppercase text-muted-foreground">
-              {stat.label}
-            </dt>
-            <dd className={`font-mono-data text-sm ${stat.color}`}>
+          <div key={stat.label} className="sg__stat">
+            <dt className="sg__stat-label">{stat.label}</dt>
+            <dd className={`sg__value sg__value--${stat.tone}`}>
               {stat.value}
             </dd>
           </div>
         ))}
       </dl>
 
-      <div className="scrollbar-thin overflow-x-auto">
-        <table className="w-full text-left text-mono-data text-[11px]">
+      <div className="sg__scroll">
+        <table className="sg__table">
           <caption className="sr-only">
             Editable cash flows and their present values
           </caption>
           <thead>
-            <tr className="border-b border-border text-muted-foreground">
-              <th scope="col" className="px-3 py-2 text-[9px] font-normal uppercase">
-                Year
+            <tr>
+              <th scope="col">t</th>
+              <th scope="col">Label</th>
+              <th scope="col" className="sg__num">
+                Cash Flow
               </th>
-              <th scope="col" className="px-3 py-2 text-[9px] font-normal uppercase">
-                Label
-              </th>
-              <th
-                scope="col"
-                className="px-3 py-2 text-right text-[9px] font-normal uppercase"
-              >
-                Cash flow
-              </th>
-              <th
-                scope="col"
-                className="px-3 py-2 text-right text-[9px] font-normal uppercase"
-              >
+              <th scope="col" className="sg__num">
                 PV @ r
               </th>
             </tr>
@@ -174,12 +145,12 @@ export default function SpreadsheetGrid({
                 rate > -1 ? amount / (1 + rate) ** time : NaN;
 
               return (
-                <tr
-                  key={cashflow.id ?? index}
-                  className="border-b border-border/50 hover:bg-surface-raised/40"
-                >
-                  <td className="px-3 py-1.5">
-                    <label className="sr-only" htmlFor={`cashflow-time-${index}`}>
+                <tr key={cashflow.id ?? index}>
+                  <td>
+                    <label
+                      className="sr-only"
+                      htmlFor={`cashflow-time-${index}`}
+                    >
                       Year for cash flow {index + 1}
                     </label>
                     <input
@@ -195,12 +166,15 @@ export default function SpreadsheetGrid({
                           toFiniteNumber(event.target.value),
                         )
                       }
-                      className="w-16 rounded px-1 text-muted-foreground outline-none focus:text-primary"
+                      className="sg__input sg__input--year"
                     />
                   </td>
 
-                  <td className="px-3 py-1.5">
-                    <label className="sr-only" htmlFor={`cashflow-label-${index}`}>
+                  <td>
+                    <label
+                      className="sr-only"
+                      htmlFor={`cashflow-label-${index}`}
+                    >
                       Label for cash flow {index + 1}
                     </label>
                     <input
@@ -211,12 +185,15 @@ export default function SpreadsheetGrid({
                         updateCell(index, "label", event.target.value)
                       }
                       placeholder={`Cash flow ${index + 1}`}
-                      className="w-full min-w-28 rounded px-1 text-muted-foreground outline-none focus:text-foreground"
+                      className="sg__input sg__input--label"
                     />
                   </td>
 
-                  <td className="px-3 py-1.5 text-right">
-                    <label className="sr-only" htmlFor={`cashflow-amount-${index}`}>
+                  <td className="sg__num">
+                    <label
+                      className="sr-only"
+                      htmlFor={`cashflow-amount-${index}`}
+                    >
                       Amount for cash flow {index + 1}
                     </label>
                     <input
@@ -231,17 +208,13 @@ export default function SpreadsheetGrid({
                           toFiniteNumber(event.target.value),
                         )
                       }
-                      className="w-28 rounded px-1 text-right outline-none focus:text-primary"
-                      style={{
-                        color:
-                          amount < 0
-                            ? "hsl(var(--destructive))"
-                            : "hsl(var(--success))",
-                      }}
+                      className={`sg__input sg__input--amount ${
+                        amount < 0 ? "sg__value--out" : "sg__value--in"
+                      }`}
                     />
                   </td>
 
-                  <td className="px-3 py-1.5 text-right text-foreground">
+                  <td className="sg__num sg__pv">
                     {fmtCurrency(presentValue, 0)}
                   </td>
                 </tr>
@@ -252,9 +225,7 @@ export default function SpreadsheetGrid({
       </div>
 
       {showJSON && (
-        <pre className="scrollbar-thin max-h-48 overflow-auto border-t border-border px-3 py-3 text-mono-data text-[10px] text-muted-foreground">
-          {JSON.stringify(payload, null, 2)}
-        </pre>
+        <pre className="sg__json">{JSON.stringify(payload, null, 2)}</pre>
       )}
     </section>
   );
