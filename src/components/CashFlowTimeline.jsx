@@ -49,23 +49,18 @@ export default function CashFlowTimeline({
   const width = trackRef.current?.clientWidth || 600;
 
   return (
-    <section className="flex flex-col rounded-xl border border-border glass shadow-soft">
-      <header className="border-b border-border px-4 py-2.5">
-        <h3 className="text-mono text-[11px] uppercase tracking-wider text-foreground">
-          Cash Flow Timeline
-        </h3>
-        <p className="text-mono text-[10px] text-muted-foreground">
-          Drag nodes to shift their timing
+    <section className="cft">
+      <header className="cft__header">
+        <span className="cft__pipe" />
+        <h3 className="cft__title">Cash Flow Timeline</h3>
+        <p className="cft__subtitle">
+          Drag nodes to shift t · rate r = {(rate * 100).toFixed(2)}%
         </p>
       </header>
 
-      <div className="relative overflow-x-auto px-4 pb-4 pt-8">
-        <div
-          ref={trackRef}
-          className="relative h-40 select-none"
-          style={{ minWidth: 560 }}
-        >
-          <div className="absolute left-0 right-0 top-1/2 h-px bg-border" />
+      <div className="cft__body">
+        <div ref={trackRef} className="cft__track" style={{ minWidth: 560 }}>
+          <div className="cft__axis" />
 
           {Array.from(
             { length: Math.min(Math.ceil(maxTime) + 1, 21) },
@@ -73,15 +68,9 @@ export default function CashFlowTimeline({
               const x = tToX(index, width);
 
               return (
-                <div
-                  key={index}
-                  className="absolute top-1/2 flex -translate-y-1/2 flex-col items-center"
-                  style={{ left: x }}
-                >
-                  <div className="h-24 w-px border-l border-dashed border-border" />
-                  <span className="text-mono text-[9px] text-muted-foreground">
-                    t{index}
-                  </span>
+                <div key={index} className="cft__tick" style={{ left: x }}>
+                  <div className="cft__tick-line" />
+                  <span className="cft__tick-label">t{index}</span>
                 </div>
               );
             },
@@ -103,37 +92,45 @@ export default function CashFlowTimeline({
                 onPointerUp={stopDragging}
                 onPointerCancel={stopDragging}
                 onLostPointerCapture={stopDragging}
-                className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize touch-none"
+                className="cft__node"
                 style={{ left: x }}
               >
                 <div className="flex flex-col items-center">
                   <div
-                    className={`h-3.5 w-3.5 rotate-45 rounded-[3px] border-2 ${
-                      isOutflow
-                        ? "border-destructive bg-destructive/20"
-                        : "border-success bg-success/20"
+                    className={`cft__diamond ${
+                      isOutflow ? "cft__diamond--out" : "cft__diamond--in"
                     }`}
                   />
 
-                  <div className="mt-2 whitespace-nowrap rounded-md border border-border bg-background px-1.5 py-0.5 text-mono-data text-[9px]">
-                    <span
-                      className={
-                        isOutflow ? "text-destructive" : "text-success"
-                      }
-                    >
-                      {fmtCurrency(cashflow.amount)}
-                    </span>
+                  <div
+                    className={`cft__amount ${
+                      isOutflow ? "cft__amount--out" : "cft__amount--in"
+                    }`}
+                  >
+                    {fmtCurrency(cashflow.amount)}
                   </div>
 
-                  <div className="whitespace-nowrap text-mono text-[8px] text-muted-foreground">
-                    PV {fmtCurrency(pv)}
-                  </div>
+                  <div className="cft__pv">PV {fmtCurrency(pv)}</div>
                 </div>
               </div>
             );
           })}
         </div>
       </div>
+
+      <footer className="cft__footer">
+        <div className="cft__legend">
+          <span className="cft__legend-item">
+            <span className="cft__swatch cft__swatch--in" />
+            Inflow +FWD
+          </span>
+          <span className="cft__legend-item">
+            <span className="cft__swatch cft__swatch--out" />
+            Outflow -BWD
+          </span>
+        </div>
+        <span className="cft__range">t₀ → t_{Math.ceil(maxTime)}</span>
+      </footer>
     </section>
   );
 }

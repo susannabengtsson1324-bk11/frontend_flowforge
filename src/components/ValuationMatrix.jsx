@@ -75,7 +75,7 @@ function annuityPresentValue(rate, periods, payment) {
   if (periods <= 0 || rate <= -1) return NaN;
   if (rate === 0) return payment * periods;
 
-  return payment * (1 - (1 + rate) ** -periods) / rate;
+  return (payment * (1 - (1 + rate) ** -periods)) / rate;
 }
 
 function growingAnnuityPresentValue(rate, growth, periods, payment) {
@@ -86,8 +86,7 @@ function growingAnnuityPresentValue(rate, growth, periods, payment) {
   }
 
   return (
-    (payment * (1 - ((1 + growth) / (1 + rate)) ** periods)) /
-    (rate - growth)
+    (payment * (1 - ((1 + growth) / (1 + rate)) ** periods)) / (rate - growth)
   );
 }
 
@@ -99,41 +98,35 @@ function growingPerpetuityPresentValue(rate, growth, payment) {
   return rate > growth ? payment / (rate - growth) : NaN;
 }
 
-function Row({ label, value, formula, accent }) {
+function Row({ label, value, formula, positive = true }) {
   const [open, setOpen] = useState(false);
   const detailsId = `valuation-${label.toLowerCase().replaceAll(" ", "-")}`;
 
   return (
-    <div className="border-b border-border last:border-b-0">
+    <div className="vm__row">
       <button
         type="button"
         aria-expanded={open}
         aria-controls={detailsId}
         onClick={() => setOpen((current) => !current)}
-        className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-surface-raised/50"
+        className={`vm__button ${open ? "vm__button--open" : ""}`}
       >
         <ChevronRight
           aria-hidden="true"
-          className={`h-3 w-3 shrink-0 text-muted-foreground transition-transform ${
-            open ? "rotate-90" : ""
-          }`}
+          className={`vm__chevron ${open ? "vm__chevron--open" : ""}`}
         />
-        <span className="flex-1 text-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-          {label}
-        </span>
+        <span className="vm__label">{label}</span>
         <span
-          className="font-mono-data text-sm"
-          style={{ color: accent ?? "hsl(var(--foreground))" }}
+          className={`vm__value ${
+            positive ? "vm__value--in" : "vm__value--out"
+          }`}
         >
           {value}
         </span>
       </button>
 
       {open && formula && (
-        <p
-          id={detailsId}
-          className="px-3 pb-3 pl-8 text-mono-data text-[11px] leading-relaxed text-muted-foreground"
-        >
+        <p id={detailsId} className="vm__details">
           {formula}
         </p>
       )}
@@ -168,51 +161,47 @@ export default function ValuationMatrix({
   );
 
   return (
-    <section className="flex flex-col rounded-xl border border-border glass shadow-soft">
-      <header className="flex items-center gap-2 border-b border-border px-4 py-2.5">
-        <span className="h-3 w-1 rounded-full gradient-bar" />
-        <h2 className="text-mono text-[11px] uppercase tracking-wider text-foreground">
-          Valuation Matrix
-        </h2>
+    <section className="vm">
+      <header className="vm__header">
+        <span className="vm__pipe" />
+        <h2 className="vm__title">Valuation Matrix</h2>
       </header>
 
-      <div className="flex-1">
+      <div className="vm__body">
         <Row
           label="NPV"
           value={fmtCurrency(npvValue, 0)}
-          accent={
-            npvValue >= 0
-              ? "hsl(var(--success))"
-              : "hsl(var(--destructive))"
-          }
+          positive={npvValue >= 0}
           formula={`Σ CFₜ / (1+r)ᵗ → r=${fmtPct(rate, 3)}, cash-flow periods=${cashflows.length}`}
         />
         <Row
           label="IRR"
           value={fmtPct(irrValue, 3)}
-          accent="hsl(var(--secondary))"
+          positive={irrValue >= rate}
           formula="Estimated rate where NPV equals zero; uses each cash flow's t value."
         />
         <Row
           label="Annuity PV"
           value={fmtCurrency(annuityValue, 0)}
+          positive={annuityValue >= 0}
           formula={`PMT × [1 − (1+r)⁻ⁿ] / r → PMT=${fmtCurrency(payment, 0)}, n=${periods}, r=${fmtPct(rate, 3)}`}
         />
         <Row
           label="Growing Annuity"
           value={fmtCurrency(growingAnnuityValue, 0)}
-          accent="hsl(var(--success))"
+          positive={growingAnnuityValue >= 0}
           formula={`PMT × [1 − ((1+g)/(1+r))ⁿ] / (r−g) → g=${fmtPct(growth, 3)}`}
         />
         <Row
           label="Perpetuity"
           value={fmtCurrency(perpetuityValue, 0)}
+          positive={perpetuityValue >= 0}
           formula={`PMT / r → ${fmtCurrency(payment, 0)} / ${fmtPct(rate, 3)}`}
         />
         <Row
           label="Growing Perpetuity"
           value={fmtCurrency(growingPerpetuityValue, 0)}
-          accent="hsl(var(--success))"
+          positive={growingPerpetuityValue >= 0}
           formula={`PMT / (r − g) → requires r > g; g=${fmtPct(growth, 3)}`}
         />
       </div>
