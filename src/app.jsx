@@ -19,11 +19,9 @@ import { ResponsiveImage } from "./components/UI/responsive-image.jsx";
 import { Image } from "./components/UI/Image.jsx";
 import { ScrollArea } from "./components/UI/scrollarea.jsx";
 import { Separator } from "./components/UI/seperator.jsx";
-import { Skeleton } from "./components/UI/skeleton.jsx";
 import { Slider } from "./components/UI/slider.jsx";
 import { Switch } from "./components/UI/switch.jsx";
 import { Textarea } from "./components/UI/textarea.jsx";
-import { ToggleGroup, ToggleGroupItem } from "./components/UI/togglegroup.jsx";
 import { LOAN_SCENARIOS } from "./lib/mockData.js";
 
 import {
@@ -147,14 +145,6 @@ import {
   MenubarTrigger,
 } from "./components/UI/menue-bar.jsx";
 import {
-  NavigationMenu,
-  NavigationMenuContent,
-  NavigationMenuItem,
-  NavigationMenuLink,
-  NavigationMenuList,
-  NavigationMenuTrigger,
-} from "./components/UI/navigation-menue.jsx";
-import {
   Pagination,
   PaginationContent,
   PaginationEllipsis,
@@ -253,6 +243,8 @@ import LoanWorkbench from "./components/LoanWorkbench.jsx";
 import RequestBuilder from "./components/requestbuilder.jsx";
 import TableDemo from "./components/tabledemo.jsx";
 import TypographyDemo from "./components/typographydemo.jsx";
+import SidebarSection from "./components/SidebarSection.jsx";
+import SidebarCalendar from "./components/SidebarCalender.jsx";
 
 import Logotype from "./assets/FlowForge-1.svg";
 import ProfileMini from "./assets/Logotype-6.svg";
@@ -285,10 +277,12 @@ function App() {
   const [viewDensity, setViewDensity] = useState("comfortable");
   const [compoundingFrequency, setCompoundingFrequency] = useState("annual");
   const [sliderValue, setSliderValue] = useState([50]);
-  const [dashboardView, setDashboardView] = useState("overview");
   const [activeScenarioKey, setActiveScenarioKey] = useState("corporate-ma");
   const [showNpvAlerts, setShowNpvAlerts] = useState(true);
   const [activeWorkspace, setActiveWorkspace] = useState("loan");
+  const [language, setLanguage] = useState("en");
+  const [currency, setCurrency] = useState("SEK");
+  const [period, setPeriod] = useState({ start: null, end: null });
   const [params, setParams] = useState({
     discountRate: 0.05,
     taxRate: 0.25,
@@ -684,57 +678,58 @@ function App() {
           />
         </SidebarHeader>
 
-        <SidebarContent>
+        <SidebarContent className="sb">
           <SidebarGroup>
-            <SidebarGroupLabel>Workspace</SidebarGroupLabel>
+            <SidebarGroupLabel className="sb__workspace">
+              Workspace
+            </SidebarGroupLabel>
             <SidebarGroupContent>
-              <SidebarMenu>
-                <SidebarMenuItem>
-                  <SidebarMenuButton asChild>
-                    <a href="/">Dashboard</a>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton asChild>
-                    <a href="#capital">Capital planning</a>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton asChild>
-                    <a href="#cash-flow">Cash flow analysis</a>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
+              <SidebarSection title="Personal Settings">
+                <label className="sb__field">
+                  <span>Language Settings</span>
+                  <select
+                    value={language}
+                    onChange={(event) => setLanguage(event.target.value)}
+                  >
+                    <option value="en">English</option>
+                    <option value="sv">Svenska</option>
+                  </select>
+                </label>
 
-          <SidebarGroup>
-            <SidebarGroupLabel>Dashboard view</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <ToggleGroup
-                type="single"
-                value={dashboardView}
-                onValueChange={(value) => {
-                  if (value) setDashboardView(value);
-                }}
-                variant="outline"
-                aria-label="Dashboard view"
-                className="w-full"
-              >
-                <ToggleGroupItem value="overview" className="flex-1">
-                  Overview
-                </ToggleGroupItem>
-                <ToggleGroupItem value="details" className="flex-1">
-                  Details
-                </ToggleGroupItem>
-              </ToggleGroup>
-              <p aria-live="polite">Selected: {dashboardView}</p>
-            </SidebarGroupContent>
-          </SidebarGroup>
+                <label className="sb__field">
+                  <span>Currency Settings</span>
+                  <select
+                    value={currency}
+                    onChange={(event) => setCurrency(event.target.value)}
+                  >
+                    <option value="SEK">SEK</option>
+                    <option value="USD">USD</option>
+                    <option value="EUR">EUR</option>
+                  </select>
+                </label>
 
-          <SidebarGroup>
-            <SidebarGroupLabel>Loading preview</SidebarGroupLabel>
-            <Skeleton className="mx-2 h-4 w-3/4" />
+                <span className="sb__field-label">Calendar</span>
+                <SidebarCalendar range={period} onChange={setPeriod} />
+              </SidebarSection>
+
+              <SidebarSection title="Scenarios">
+                <a className="sb__link" href="#capital">
+                  Capital Planning
+                </a>
+                <a className="sb__link" href="#cash-flow">
+                  Cash Flow Analysis
+                </a>
+              </SidebarSection>
+
+              <SidebarSection title="Resources">
+                <a className="sb__link" href="#loan-chart">
+                  Loan Chart
+                </a>
+                <a className="sb__link" href="#help">
+                  Help
+                </a>
+              </SidebarSection>
+            </SidebarGroupContent>
           </SidebarGroup>
 
           {activeWorkspace === "valuation" && (
@@ -747,14 +742,16 @@ function App() {
           )}
 
           <SidebarGroup>
-            <SidebarGroupLabel>Scenario notes</SidebarGroupLabel>
+            <SidebarGroupLabel className="sb__workspace">
+              Scenario notes
+            </SidebarGroupLabel>
             <SidebarGroupContent>
               <Textarea
                 id="sidebar-scenario-notes"
                 aria-label="Scenario notes"
                 placeholder="Add notes..."
                 rows={3}
-                className="mx-2 w-[calc(100%-1rem)]"
+                className="sb__notes mx-2 w-[calc(100%-1rem)]"
               />
             </SidebarGroupContent>
           </SidebarGroup>
@@ -970,48 +967,6 @@ function App() {
         <Button type="button" onClick={handleSaveScenario}>
           Save scenario
         </Button>
-
-        <NavigationMenu>
-          <NavigationMenuList>
-            <NavigationMenuItem>
-              <NavigationMenuLink href="/">Dashboard</NavigationMenuLink>
-            </NavigationMenuItem>
-
-            <NavigationMenuItem>
-              <NavigationMenuTrigger>Scenarios</NavigationMenuTrigger>
-              <NavigationMenuContent>
-                <ul className="grid gap-2 p-4 md:w-[300px]">
-                  <li>
-                    <NavigationMenuLink href="#capital">
-                      Capital planning
-                    </NavigationMenuLink>
-                  </li>
-                  <li>
-                    <NavigationMenuLink href="#cash-flow">
-                      Cash flow analysis
-                    </NavigationMenuLink>
-                  </li>
-                </ul>
-              </NavigationMenuContent>
-            </NavigationMenuItem>
-
-            <NavigationMenuItem>
-              <NavigationMenuTrigger>Resources</NavigationMenuTrigger>
-              <NavigationMenuContent>
-                <ul className="grid gap-2 p-4 md:w-[220px]">
-                  <li>
-                    <NavigationMenuLink href="#loan-chart">
-                      Loan chart
-                    </NavigationMenuLink>
-                  </li>
-                  <li>
-                    <NavigationMenuLink href="#help">Help</NavigationMenuLink>
-                  </li>
-                </ul>
-              </NavigationMenuContent>
-            </NavigationMenuItem>
-          </NavigationMenuList>
-        </NavigationMenu>
 
         <Dialog>
           <DialogTrigger asChild>

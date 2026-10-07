@@ -24,8 +24,7 @@ const SidebarProvider = React.forwardRef(
     },
     ref,
   ) => {
-    const [uncontrolledOpen, setUncontrolledOpen] =
-      React.useState(defaultOpen);
+    const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
     const open = controlledOpen ?? uncontrolledOpen;
 
     const setOpen = React.useCallback(
@@ -65,6 +64,7 @@ const Sidebar = React.forwardRef(
         ref={ref}
         data-slot="sidebar"
         data-collapsed={collapsed}
+        aria-label="Sidebar"
         className={cn(
           "flex shrink-0 flex-col overflow-hidden border-r transition-[width] duration-200",
           className,
@@ -131,7 +131,7 @@ const SidebarContent = React.forwardRef(({ className, ...props }, ref) => (
   <div
     ref={ref}
     data-slot="sidebar-content"
-    className={cn("flex-1 overflow-auto", className)}
+    className={cn("flex-1 overflow-y-auto overflow-x-hidden", className)}
     {...props}
   />
 ));
@@ -161,7 +161,7 @@ const SidebarGroupLabel = React.forwardRef(({ className, ...props }, ref) => (
   <h2
     ref={ref}
     data-slot="sidebar-group-label"
-    className={cn("px-2 py-1 text-xs font-semibold", className)}
+    className={cn("px-2 py-1", className)}
     {...props}
   />
 ));

@@ -66,15 +66,197 @@
   --sidebar-border: 0 0% 24%;
   --sidebar-ring: 144 100% 50%;
 
-  /* Default document styling */
-  color: var(--text-color);
-  background: var(--bg-color);
-  font-family: var(--font-body);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  color-scheme: dark;
+  .sb .sb-cal__summary {
+    margin: 0.5rem 0 0;
+    color: var(--sb-green);
+    font-size: 10px;
+    text-align: center;
+  }
+
+  /* Hide sidebar content when collapsed */
+  [data-slot="sidebar"][data-collapsed="true"] [data-slot="sidebar-content"],
+  [data-slot="sidebar"][data-collapsed="true"] [data-slot="sidebar-footer"] {
+    visibility: hidden;
+  }
 }
 
+/* ==========================================================================
+  Calender Sidebar
+   ========================================================================== */
+
+.sb .sb-cal {
+  margin: 0.25rem 0.5rem 0.5rem;
+  color: #fff;
+}
+
+.sb .sb-cal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.25rem;
+  font-size: 0.65rem;
+}
+
+.sb .sb-cal__nav {
+  background: transparent;
+  border: 0;
+  color: #fff;
+  cursor: pointer;
+  font-size: 0.9rem;
+  min-width: 1.5rem;
+}
+
+.sb .sb-cal__grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  text-align: center;
+}
+
+.sb .sb-cal__weekday {
+  font-size: 0.55rem;
+  opacity: 0.7;
+}
+
+.sb .sb-cal__day {
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  color: #fff;
+  cursor: pointer;
+  padding: 0.2rem 0;
+}
+
+.sb .sb-cal__day:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.sb .sb-cal__day--range {
+  background: rgba(0, 255, 102, 0.18);
+}
+
+.sb .sb-cal__day--selected {
+  background: var(--accent-color, #00ff66);
+  color: #000;
+}
+
+.sb .sb-cal__summary {
+  margin: 0.25rem 0 0;
+  color: var(--accent-color, #00ff66);
+  font-size: 0.55rem;
+  text-align: center;
+}
+
+/* ==========================================================================
+   Sidebar Section
+   ========================================================================== */
+/* Fredoka for everything inside the sidebar content */
+.sb,
+.sb *,
+.sb button,
+.sb select,
+.sb textarea {
+  font-family: "Fredoka", sans-serif;
+}
+
+/* Workspace is the only Hanken Grotesk element */
+.sb .sb__workspace {
+  font-family: "Hanken Grotesk", sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.sb .sb__section {
+  margin-bottom: 0.25rem;
+}
+
+.sb .sb__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 2rem;
+  padding: 0 0.5rem;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  color: #fff;
+  cursor: pointer;
+  font-family: "Fredoka", sans-serif;
+  font-size: 0.85rem;
+}
+
+.sb .sb__trigger:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.sb .sb__content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.25rem 0.5rem 0.5rem;
+}
+
+.sb .sb__link {
+  color: #fff;
+  font-size: 0.65rem;
+  text-decoration: none;
+  padding: 0.2rem 0;
+}
+
+.sb .sb__link:hover {
+  color: var(--accent-color, #00ff66);
+}
+
+.sb .sb__field,
+.sb .sb__field-label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  color: #fff;
+  font-size: 9px;
+}
+
+.sb .sb__field select {
+  min-height: 1.75rem;
+  background: #111;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 4px;
+  padding: 0.25rem;
+  font-size: 0.7rem;
+}
+
+.sb .sb__notes-label,
+.sb .sb__field-label {
+  font-family: "Hanken Grotesk", sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+/* Scenario notes: input box uses the same font and size */
+.sb .sb__notes,
+.sb .sb__field textarea,
+.sb .sb__field input {
+  min-height: 2rem;
+  padding: 0.25rem 0.5rem;
+  color: #fff;
+  background: #111;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 4px;
+  font-family: "Hanken Grotesk", sans-serif;
+  font-size: 0.7rem;
+  -webkit-text-fill-color: #fff;
+}
+
+.sb .sb__notes::placeholder,
+.sb .sb__field textarea::placeholder {
+  color: rgb(255 255 255 / 45%);
+  font-family: "Hanken Grotesk", sans-serif;
+  font-size: 0.7rem;
+  -webkit-text-fill-color: rgb(255 255 255 / 45%);
+}
 /* ==========================================================================
    2. Base styles and reset
    ========================================================================== */
