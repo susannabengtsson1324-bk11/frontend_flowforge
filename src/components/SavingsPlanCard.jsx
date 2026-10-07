@@ -3,12 +3,12 @@ import { fmtCurrency, sinkingFundPMT } from "../lib/finance.js";
 
 function Field({ id, label, value, onChange, step = 1, min = 0 }) {
   return (
-    <label htmlFor={id} className="block">
-      <span className="text-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-        {label}
-      </span>
+    <label htmlFor={id} className="cs__field">
+      <span className="cs__label">{label}</span>
+
       <input
         id={id}
+        name={id}
         type="number"
         value={value}
         min={min}
@@ -17,7 +17,7 @@ function Field({ id, label, value, onChange, step = 1, min = 0 }) {
           const nextValue = Number(event.target.value);
           onChange(Number.isFinite(nextValue) ? Math.max(min, nextValue) : min);
         }}
-        className="mt-1 w-full rounded-lg border border-border bg-surface-raised/40 px-2 py-1.5 font-mono-data text-sm text-foreground outline-none focus:border-primary"
+        className="cs__input"
       />
     </label>
   );
@@ -42,38 +42,46 @@ export default function SavingsPlanCard() {
   const interestEarned = Math.max(0, target - totalContributed);
 
   return (
-    <section className="rounded-xl border border-border glass p-4 shadow-soft">
-      <h2 className="mb-3 text-mono text-[11px] uppercase tracking-wider text-foreground">
-        Savings Plan
-      </h2>
-
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-        <Field
-          id="savings-target"
-          label="Target future value"
-          value={target}
-          onChange={setTarget}
-          step={1000}
-        />
-        <Field
-          id="savings-years"
-          label="Years"
-          value={years}
-          onChange={(value) => setYears(Math.floor(value))}
-          min={1}
-        />
-        <Field
-          id="savings-rate"
-          label="Annual rate (decimal; 0.05 = 5%)"
-          value={rate}
-          onChange={setRate}
-          step={0.001}
-        />
+    <div className="cs__card">
+      <div className="cs__header">
+        <span className="cs__pipe" />
+        <h3 className="cs__title">Savings Plan</h3>
       </div>
 
-      <fieldset className="mt-3">
-        <legend className="sr-only">Deposit frequency</legend>
-        <div className="flex gap-1">
+      <div className="cs__body">
+        <form onSubmit={(event) => event.preventDefault()}>
+          <fieldset className="cs__fieldset">
+            <legend className="sr-only">Savings plan inputs</legend>
+
+            <div className="cs__inputs">
+              <Field
+                id="savings-target"
+                label="Target future value"
+                value={target}
+                onChange={setTarget}
+                step={1000}
+              />
+              <Field
+                id="savings-years"
+                label="Years"
+                value={years}
+                onChange={(value) => setYears(Math.floor(value))}
+                min={1}
+              />
+              <Field
+                id="savings-rate"
+                label="Annual rate (decimal; 0.05 = 5%)"
+                value={rate}
+                onChange={setRate}
+                step={0.001}
+              />
+            </div>
+          </fieldset>
+        </form>
+
+        <fieldset className="cs__fieldset cs__freq">
+          <legend className="sr-only">Deposit frequency</legend>
+
           {FREQUENCIES.map((item) => {
             const active = frequency === item.value;
 
@@ -83,41 +91,35 @@ export default function SavingsPlanCard() {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setFrequency(item.value)}
-                className={`flex-1 rounded-md border px-2 py-1 text-mono text-[10px] ${
-                  active
-                    ? "border-primary/50 bg-primary/10 text-primary"
-                    : "border-border text-muted-foreground"
-                }`}
+                className="cs__button"
               >
-                {item.label.toUpperCase()}
+                {item.label}
               </button>
             );
           })}
-        </div>
-      </fieldset>
+        </fieldset>
 
-      <dl className="mt-3 space-y-1 text-sm">
-        <div className="flex justify-between gap-3">
-          <dt className="text-muted-foreground">Deposit per period</dt>
-          <dd className="font-mono-data text-primary">
-            {fmtCurrency(deposit)}
-          </dd>
-        </div>
+        <dl className="cs__results">
+          <div className="cs__row">
+            <dt className="cs__label">Deposit per period</dt>
+            <dd className="cs__value cs__value--in">{fmtCurrency(deposit)}</dd>
+          </div>
 
-        <div className="flex justify-between gap-3">
-          <dt className="text-muted-foreground">Total contributed</dt>
-          <dd className="font-mono-data text-foreground">
-            {fmtCurrency(totalContributed)}
-          </dd>
-        </div>
+          <div className="cs__row">
+            <dt className="cs__label">Total contributed</dt>
+            <dd className="cs__value cs__value--neutral">
+              {fmtCurrency(totalContributed)}
+            </dd>
+          </div>
 
-        <div className="flex justify-between gap-3">
-          <dt className="text-muted-foreground">Estimated interest earned</dt>
-          <dd className="font-mono-data text-success">
-            {fmtCurrency(interestEarned)}
-          </dd>
-        </div>
-      </dl>
-    </section>
+          <div className="cs__row">
+            <dt className="cs__label">Estimated interest earned</dt>
+            <dd className="cs__value cs__value--in">
+              {fmtCurrency(interestEarned)}
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </div>
   );
 }

@@ -3,10 +3,8 @@ import { futureValue, fmtCurrency, fmtPct } from "../lib/finance.js";
 
 function Field({ id, label, value, onChange, step = 1 }) {
   return (
-    <label htmlFor={id} className="block min-w-0">
-      <span className="text-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-        {label}
-      </span>
+    <label htmlFor={id} className="cs__field">
+      <span className="cs__label">{label}</span>
 
       <input
         id={id}
@@ -16,7 +14,7 @@ function Field({ id, label, value, onChange, step = 1 }) {
         value={value}
         step={step}
         onChange={(event) => onChange(Number(event.target.value) || 0)}
-        className="mt-1 w-full rounded-lg border border-border bg-surface-raised/40 px-2 py-1.5 text-sm text-foreground outline-none focus:border-primary"
+        className="cs__input"
       />
     </label>
   );
@@ -32,61 +30,60 @@ export default function FutureValueCard() {
   const growth = amount > 0 ? gain / amount : 0;
 
   return (
-    <div className="min-w-0 rounded-xl border border-border glass p-4 shadow-soft">
-      <h3 className="mb-3 text-mono text-[11px] uppercase tracking-wider text-foreground">
-        Future Value
-      </h3>
+    <div className="cs__card">
+      <div className="cs__header">
+        <span className="cs__pipe" />
+        <h3 className="cs__title">Future Value</h3>
+      </div>
 
-      <form onSubmit={(event) => event.preventDefault()}>
-        <fieldset className="form-section">
-          <legend>Investment inputs</legend>
+      <div className="cs__body">
+        <form onSubmit={(event) => event.preventDefault()}>
+          <fieldset className="cs__fieldset">
+            <legend className="sr-only">Investment inputs</legend>
 
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-            <Field
-              id="future-value-amount"
-              label="Amount"
-              value={amount}
-              onChange={setAmount}
-              step={100}
-            />
-            <Field
-              id="future-value-years"
-              label="Years"
-              value={years}
-              onChange={setYears}
-            />
-            <Field
-              id="future-value-rate"
-              label="Rate (decimal; 0.07 = 7%)"
-              value={rate}
-              onChange={setRate}
-              step={0.001}
-            />
+            <div className="cs__inputs">
+              <Field
+                id="future-value-amount"
+                label="Amount"
+                value={amount}
+                onChange={setAmount}
+                step={100}
+              />
+              <Field
+                id="future-value-years"
+                label="Years"
+                value={years}
+                onChange={setYears}
+              />
+              <Field
+                id="future-value-rate"
+                label="Rate (decimal; 0.07 = 7%)"
+                value={rate}
+                onChange={setRate}
+                step={0.001}
+              />
+            </div>
+          </fieldset>
+        </form>
+
+        <dl className="cs__results">
+          <div className="cs__row">
+            <dt className="cs__label">FV after {years}y</dt>
+            <dd className="cs__value cs__value--in">{fmtCurrency(fv, 0)}</dd>
           </div>
-        </fieldset>
-      </form>
 
-      <div className="mt-3 space-y-1 text-sm">
-        <div className="flex min-w-0 justify-between gap-3">
-          <span className="text-muted-foreground">FV after {years}y</span>
-          <span className="font-mono-data text-secondary">
-            {fmtCurrency(fv, 0)}
-          </span>
-        </div>
+          <div className="cs__row">
+            <dt className="cs__label">Gain</dt>
+            <dd className="cs__value cs__value--in">{fmtCurrency(gain, 0)}</dd>
+          </div>
 
-        <div className="flex min-w-0 justify-between gap-3">
-          <span className="text-muted-foreground">Gain</span>
-          <span className="font-mono-data text-success">
-            {fmtCurrency(gain, 0)}
-          </span>
-        </div>
-
-        <div className="flex min-w-0 justify-between gap-3">
-          <span className="text-muted-foreground">Growth</span>
-          <span className="font-mono-data text-foreground">
-            {fmtPct(growth, 2)}
-          </span>
-        </div>
+          <div className="cs__row">
+            <dt className="cs__label">Growth</dt>
+            <dd className="cs__value cs__value--neutral">
+              {fmtPct(growth, 2)}
+            </dd>
+          </div>
+        </dl>
       </div>
     </div>
   );

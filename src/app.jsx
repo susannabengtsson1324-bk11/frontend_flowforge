@@ -7,7 +7,6 @@ import { Toaster, toast } from "sonner";
 import { mockUser } from "./mockUser.js";
 import { exportCSV, exportJSON } from "./lib/excelExports.js";
 import { resetPassword } from "./lib/authApi.js";
-import PageNotFound from "./lib/PageNotFound.jsx";
 
 import { AspectRatio } from "./components/UI/AspectRatio.jsx";
 import { Button } from "./components/UI/button.jsx";
@@ -25,6 +24,7 @@ import { Slider } from "./components/UI/slider.jsx";
 import { Switch } from "./components/UI/switch.jsx";
 import { Textarea } from "./components/UI/textarea.jsx";
 import { ToggleGroup, ToggleGroupItem } from "./components/UI/togglegroup.jsx";
+import { LOAN_SCENARIOS } from "./lib/mockData.js";
 
 import {
   Accordion,
@@ -227,7 +227,6 @@ import {
   CollapsibleTrigger,
 } from "./components/UI/collapsible.jsx";
 
-import LoanWorkbench from "./components/LoanWorkbench.jsx";
 import MobileBottomBar from "./components/MobileBottomBar.jsx";
 import NpvAlertStrip from "./components/NpvAlertStrip.jsx";
 import ParameterConsole from "./components/ParameterConsole.jsx";
@@ -250,6 +249,7 @@ import GoldCurrencyStrip from "./components/GoldCurrencyStrip.jsx";
 import HeroHeader from "./components/HeroHeader.jsx";
 import LanguageSwitcher from "./components/languageswitcher.jsx";
 import LoanAmortizationChart from "./components/LoanAmortizationChart.jsx";
+import LoanWorkbench from "./components/LoanWorkbench.jsx";
 import RequestBuilder from "./components/requestbuilder.jsx";
 import TableDemo from "./components/tabledemo.jsx";
 import TypographyDemo from "./components/typographydemo.jsx";
@@ -260,6 +260,7 @@ import CalendarButtonImage from "./assets/calender-button.png";
 import InvestmentImage from "./assets/Logotype-3.svg";
 import FlowForgeWordmark from "./assets/FlowForgeWordmark.svg";
 import TechnologyGreenLinesBackground from "./assets/technology-green-lines-background.jpg";
+import PageNotFound from "./lib/PageNotFound.jsx";
 
 function App() {
   const navigate = useNavigate();
@@ -296,6 +297,9 @@ function App() {
     frequency: 12,
     compounding: "discrete",
   });
+  const [selectedLoan, setSelectedLoan] = useState(
+    () => LOAN_SCENARIOS[0] ?? null,
+  );
 
   const [cashflows, setCashflows] = useState([
     { t: 0, amount: -10000 },
@@ -373,7 +377,7 @@ function App() {
     exportJSON("flowforge-scenario.json", {
       params,
       cashflows,
-      loan,
+      loan: selectedLoan ?? loan,
     });
   };
 
@@ -941,8 +945,12 @@ function App() {
                 amount={10000}
                 currencyCode="SEK"
               />
+
               <div className="mt-4">
-                <LoanWorkbench />
+                <LoanWorkbench
+                  loan={selectedLoan}
+                  onLoanChange={setSelectedLoan}
+                />
               </div>
             </TabsContent>
 
@@ -1534,14 +1542,6 @@ function App() {
           <CarouselPrevious />
           <CarouselNext />
         </Carousel>
-
-        {showNpvAlerts && <NpvAlertStrip />}
-
-        <div id="capital">
-          <CapitalStudio />
-        </div>
-
-        <LoanAmortizationChart loan={loan} />
 
         <CashFlowTimeline
           cashflows={cashflows}

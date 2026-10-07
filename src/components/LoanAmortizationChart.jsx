@@ -1,9 +1,12 @@
 import { useMemo, useState } from "react";
-import { loanSchedule, fmtCurrency } from "../lib/finance.js";
+import { loanSchedule, fmtCurrency, fmtPct } from "../lib/finance.js";
 
+const GRID_STEPS = [1, 0.75, 0.5, 0.25, 0];
+
+// Visualization timeline of the loan from user (equity) vs bank (interest) perspective.
 export default function LoanAmortizationChart({ loan }) {
-  const [selectedYear, setSelectedYear] = useState(1);
   const [hoveredYear, setHoveredYear] = useState(null);
+  const [pinnedYear, setPinnedYear] = useState(null);
 
   const yearly = useMemo(() => {
     const { rows } = loanSchedule(
@@ -14,329 +17,217 @@ export default function LoanAmortizationChart({ loan }) {
     );
 
     let balance = loan.principal;
+    const out = [];
 
-    return Array.from({ length: loan.years }, (_, index) => {
-      const slice = rows.slice(
-        index * loan.frequency,
-        (index + 1) * loan.frequency,
-      );
-      const principal = slice.reduce((sum, row) => sum + row.principal, 0);
-      const interest = slice.reduce((sum, row) => sum + row.interest, 0);
+    for (let y = 1; y <= loan.years; y++) {
+      const slice = rows.slice((y - 1) * loan.frequency, y * loan.frequency);
+      const principal = slice.reduce((s, r) => s + r.principal, 0);
+      const interest = slice.reduce((s, r) => s + r.interest, 0);
 
       balance = Math.max(balance - principal, 0);
 
-      return {
-        year: index + 1,
+      out.push({
+        y,
         principal,
         interest,
         payment: principal + interest,
         balance,
-      };
-    });
+      });
+    }
+
+    return out;
   }, [loan]);
 
-  const selected = yearly.find((item) => item.year === selectedYear);
-  const hovered = yearly.find((item) => item.year === hoveredYear);
+  const maxPay = Math.max(...yearly.map((d) => d.payment), 1);
 
-  const chart = useMemo(() => {
-    const width = 900;
-    const height = 340;
-    const left = 58;
-    const right = 24;
-    const top = 24;
-    const bottom = 48;
-    const chartWidth = width - left - right;
-    const chartHeight = height - top - bottom;
-    const maxPayment = Math.max(...yearly.map((item) => item.payment), 1);
-    const maxBalance = Math.max(loan.principal, 1);
-    const gap = chartWidth / Math.max(yearly.length, 1);
-    const barWidth = Math.max(8, Math.min(26, gap * 0.62));
-    const baseline = top + chartHeight;
-
-    const bars = yearly.map((item, index) => {
-      const x = left + index * gap + (gap - barWidth) / 2;
-      const principalHeight = (item.principal / maxPayment) * chartHeight;
-      const interestHeight = (item.interest / maxPayment) * chartHeight;
-      const totalHeight = principalHeight + interestHeight;
-
-      return {
-        ...item,
-        x,
-        centerX: x + barWidth / 2,
-        width: barWidth,
-        principalY: baseline - principalHeight,
-        interestY: baseline - totalHeight,
-        principalHeight,
-        interestHeight,
-        balanceY: baseline - (item.balance / maxBalance) * chartHeight,
-      };
-    });
-
-    return {
-      width,
-      height,
-      left,
-      top,
-      chartWidth,
-      chartHeight,
-      baseline,
-      bars,
-    };
-  }, [loan.principal, yearly]);
+  const activeYear = hoveredYear ?? pinnedYear;
+  const active = yearly.find((d) => d.y === activeYear) ?? null;
 
   if (!yearly.length) {
     return (
-      <section className="rounded-xl border border-border glass p-4">
+      <div className="rounded-xl border border-border glass p-4">
         <p className="text-sm text-muted-foreground">
           No amortization data available.
         </p>
-      </section>
+      </div>
     );
   }
 
-  const tooltipBar = chart.bars.find((item) => item.year === hoveredYear);
-  const tooltipWidth = 190;
-  const tooltipHeight = 96;
-  const tooltipX = tooltipBar
-    ? Math.min(
-        Math.max(tooltipBar.centerX - tooltipWidth / 2, chart.left),
-        chart.left + chart.chartWidth - tooltipWidth,
-      )
-    : 0;
+  // Horizontal datatip position as % of the bar area, clamped to the edges.
+  const tipCenter = active ? ((active.y - 0.5) / yearly.length) * 100 : 0;
+  const tipLeft = Math.min(Math.max(tipCenter, 18), 82);
+
+  const labelStep = yearly.length > 12 ? 5 : 1;
+  const showYearLabel = (y) =>
+    y === 1 || y === yearly.length || y % labelStep === 0;
 
   return (
-    <section className="min-w-0 rounded-xl border border-border glass shadow-soft">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
-        <h3 className="text-mono text-[11px] uppercase tracking-wider text-foreground">
-          Loan Timeline · You vs Bank
-        </h3>
+    <div
+      className="min-w-0 rounded-xl border border-border glass shadow-soft"
+      onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          setPinnedYear(null);
+          setHoveredYear(null);
+        }
+      }}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-2.5">
+        <div className="flex items-center gap-2">
+          <span className="h-3 w-1 rounded-full gradient-bar" />
+          <h3 className="text-mono text-[11px] uppercase tracking-wider text-foreground">
+            Loan Timeline · You vs Bank
+          </h3>
+        </div>
 
-        <div className="flex flex-wrap gap-3 text-mono text-[10px]">
+        <div className="flex flex-wrap items-center gap-3 text-mono text-[10px]">
           <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-sm bg-success" />
-            Principal
+            <span className="h-2 w-2 rounded-sm bg-success" /> You — equity
+            (principal)
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-sm bg-primary" />
-            Interest
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-foreground" />
-            Balance
+            <span className="h-2 w-2 rounded-sm bg-primary" /> Bank — interest
+            income
           </span>
         </div>
-      </header>
+      </div>
 
-      {selected && (
-        <div className="grid grid-cols-2 gap-3 border-b border-border px-4 py-3 sm:grid-cols-4">
-          <div>
-            <span className="text-mono text-[10px] text-muted-foreground">
-              Year
-            </span>
-            <strong className="block text-sm text-foreground">
-              {selected.year}
-            </strong>
-          </div>
-
-          <div>
-            <span className="text-mono text-[10px] text-muted-foreground">
-              Payment
-            </span>
-            <strong className="block text-sm text-foreground">
-              {fmtCurrency(selected.payment, 0)}
-            </strong>
-          </div>
-
-          <div>
-            <span className="text-mono text-[10px] text-muted-foreground">
-              Interest
-            </span>
-            <strong className="block text-sm text-primary">
-              {fmtCurrency(selected.interest, 0)}
-            </strong>
-          </div>
-
-          <div>
-            <span className="text-mono text-[10px] text-muted-foreground">
-              Balance
-            </span>
-            <strong className="block text-sm text-success">
-              {fmtCurrency(selected.balance, 0)}
-            </strong>
-          </div>
-        </div>
-      )}
-
-      <div className="overflow-x-auto p-4">
-        <svg
-          viewBox={`0 0 ${chart.width} ${chart.height}`}
-          className="h-auto min-w-[680px] w-full"
-          role="group"
-          aria-label="Yearly loan amortization chart. Select a year for details."
-          onKeyDown={(event) => {
-            if (event.key === "Escape") {
-              setSelectedYear(null);
-              setHoveredYear(null);
-            }
-          }}
-        >
-          <line
-            x1={chart.left}
-            x2={chart.left}
-            y1={chart.top}
-            y2={chart.baseline}
-            stroke="currentColor"
-            className="text-border"
-          />
-
-          <line
-            x1={chart.left}
-            x2={chart.left + chart.chartWidth}
-            y1={chart.baseline}
-            y2={chart.baseline}
-            stroke="currentColor"
-            className="text-border"
-          />
-
-          <polyline
-            points={chart.bars
-              .map((item) => `${item.centerX},${item.balanceY}`)
-              .join(" ")}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="text-foreground"
-            aria-hidden="true"
-          />
-
-          {chart.bars.map((item) => {
-            const isSelected = item.year === selectedYear;
-            const visibleWidth = Math.max(item.width - 4, 4);
-
-            return (
-              <g
-                key={item.year}
-                role="button"
-                tabIndex={0}
-                aria-label={`Select year ${item.year}. Payment ${fmtCurrency(item.payment, 0)}, interest ${fmtCurrency(item.interest, 0)}, remaining balance ${fmtCurrency(item.balance, 0)}`}
-                aria-pressed={isSelected}
-                className="cursor-pointer"
-                onClick={() => setSelectedYear(item.year)}
-                onMouseEnter={() => setHoveredYear(item.year)}
-                onMouseLeave={() => setHoveredYear(null)}
-                onFocus={() => setHoveredYear(item.year)}
-                onBlur={() => setHoveredYear(null)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault();
-                    setSelectedYear(item.year);
-                  }
-
-                  if (event.key === "Escape") {
-                    setHoveredYear(null);
-                  }
-                }}
-              >
-                <title>
-                  {`Year ${item.year}: payment ${fmtCurrency(item.payment, 0)}, principal ${fmtCurrency(item.principal, 0)}, interest ${fmtCurrency(item.interest, 0)}, balance ${fmtCurrency(item.balance, 0)}`}
-                </title>
-
-                <rect
-                  x={item.x - 6}
-                  y={chart.top}
-                  width={item.width + 12}
-                  height={chart.chartHeight}
-                  fill="transparent"
-                />
-
-                <rect
-                  x={item.x + 2}
-                  y={item.principalY}
-                  width={visibleWidth}
-                  height={item.principalHeight}
-                  rx="2"
-                  className={isSelected ? "fill-success" : "fill-success/70"}
-                />
-
-                <rect
-                  x={item.x + 2}
-                  y={item.interestY}
-                  width={visibleWidth}
-                  height={item.interestHeight}
-                  rx="2"
-                  className={isSelected ? "fill-primary" : "fill-primary/70"}
-                />
-
-                <circle
-                  cx={item.centerX}
-                  cy={item.balanceY}
-                  r={isSelected ? 6 : 3}
-                  className="fill-foreground"
-                />
-
-                {(item.year === 1 ||
-                  item.year === yearly.length ||
-                  item.year % 5 === 0) && (
-                  <text
-                    x={item.centerX}
-                    y={chart.height - 16}
-                    textAnchor="middle"
-                    className="fill-muted-foreground text-[10px]"
-                    aria-hidden="true"
-                  >
-                    Y{item.year}
-                  </text>
+      <div className="relative">
+        {active && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="pointer-events-none absolute top-2 z-10 w-48 -translate-x-1/2 rounded-md border border-border px-3 py-2 text-mono text-[10px] shadow-soft"
+            style={{
+              left: `${tipLeft}%`,
+              backgroundColor: "rgba(5, 5, 5, 0.96)",
+            }}
+          >
+            <div className="mb-1 text-[11px] font-semibold text-foreground">
+              Year {active.y}
+            </div>
+            <div className="flex justify-between text-muted-foreground">
+              <span>Payment</span>
+              <span>{fmtCurrency(active.payment, 0)}</span>
+            </div>
+            <div className="flex justify-between text-success">
+              <span>Principal</span>
+              <span>{fmtCurrency(active.principal, 0)}</span>
+            </div>
+            <div className="flex justify-between text-primary">
+              <span>Interest</span>
+              <span>{fmtCurrency(active.interest, 0)}</span>
+            </div>
+            <div className="flex justify-between text-foreground">
+              <span>Balance left</span>
+              <span>{fmtCurrency(active.balance, 0)}</span>
+            </div>
+            <div className="flex justify-between text-muted-foreground">
+              <span>Interest share</span>
+              <span>
+                {fmtPct(
+                  active.payment > 0 ? active.interest / active.payment : 0,
+                  1,
                 )}
-              </g>
-            );
-          })}
+              </span>
+            </div>
+          </div>
+        )}
 
-          {hovered && tooltipBar && (
-            <g
-              pointerEvents="none"
-              transform={`translate(${Math.max(0, tooltipX)}, 8)`}
+        <div className="flex gap-2 px-4 py-4">
+          {/* Y-axis labels */}
+          <div
+            className="flex h-44 shrink-0 flex-col justify-between pb-[18px] text-right text-mono text-[8px] text-muted-foreground"
+            aria-hidden="true"
+          >
+            {GRID_STEPS.map((step) => (
+              <span key={step}>{fmtCurrency(maxPay * step, 0)}</span>
+            ))}
+          </div>
+
+          <div className="relative min-w-0 flex-1">
+            {/* Gridlines */}
+            <div
+              className="pointer-events-none absolute inset-x-0 top-0 flex h-44 flex-col justify-between pb-[18px]"
               aria-hidden="true"
             >
-              <rect
-                width={tooltipWidth}
-                height={tooltipHeight}
-                rx="6"
-                fill="#050505"
-                stroke="currentColor"
-                strokeWidth="1"
-                className="text-border"
-                opacity="0.96"
-              />
+              {GRID_STEPS.map((step) => (
+                <div key={step} className="h-px w-full bg-border/60" />
+              ))}
+            </div>
 
-              <text
-                x="10"
-                y="18"
-                className="fill-foreground text-[11px] font-semibold"
-              >
-                Year {hovered.year}
-              </text>
+            <div
+              className="scrollbar-thin relative flex h-44 items-stretch gap-[3px] overflow-x-auto"
+              role="group"
+              aria-label="Yearly loan amortization bar chart. Focus a year for details."
+            >
+              {yearly.map((d) => {
+                const totalH = (d.payment / maxPay) * 100;
+                const principalH =
+                  d.payment > 0 ? (d.principal / d.payment) * totalH : 0;
+                const interestH = totalH - principalH;
+                const isPinned = pinnedYear === d.y;
+                const isActive = activeYear === d.y;
 
-              <text x="10" y="38" className="fill-muted-foreground text-[10px]">
-                Payment: {fmtCurrency(hovered.payment, 0)}
-              </text>
+                const label = `Year ${d.y}: payment ${fmtCurrency(d.payment, 0)}, principal ${fmtCurrency(d.principal, 0)}, interest ${fmtCurrency(d.interest, 0)}, balance left ${fmtCurrency(d.balance, 0)}`;
 
-              <text x="10" y="55" className="fill-success text-[10px]">
-                Principal: {fmtCurrency(hovered.principal, 0)}
-              </text>
-
-              <text x="10" y="72" className="fill-primary text-[10px]">
-                Interest: {fmtCurrency(hovered.interest, 0)}
-              </text>
-
-              <text x="10" y="89" className="fill-foreground text-[10px]">
-                Balance: {fmtCurrency(hovered.balance, 0)}
-              </text>
-            </g>
-          )}
-        </svg>
+                return (
+                  <div
+                    key={d.y}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={label}
+                    aria-pressed={isPinned}
+                    className={`group flex h-full min-w-[18px] flex-1 cursor-pointer flex-col rounded-sm outline-none focus-visible:ring-1 focus-visible:ring-primary ${
+                      isActive ? "bg-foreground/5" : ""
+                    }`}
+                    onMouseEnter={() => setHoveredYear(d.y)}
+                    onMouseLeave={() => setHoveredYear(null)}
+                    onFocus={() => setHoveredYear(d.y)}
+                    onBlur={() => setHoveredYear(null)}
+                    onClick={() => setPinnedYear(isPinned ? null : d.y)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        setPinnedYear(isPinned ? null : d.y);
+                      }
+                    }}
+                  >
+                    <div className="flex w-full flex-1 flex-col justify-end">
+                      <div
+                        className={`w-full rounded-t-sm transition-colors group-hover:bg-primary ${
+                          isActive ? "bg-primary" : "bg-primary/70"
+                        }`}
+                        style={{
+                          height: `${interestH}%`,
+                          minHeight: d.interest > 0 ? "2px" : 0,
+                        }}
+                        title={`Y${d.y} interest ${fmtCurrency(d.interest, 0)} · balance left ${fmtCurrency(d.balance, 0)}`}
+                      />
+                      <div
+                        className={`w-full transition-colors group-hover:bg-success ${
+                          isActive ? "bg-success" : "bg-success/70"
+                        }`}
+                        style={{
+                          height: `${principalH}%`,
+                          minHeight: d.principal > 0 ? "2px" : 0,
+                        }}
+                        title={`Y${d.y} principal ${fmtCurrency(d.principal, 0)} · balance left ${fmtCurrency(d.balance, 0)}`}
+                      />
+                    </div>
+                    <span
+                      className={`mt-1 h-3 text-center text-mono text-[8px] ${
+                        isActive ? "text-foreground" : "text-muted-foreground"
+                      }`}
+                    >
+                      {showYearLabel(d.y) || isActive ? d.y : ""}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
       </div>
-    </section>
+    </div>
   );
 }
