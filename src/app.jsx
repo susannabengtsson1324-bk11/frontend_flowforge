@@ -710,6 +710,14 @@ function App() {
 
                 <span className="sb__field-label">Calendar</span>
                 <SidebarCalendar range={period} onChange={setPeriod} />
+
+                <Button
+                  type="button"
+                  className="sb__save"
+                  onClick={handleSaveScenario}
+                >
+                  Save settings
+                </Button>
               </SidebarSection>
 
               <SidebarSection title="Scenarios">
@@ -963,10 +971,6 @@ function App() {
             </TabsContent>
           </div>
         </Tabs>
-
-        <Button type="button" onClick={handleSaveScenario}>
-          Save scenario
-        </Button>
 
         <Dialog>
           <DialogTrigger asChild>

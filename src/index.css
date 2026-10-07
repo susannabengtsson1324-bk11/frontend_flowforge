@@ -257,6 +257,32 @@
   font-size: 0.7rem;
   -webkit-text-fill-color: rgb(255 255 255 / 45%);
 }
+
+.sb .sb__save {
+  width: 100%;
+  min-height: 2rem;
+  margin-top: 0.35rem;
+  padding: 0 0.5rem;
+  color: #fff;
+  background: #111;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: "Fredoka", sans-serif;
+  font-size: 0.7rem;
+  font-weight: 500;
+}
+
+.sb .sb__save:hover {
+  color: var(--accent-color, #00ff66);
+  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--accent-color, #00ff66);
+}
+
+.sb .sb__save:focus-visible {
+  outline: 2px solid var(--accent-color, #00ff66);
+  outline-offset: 2px;
+}
 /* ==========================================================================
    2. Base styles and reset
    ========================================================================== */
