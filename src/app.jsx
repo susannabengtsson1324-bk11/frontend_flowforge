@@ -99,16 +99,6 @@ import {
   DialogTitle,
 } from "./components/UI/dialog.jsx";
 import {
-  Drawer,
-  DrawerClose,
-  DrawerContent,
-  DrawerDescription,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerTrigger,
-} from "./components/UI/drawer.jsx";
-import {
   Form,
   FormControl,
   FormDescription,
@@ -210,11 +200,7 @@ import {
   SidebarSeparator,
   SidebarTrigger,
 } from "./components/UI/sb_menubar--top.jsx";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "./components/UI/collapsible.jsx";
+
 
 import MobileBottomBar from "./components/MobileBottomBar.jsx";
 import NpvAlertStrip from "./components/NpvAlertStrip.jsx";
@@ -1355,65 +1341,6 @@ function App() {
             </SheetFooter>
           </SheetContent>
         </Sheet>
-
-        <Drawer>
-          <DrawerTrigger asChild>
-            <Button variant="outline" type="button">
-              Open drawer
-            </Button>
-          </DrawerTrigger>
-          <DrawerContent>
-            <DrawerHeader>
-              <DrawerTitle>FlowForge drawer</DrawerTitle>
-              <DrawerDescription>
-                This drawer slides up from the bottom of the screen.
-              </DrawerDescription>
-            </DrawerHeader>
-            <DrawerFooter>
-              <DrawerClose asChild>
-                <Button type="button">Close</Button>
-              </DrawerClose>
-            </DrawerFooter>
-          </DrawerContent>
-        </Drawer>
-
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "0.5rem",
-            margin: "1rem 0",
-          }}
-        >
-          <Checkbox
-            id="checkbox-test"
-            checked={checkboxChecked}
-            onCheckedChange={setCheckboxChecked}
-          />
-          <label htmlFor="checkbox-test" style={{ color: "var(--text-color)" }}>
-            Test checkbox {checkboxChecked ? "(checked)" : "(unchecked)"}
-          </label>
-        </div>
-
-        <Collapsible>
-          <CollapsibleTrigger asChild>
-            <Button variant="outline">Show scenario details</Button>
-          </CollapsibleTrigger>
-          <CollapsibleContent>
-            <Card style={{ marginTop: "0.75rem" }}>
-              <CardHeader>
-                <CardTitle>Scenario details</CardTitle>
-                <CardDescription>
-                  Review the assumptions used in this scenario.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                Principal: ${loan.principal.toLocaleString()} · Rate:{" "}
-                {(loan.annualRate * 100).toFixed(2)}%
-              </CardContent>
-            </Card>
-          </CollapsibleContent>
-        </Collapsible>
 
         <Card>
           <CardHeader>
