@@ -82,12 +82,12 @@ import {
   ChartTooltipContent,
 } from "./components/UI/chart.jsx";
 import {
-  CommandDialog,
+  Command,
+  CommandInput,
+  CommandList,
   CommandEmpty,
   CommandGroup,
-  CommandInput,
   CommandItem,
-  CommandList,
 } from "./components/UI/command.jsx";
 import {
   Dialog,
@@ -200,7 +200,6 @@ import {
   SidebarSeparator,
   SidebarTrigger,
 } from "./components/UI/sb_menubar--top.jsx";
-
 
 import MobileBottomBar from "./components/MobileBottomBar.jsx";
 import NpvAlertStrip from "./components/NpvAlertStrip.jsx";
@@ -483,6 +482,18 @@ function App() {
     );
   }, [titleSize]);
 
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setCommandOpen((open) => !open);
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   if (isRegisterPage) {
     return (
       <Register
@@ -704,67 +715,84 @@ function App() {
       <Toaster />
 
       <Sidebar collapsible="icon">
-        <Menubar
-          aria-label="Application menu"
-          className="sb__menubar sb__menubar--top"
-        >
-          <MenubarMenu>
-            <MenubarTrigger>File</MenubarTrigger>
-            <MenubarContent className="sb__menu-content">
-              <MenubarLabel>Scenario</MenubarLabel>
-              <MenubarItem onSelect={() => setNewScenarioOpen(true)}>
-                New scenario <MenubarShortcut>Ctrl+N</MenubarShortcut>
-              </MenubarItem>
-              <MenubarItem onSelect={handleSaveScenario}>
-                Save scenario <MenubarShortcut>Ctrl+S</MenubarShortcut>
-              </MenubarItem>
-              <MenubarSeparator />
-              <MenubarSub>
-                <MenubarSubTrigger>Export</MenubarSubTrigger>
-                <MenubarSubContent className="sb__menu-content">
-                  <MenubarItem onSelect={() => console.log("Exported CSV")}>
-                    CSV
-                  </MenubarItem>
-                  <MenubarItem onSelect={() => console.log("Exported PDF")}>
-                    PDF
-                  </MenubarItem>
-                </MenubarSubContent>
-              </MenubarSub>
-            </MenubarContent>
-          </MenubarMenu>
+        <div className="sb__menubar-row">
+          <Menubar
+            aria-label="Application menu"
+            className="sb__menubar sb__menubar--top"
+          >
+            <MenubarMenu>
+              <MenubarTrigger>File</MenubarTrigger>
+              <MenubarContent className="sb__menu-content">
+                <MenubarLabel>Scenario</MenubarLabel>
+                <MenubarItem onSelect={() => setNewScenarioOpen(true)}>
+                  New scenario <MenubarShortcut>Ctrl+N</MenubarShortcut>
+                </MenubarItem>
+                <MenubarItem onSelect={handleSaveScenario}>
+                  Save scenario <MenubarShortcut>Ctrl+S</MenubarShortcut>
+                </MenubarItem>
+                <MenubarSeparator />
+                <MenubarSub>
+                  <MenubarSubTrigger>Export</MenubarSubTrigger>
+                  <MenubarSubContent className="sb__menu-content">
+                    <MenubarItem onSelect={handleExportExcel}>CSV</MenubarItem>
+                    <MenubarItem onSelect={handleExportJSON}>JSON</MenubarItem>
+                  </MenubarSubContent>
+                </MenubarSub>
+              </MenubarContent>
+            </MenubarMenu>
 
-          <MenubarMenu>
-            <MenubarTrigger>View</MenubarTrigger>
-            <MenubarContent className="sb__menu-content">
-              <MenubarCheckboxItem
-                checked={showGrid}
-                onCheckedChange={setShowGrid}
-                onSelect={(event) => event.preventDefault()}
-              >
-                Show grid
-              </MenubarCheckboxItem>
-              <MenubarSeparator />
-              <MenubarLabel>Density</MenubarLabel>
-              <MenubarRadioGroup
-                value={viewDensity}
-                onValueChange={setViewDensity}
-              >
-                <MenubarRadioItem
-                  value="comfortable"
+            <MenubarMenu>
+              <MenubarTrigger>View</MenubarTrigger>
+              <MenubarContent className="sb__menu-content">
+                <MenubarCheckboxItem
+                  checked={showGrid}
+                  onCheckedChange={setShowGrid}
                   onSelect={(event) => event.preventDefault()}
                 >
-                  Comfortable
-                </MenubarRadioItem>
-                <MenubarRadioItem
-                  value="compact"
-                  onSelect={(event) => event.preventDefault()}
+                  Show grid
+                </MenubarCheckboxItem>
+                <MenubarSeparator />
+                <MenubarLabel>Density</MenubarLabel>
+                <MenubarRadioGroup
+                  value={viewDensity}
+                  onValueChange={setViewDensity}
                 >
-                  Compact
-                </MenubarRadioItem>
-              </MenubarRadioGroup>
-            </MenubarContent>
-          </MenubarMenu>
-        </Menubar>
+                  <MenubarRadioItem
+                    value="comfortable"
+                    onSelect={(event) => event.preventDefault()}
+                  >
+                    Comfortable
+                  </MenubarRadioItem>
+                  <MenubarRadioItem
+                    value="compact"
+                    onSelect={(event) => event.preventDefault()}
+                  >
+                    Compact
+                  </MenubarRadioItem>
+                </MenubarRadioGroup>
+              </MenubarContent>
+            </MenubarMenu>
+
+            <MenubarMenu>
+              <MenubarTrigger
+                onPointerDown={(event) => {
+                  event.preventDefault();
+                  setCommandOpen(true);
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    setCommandOpen(true);
+                  }
+                }}
+                aria-haspopup="dialog"
+                aria-expanded={commandOpen}
+              >
+                Actions
+              </MenubarTrigger>
+            </MenubarMenu>
+          </Menubar>
+        </div>
 
         <SidebarHeader className="flex-row items-center gap-1 px-2">
           <SidebarTrigger className="h-6 w-6 rounded-md border border-white" />
@@ -1294,51 +1322,39 @@ function App() {
 
         <Separator className="my-4 h-px bg-gray-400" />
 
-        <CommandDialog open={commandOpen} onOpenChange={setCommandOpen}>
-          <CommandInput placeholder="Search actions..." />
-          <CommandList>
-            <CommandEmpty>No actions found.</CommandEmpty>
-            <CommandGroup heading="Actions">
-              <CommandItem
-                onSelect={() => navigateFromCommand("valuation", "capital")}
-              >
-                Open dashboard
-              </CommandItem>
-              <CommandItem
-                onSelect={() => {
-                  setActiveStudioSection("overview");
-                  navigateFromCommand("studio", "capital-studio-sections");
-                }}
-              >
-                Adjust capital
-              </CommandItem>
-              <CommandItem
-                onSelect={() => navigateFromCommand("loan", "capital")}
-              >
-                View loan chart
-              </CommandItem>
-            </CommandGroup>
-          </CommandList>
-        </CommandDialog>
-
-        <Sheet>
-          <SheetTrigger asChild>
-            <Button type="button" variant="outline">
-              Open settings sheet
-            </Button>
-          </SheetTrigger>
-          <SheetContent side="right">
-            <SheetHeader>
-              <SheetTitle>Scenario settings</SheetTitle>
-              <SheetDescription>
-                Adjust settings for this FlowForge scenario.
-              </SheetDescription>
+        <Sheet open={commandOpen} onOpenChange={setCommandOpen}>
+          <SheetContent side="top" className="cmd-sheet">
+            <SheetHeader className="sr-only">
+              <SheetTitle>Quick actions</SheetTitle>
+              <SheetDescription>Search and run an action.</SheetDescription>
             </SheetHeader>
-            <SheetFooter>
-              <SheetClose asChild>
-                <Button type="button">Done</Button>
-              </SheetClose>
-            </SheetFooter>
+
+            <Command className="cmd-sheet__command">
+              <CommandInput placeholder="Search actions..." />
+              <CommandList>
+                <CommandEmpty>No actions found.</CommandEmpty>
+                <CommandGroup heading="Actions">
+                  <CommandItem
+                    onSelect={() => navigateFromCommand("valuation", "capital")}
+                  >
+                    Open dashboard
+                  </CommandItem>
+                  <CommandItem
+                    onSelect={() => {
+                      setActiveStudioSection("overview");
+                      navigateFromCommand("studio", "capital-studio-sections");
+                    }}
+                  >
+                    Adjust capital
+                  </CommandItem>
+                  <CommandItem
+                    onSelect={() => navigateFromCommand("loan", "capital")}
+                  >
+                    View loan chart
+                  </CommandItem>
+                </CommandGroup>
+              </CommandList>
+            </Command>
           </SheetContent>
         </Sheet>
 

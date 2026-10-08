@@ -205,7 +205,15 @@
   border-radius: 4px;
   outline: 0;
   box-shadow: none;
-  font-family: "Fredoka", sans-serif;
+  font-family: "Hanken Grotesk", sans-serif;
+}
+
+.sb__menubar-action {
+  display: inline-flex;
+  align-items: center;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
 }
 
 /* Reserve space for checkbox and radio indicators */
@@ -295,6 +303,64 @@
 /* Hide breadcrumb when the sidebar is collapsed */
 [data-slot="sidebar"][data-collapsed="true"] .sb__breadcrumb {
   display: none;
+}
+
+/* Command dialog */
+[role="dialog"]:has([cmdk-root]),
+.cmd-dialog {
+  color: #fff;
+  background: linear-gradient(160deg, #000 0%, #000 45%, rgb(0 90 45) 100%);
+  border: 1px solid rgb(255 255 255 / 60%);
+  border-radius: 8px;
+  box-shadow: 0 0 24px rgb(0 255 102 / 12%);
+  font-family: "Hanken Grotesk", sans-serif;
+}
+
+[cmdk-root] {
+  background: transparent;
+  color: #fff;
+}
+
+[cmdk-input] {
+  color: #fff;
+  background: transparent;
+  font-family: "Fredoka", sans-serif;
+  font-size: 0.95rem;
+}
+
+[cmdk-input]::placeholder {
+  color: rgb(255 255 255 / 50%);
+}
+
+[cmdk-input-wrapper] {
+  border-bottom: 1px solid rgb(255 255 255 / 18%);
+}
+
+[cmdk-group-heading] {
+  color: var(--accent-color, #00ff66);
+  font-family: "Fredoka", sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+[cmdk-item] {
+  min-height: 2rem;
+  border-radius: 4px;
+  color: #fff;
+  font-family: "Hanken Grotesk", sans-serif;
+  font-size: 0.85rem;
+}
+
+[cmdk-item][data-selected="true"],
+[cmdk-item]:hover {
+  color: var(--accent-color, #00ff66);
+  background: rgb(255 255 255 / 10%);
+}
+
+[cmdk-empty] {
+  color: rgb(255 255 255 / 60%);
+  font-family: "Fredoka", sans-serif;
 }
 
 /* ==========================================================================
