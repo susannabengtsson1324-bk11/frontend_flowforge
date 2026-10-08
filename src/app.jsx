@@ -394,20 +394,26 @@ function App() {
     offline: { label: "Offline", color: "#ff3333" },
   }[presenceStatus] ?? { label: "Offline", color: "#ff3333" };
 
-  const chartData = [
-    { year: 0, balance: 250000 },
-    { year: 5, balance: 213000 },
-    { year: 10, balance: 164000 },
-    { year: 15, balance: 99000 },
-    { year: 20, balance: 0 },
-  ];
-
   const loan = {
     principal: 250000,
     annualRate: 0.055,
     years: 20,
     frequency: 12,
   };
+
+  const activeLoan = selectedLoan ?? loan;
+
+  const chartData = Array.from({ length: activeLoan.years + 1 }, (_, year) => {
+    const r = activeLoan.annualRate / activeLoan.frequency;
+    const n = activeLoan.years * activeLoan.frequency;
+    const k = year * activeLoan.frequency;
+    const balance =
+      r === 0
+        ? activeLoan.principal * (1 - k / n)
+        : (activeLoan.principal * ((1 + r) ** n - (1 + r) ** k)) /
+          ((1 + r) ** n - 1);
+    return { year, balance: Math.max(0, Math.round(balance)) };
+  });
 
   const gold = {
     spotUSD: 2650.75,
@@ -1104,6 +1110,69 @@ function App() {
                     onLoanChange={setSelectedLoan}
                   />
                 </div>
+
+                 <section
+                  id="loan-chart"
+                  aria-label="Loan balance over time"
+                  className="lb mt-4"
+                >
+                  <header className="lb__header">
+                    <span className="lb__pipe" aria-hidden="true" />
+                    <h3 className="lb__title">Loan balance</h3>
+                    <span className="lb__subtitle">
+                      {activeLoan.years} years ·{" "}
+                      {(activeLoan.annualRate * 100).toFixed(2)}%
+                    </span>
+                  </header>
+
+                  <div className="lb__body">
+                    <ChartContainer
+                      config={{
+                        balance: { label: "Balance", color: "#66ff10" },
+                      }}
+                    >
+                      <AreaChart data={chartData} accessibilityLayer>
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                        <XAxis
+                          dataKey="year"
+                          tickFormatter={(year) => `${year}y`}
+                          tickLine={false}
+                          axisLine={false}
+                        />
+                        <YAxis
+                          tickFormatter={(value) =>
+                            formatInvestmentAmount(value)
+                          }
+                          tickLine={false}
+                          axisLine={false}
+                          width={72}
+                        />
+                        <ChartTooltip
+                          content={
+                            <ChartTooltipContent
+                              formatter={(value) => (
+                                <>
+                                  <span>Balance</span>
+                                  <strong>
+                                    {formatInvestmentAmount(value)}
+                                  </strong>
+                                </>
+                              )}
+                            />
+                          }
+                        />
+                        <Area
+                          dataKey="balance"
+                          type="monotone"
+                          stroke="var(--color-balance)"
+                          strokeWidth={2}
+                          fill="var(--color-balance)"
+                          fillOpacity={0.18}
+                        />
+                      </AreaChart>
+                    </ChartContainer>
+                  </div>
+                </section>
               </TabsContent>
 
               <TabsContent value="studio" className="mt-4">
@@ -1357,37 +1426,6 @@ function App() {
             </Command>
           </SheetContent>
         </Sheet>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Loan balance</CardTitle>
-            <CardDescription>
-              Illustrative balance over the loan term.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <ChartContainer
-              config={{ balance: { label: "Balance", color: "#00ff66" } }}
-              style={{ minHeight: "260px" }}
-            >
-              <AreaChart data={chartData} accessibilityLayer>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="year" tickFormatter={(year) => `${year}y`} />
-                <YAxis
-                  tickFormatter={(value) => `$${Math.round(value / 1000)}k`}
-                />
-                <ChartTooltip content={<ChartTooltipContent />} />
-                <Area
-                  dataKey="balance"
-                  type="monotone"
-                  stroke="var(--color-balance)"
-                  fill="var(--color-balance)"
-                  fillOpacity={0.18}
-                />
-              </AreaChart>
-            </ChartContainer>
-          </CardContent>
-        </Card>
 
         <HoverCard>
           <HoverCardTrigger asChild>

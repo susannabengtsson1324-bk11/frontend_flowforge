@@ -1541,100 +1541,6 @@ textarea::placeholder {
 }
 
 /* ==========================================================================
-   11. Chart
-   ========================================================================== */
-
-.flowforge-chart {
-  position: relative;
-  width: 100%;
-  min-width: 0;
-  min-height: 220px;
-  aspect-ratio: 16 / 9;
-  color: var(--text-color);
-  font-size: 0.75rem;
-}
-
-.flowforge-chart .recharts-cartesian-axis-tick text {
-  fill: rgb(255 255 255 / 65%);
-}
-
-.flowforge-chart .recharts-cartesian-grid line {
-  stroke: rgb(255 255 255 / 12%);
-}
-
-.flowforge-chart .recharts-layer,
-.flowforge-chart .recharts-surface {
-  outline: none;
-}
-
-.flowforge-chart__tooltip {
-  display: grid;
-  min-width: 8rem;
-  gap: 0.5rem;
-  padding: 0.6rem 0.75rem;
-  color: #f5fff8;
-  background: var(--surface-color);
-  border: 1px solid rgb(0 255 102 / 35%);
-  border-radius: 0.5rem;
-  box-shadow: 0 8px 24px rgb(0 0 0 / 45%);
-}
-
-.flowforge-chart__tooltip-title {
-  color: var(--accent-color);
-  font-weight: 600;
-}
-
-.flowforge-chart__tooltip-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.flowforge-chart__tooltip-row strong {
-  color: var(--white);
-  font-variant-numeric: tabular-nums;
-}
-
-.flowforge-chart__indicator,
-.flowforge-chart__legend-marker {
-  flex: 0 0 auto;
-  width: 0.55rem;
-  height: 0.55rem;
-  background: var(--indicator-color, var(--accent-color));
-  border-radius: 50%;
-}
-
-.flowforge-chart__indicator--line {
-  width: 0.75rem;
-  height: 2px;
-  border-radius: 0;
-}
-
-.flowforge-chart__indicator--dashed {
-  width: 0.75rem;
-  height: 0;
-  background: transparent;
-  border-top: 2px dashed var(--indicator-color, var(--accent-color));
-  border-radius: 0;
-}
-
-.flowforge-chart__legend {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.75rem 1rem;
-  padding-top: 0.75rem;
-}
-
-.flowforge-chart__legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  color: rgb(255 255 255 / 75%);
-}
-
-/* ==========================================================================
    12. Checkbox
    ========================================================================== */
 
@@ -3020,6 +2926,115 @@ textarea::placeholder {
 }
 
 /* ==========================================================================
+   Loan balance chart (Loan workbench variant)
+   Must stay after the base chart rules so these overrides win.
+   ========================================================================== */
+
+.lb {
+  --lb-green: #66ff10;
+  --lb-orange: #ff6610;
+  --lb-green-rgb: 102 255 16;
+  --lb-muted: var(--muted-color, rgb(255 255 255 / 70%));
+  --lb-line: rgb(var(--lb-green-rgb) / 20%);
+
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgb(var(--lb-green-rgb) / 25%);
+  border-radius: 0.75rem;
+  background: linear-gradient(160deg, #000 0%, #07140a 100%);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 60%),
+    0 0 24px rgb(var(--lb-green-rgb) / 8%);
+  font-family: "Fredoka", sans-serif;
+}
+
+/* Header ------------------------------------------------------------------- */
+
+.lb__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.625rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--lb-line);
+}
+
+.lb__pipe {
+  flex: 0 0 auto;
+  width: 4px;
+  height: 20px;
+  border-radius: 9999px;
+  background: linear-gradient(to bottom, var(--lb-green), var(--lb-orange));
+}
+
+.lb .lb__title {
+  margin: 0;
+  color: #fff;
+  font-family: "Hanken Grotesk", sans-serif;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lb__subtitle {
+  margin-left: auto;
+  color: var(--lb-muted);
+  font-family: "Fredoka", sans-serif;
+  font-size: 10px;
+  line-height: 1.3;
+}
+
+/* Body / chart ------------------------------------------------------------- */
+
+.lb__body {
+  padding: 1rem 1rem 0.75rem 0.5rem;
+}
+
+.lb .flowforge-chart {
+  aspect-ratio: auto;
+  height: 240px;
+  min-height: 240px;
+  color: #fff;
+  font-family: "Literata", serif;
+  font-size: 9px;
+}
+
+.lb .flowforge-chart .recharts-cartesian-axis-tick text {
+  fill: var(--lb-muted);
+  font-family: "Literata", serif;
+  font-size: 9px;
+}
+
+.lb .flowforge-chart .recharts-cartesian-grid line {
+  stroke: rgb(var(--lb-green-rgb) / 15%);
+}
+
+.lb .flowforge-chart .recharts-area-area {
+  filter: drop-shadow(0 0 8px rgb(var(--lb-green-rgb) / 35%));
+}
+
+.lb .flowforge-chart .recharts-area-curve {
+  filter: drop-shadow(0 0 4px rgb(var(--lb-green-rgb) / 60%));
+}
+
+.lb .flowforge-chart__tooltip {
+  background: #000;
+  border: 1px solid rgb(var(--lb-green-rgb) / 35%);
+  box-shadow: 0 0 16px rgb(var(--lb-green-rgb) / 12%);
+  font-family: "Fredoka", sans-serif;
+  font-size: 10px;
+}
+
+.lb .flowforge-chart__tooltip-row strong {
+  color: var(--lb-green);
+  font-family: "Literata", serif;
+}
+
+/* ==========================================================================
    Loan workbench
    ========================================================================== */
 
@@ -3134,6 +3149,12 @@ textarea::placeholder {
   gap: 0.75rem;
 }
 
+@media (min-width: 1024px) {
+  .lw__stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
 /* Stat + card -------------------------------------------------------------- */
 
 .lw__stat,
@@ -3210,37 +3231,13 @@ textarea::placeholder {
   font-weight: 700;
 }
 
-/* Meters ------------------------------------------------------------------- */
-
-.lw__meter {
-  height: 8px;
-  overflow: hidden;
-  background: rgb(255 255 255 / 12%);
-  border-radius: 9999px;
-}
-
-.lw__meter--grow {
-  flex: 1;
-}
-
-.lw__fill {
-  height: 100%;
-  background: var(--lw-green);
-  border-radius: 9999px;
-  box-shadow: 0 0 8px rgb(var(--lw-green-rgb) / 50%);
-  transition: width 0.3s ease;
-}
-
-.lw__fill--out {
-  background: var(--lw-orange);
-  box-shadow: 0 0 8px rgb(var(--lw-orange-rgb) / 50%);
-}
-
 .lw__note {
   margin: 0.5rem 0 0;
   color: var(--lw-muted);
   font-size: 10px;
 }
+
+/* Meters ------------------------------------------------------------------- */
 
 .lw__risk {
   margin-top: 0.75rem;
@@ -3253,8 +3250,8 @@ textarea::placeholder {
 }
 
 .lw__meter {
-  display: block;
   position: relative;
+  display: block;
   width: 100%;
   min-width: 60px;
   height: 8px;
@@ -3277,39 +3274,53 @@ textarea::placeholder {
   min-width: 2px;
   background: var(--lw-green);
   border-radius: 9999px;
+  box-shadow: 0 0 8px rgb(var(--lw-green-rgb) / 50%);
+  transition: width 0.3s ease;
 }
 
 .lw__fill--out {
   background: var(--lw-orange);
+  box-shadow: 0 0 8px rgb(var(--lw-orange-rgb) / 50%);
 }
+
+/* Color utilities used by the workbench ------------------------------------ */
 
 .bg-primary {
   background-color: #ff6610;
 }
+
 .bg-primary\/70 {
   background-color: rgb(255 102 16 / 70%);
 }
+
 .bg-success {
   background-color: #66ff10;
 }
+
 .bg-success\/70 {
   background-color: rgb(102 255 16 / 70%);
 }
+
 .bg-border\/60 {
   background-color: rgb(255 255 255 / 15%);
 }
+
 .bg-foreground\/5 {
   background-color: rgb(255 255 255 / 5%);
 }
+
 .text-success {
   color: #66ff10;
 }
+
 .text-primary {
   color: #ff6610;
 }
+
 .text-foreground {
   color: #fff;
 }
+
 .text-muted-foreground {
   color: rgb(255 255 255 / 70%);
 }
@@ -3318,6 +3329,100 @@ textarea::placeholder {
   .lw__stats {
     grid-template-columns: repeat(4, 1fr);
   }
+}
+
+/* ==========================================================================
+   11. Chart
+   ========================================================================== */
+
+.flowforge-chart {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  min-height: 220px;
+  aspect-ratio: 16 / 9;
+  color: var(--text-color);
+  font-size: 0.75rem;
+}
+
+.flowforge-chart .recharts-cartesian-axis-tick text {
+  fill: rgb(255 255 255 / 65%);
+}
+
+.flowforge-chart .recharts-cartesian-grid line {
+  stroke: rgb(255 255 255 / 12%);
+}
+
+.flowforge-chart .recharts-layer,
+.flowforge-chart .recharts-surface {
+  outline: none;
+}
+
+.flowforge-chart__tooltip {
+  display: grid;
+  min-width: 8rem;
+  gap: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  color: #f5fff8;
+  background: var(--surface-color);
+  border: 1px solid rgb(0 255 102 / 35%);
+  border-radius: 0.5rem;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 45%);
+}
+
+.flowforge-chart__tooltip-title {
+  color: var(--accent-color);
+  font-weight: 600;
+}
+
+.flowforge-chart__tooltip-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.flowforge-chart__tooltip-row strong {
+  color: var(--white);
+  font-variant-numeric: tabular-nums;
+}
+
+.flowforge-chart__indicator,
+.flowforge-chart__legend-marker {
+  flex: 0 0 auto;
+  width: 0.55rem;
+  height: 0.55rem;
+  background: var(--indicator-color, var(--accent-color));
+  border-radius: 50%;
+}
+
+.flowforge-chart__indicator--line {
+  width: 0.75rem;
+  height: 2px;
+  border-radius: 0;
+}
+
+.flowforge-chart__indicator--dashed {
+  width: 0.75rem;
+  height: 0;
+  background: transparent;
+  border-top: 2px dashed var(--indicator-color, var(--accent-color));
+  border-radius: 0;
+}
+
+.flowforge-chart__legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem 1rem;
+  padding-top: 0.75rem;
+}
+
+.flowforge-chart__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: rgb(255 255 255 / 75%);
 }
 
 /* ==========================================================================
