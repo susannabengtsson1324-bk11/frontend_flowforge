@@ -151,36 +151,153 @@
   Sidebar menubar: categories (File, View)
    ========================================================================== */
 
-.sb__menubar--top [role="menuitem"] {
-  font-family: "Hanken Grotesk", sans-serif;
+.sb__menubar--top {
+  display: flex;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  padding: 0.25rem 0.5rem;
+  gap: 0.25rem;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 0;
+  outline: 0;
+  box-shadow: none;
+  margin-bottom: 1rem;
 }
 
-/* Sidebar menubar: dropdowns (portaled, so styled by class) */
+/* Categories (File, View) */
+.sb__menubar--top [role="menuitem"] {
+  min-height: 2rem;
+  padding: 0 0.5rem;
+  color: #fff;
+  border-radius: 4px;
+  font-family: "Hanken Grotesk", sans-serif;
+  font-size: 0.85rem;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+/* Hover / open */
+.sb__menubar--top [role="menuitem"]:hover,
+.sb__menubar--top [role="menuitem"]:focus-visible,
+.sb__menubar--top [role="menuitem"][data-state="open"] {
+  color: var(--accent-color, #00ff66);
+  background: rgba(255, 255, 255, 0.1);
+  outline: 0;
+}
+
+/* Dropdowns (portaled, so styled by class) */
 .sb__menu-content {
   background: #000;
   opacity: 1;
   color: #fff;
-  border: 1px solid rgba(245, 245, 240, 0.3);
+  border: 0;
+  outline: 0;
+  box-shadow: none;
   font-family: "Fredoka", sans-serif;
   z-index: 50;
 }
 
-.sb__menubar--top,
-.sb__menu-content {
-  border: 0;
-  outline: 0;
-  box-shadow: none;
-}
-
-.sb__menu-content [role^="menuitem"],
-.sb__menu-content [role="menuitemcheckbox"],
-.sb__menu-content [role="menuitemradio"] {
+.sb__menu-content [role^="menuitem"] {
   font-family: "Fredoka", sans-serif;
 }
 
-.sb__menu-content [data-highlighted] {
-  background: rgba(255, 255, 255, 0.12);
-  color: var(--accent-color, #00ff66);
+/* ==========================================================================
+  Popover
+   ========================================================================== */
+
+.sb__menu-content.cf-edit {
+  width: 14rem;
+  padding: 0.75rem;
+  background: linear-gradient(160deg, #000 0%, #07140a 100%);
+  border: 1px solid rgb(102 255 16 / 25%);
+  border-radius: 0.75rem;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 60%),
+    0 0 24px rgb(102 255 16 / 8%);
+  font-family: "Fredoka", sans-serif;
+}
+
+.cf-edit__form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.cf-edit__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.cf-edit label {
+  color: var(--muted-color);
+  font-family: "Fredoka", sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Beats the global input rule (white background, 1rem padding) */
+.cf-edit input {
+  min-height: 2rem;
+  padding: 0.25rem 0.5rem;
+  color: #fff;
+  background: #000;
+  border: 1px solid rgb(102 255 16 / 30%);
+  border-radius: 0.5rem;
+  caret-color: #fff;
+  font-family: "Literata", Georgia, serif;
+  font-size: 0.85rem;
+  color-scheme: dark;
+  -webkit-text-fill-color: #fff;
+}
+
+.cf-edit input:focus {
+  border-color: var(--accent-color) !important;
+  outline: 1px solid var(--accent-color) !important;
+  outline-offset: 0;
+}
+
+.cf-edit__actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.cf-edit__actions .ui-button {
+  flex: 1;
+  height: 2rem;
+  padding: 0 0.5rem;
+  font-family: "Fredoka", sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Delete uses the orange outflow color */
+.cf-edit__actions .button--outline {
+  color: var(--cft-orange, #ff6610);
+  border-color: var(--cft-orange, #ff6610);
+}
+
+.cf-edit__actions .button--outline:hover {
+  background: rgb(255 102 16 / 12%);
+}
+
+/* Save uses the green inflow color */
+.cf-edit__actions .button--default {
+  color: #000;
+  background: #66ff10;
+  border-color: #66ff10;
+}
+
+.cf-edit__actions .button--default:hover {
+  background: #00ff66;
+  border-color: #00ff66;
 }
 
 /* ==========================================================================
@@ -2030,10 +2147,6 @@ textarea::placeholder {
    Cashflow timeline
    ========================================================================== */
 
-/* ==========================================================================
-   Cashflow timeline
-   ========================================================================== */
-
 .cft {
   --cft-green: #66ff10;
   --cft-orange: #ff6610;
@@ -2086,7 +2199,7 @@ textarea::placeholder {
 .cft__subtitle {
   margin: 0 0 0 auto; /* pushes the text to the right */
   color: var(--cft-muted);
-  font-family: "Fredoka", serif;
+  font-family: "Fredoka", sans-serif;
   font-size: 10px;
   line-height: 1.3;
 }
@@ -2148,8 +2261,18 @@ textarea::placeholder {
   position: absolute;
   top: 50%;
   transform: translate(-50%, -50%);
-  cursor: ew-resize;
+  border-radius: 4px;
+  cursor: grab;
   touch-action: none;
+}
+
+.cft__node:active {
+  cursor: grabbing;
+}
+
+.cft__node:focus-visible {
+  outline: 1px solid var(--cft-green);
+  outline-offset: 4px;
 }
 
 .cft__diamond {
@@ -2158,7 +2281,9 @@ textarea::placeholder {
   border: 2px solid;
   border-radius: 3px;
   transform: rotate(45deg);
-  transition: transform 0.2s ease;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .cft__diamond--in {
@@ -2173,9 +2298,24 @@ textarea::placeholder {
   animation: cft-glow-orange 2.4s ease-in-out infinite;
 }
 
+/* Hover / focus / drag: pause the glow animation so the box-shadow applies */
 .cft__node:hover .cft__diamond,
+.cft__node:focus-visible .cft__diamond,
 .cft__node:active .cft__diamond {
+  animation: none;
   transform: rotate(45deg) scale(1.25);
+}
+
+.cft__node:hover .cft__diamond--in,
+.cft__node:focus-visible .cft__diamond--in,
+.cft__node:active .cft__diamond--in {
+  box-shadow: 0 0 10px 2px rgb(var(--cft-green-rgb) / 55%);
+}
+
+.cft__node:hover .cft__diamond--out,
+.cft__node:focus-visible .cft__diamond--out,
+.cft__node:active .cft__diamond--out {
+  box-shadow: 0 0 10px 2px rgb(var(--cft-orange-rgb) / 55%);
 }
 
 .cft__amount {
@@ -2205,6 +2345,43 @@ textarea::placeholder {
   white-space: nowrap;
 }
 
+/* Edit hint: absolutely positioned so the node never changes size */
+.cft__edit-hint {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-top: 4px;
+  padding: 1px 6px;
+  color: var(--cft-muted);
+  background: #000;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 999px;
+  font-family: "Fredoka", sans-serif;
+  font-size: 8px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, -2px);
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
+  pointer-events: none;
+}
+
+.cft__node:hover .cft__edit-hint,
+.cft__node:focus-visible .cft__edit-hint {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* No hover on touch devices, so hide the hint there */
+@media (hover: none) {
+  .cft__edit-hint {
+    display: none;
+  }
+}
+
 /* Footer / legend --------------------------------------------------------- */
 
 .cft__footer {
@@ -2216,7 +2393,7 @@ textarea::placeholder {
   padding: 0.5rem 1rem;
   border-top: 1px solid var(--cft-line);
   color: var(--cft-muted);
-  font-family: "Fredoka", serif;
+  font-family: "Fredoka", sans-serif;
   font-size: 10px;
 }
 

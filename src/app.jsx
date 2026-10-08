@@ -1127,17 +1127,6 @@ function App() {
           </DialogContent>
         </Dialog>
 
-        <Popover>
-          <PopoverTrigger asChild>
-            <Button type="button" variant="outline">
-              Open popover
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent>
-            <p>Popover is working.</p>
-          </PopoverContent>
-        </Popover>
-
         <Breadcrumb style={{ margin: "0.75rem 0" }}>
           <BreadcrumbList>
             <BreadcrumbItem>

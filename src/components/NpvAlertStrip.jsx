@@ -64,14 +64,17 @@ export default function NpvAlertStrip() {
 
       <ul className="grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-2 lg:grid-cols-4">
         {EVENTS.map((event) => (
-          <li key={event.key} className="flex gap-1.5">
+          <li key={event.key} className="flex items-start gap-1.5">
             <span
-              className="mt-1.5 h-1 w-1 shrink-0 rounded-full"
+              className="mt-[5.5px] h-1 w-1 shrink-0 rounded-full"
               style={{ backgroundColor: "var(--muted-color)" }}
               aria-hidden="true"
             />
             <div>
-              <span className="text-mono text-[10px] text-foreground">
+              <span
+                className="block text-mono text-[10px] leading-[15px]"
+                style={{ color: "var(--text-color)" }}
+              >
                 {event.label}
               </span>
               <span

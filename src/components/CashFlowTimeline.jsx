@@ -1,5 +1,9 @@
-import { useCallback, useRef } from "react";
+import { useCallback, useRef, useState } from "react";
 import { presentValue, fmtCurrency } from "../lib/finance.js";
+import { Popover, PopoverAnchor, PopoverContent } from "./UI/popover.jsx";
+import { Button } from "./UI/button.jsx";
+import { Input } from "./UI/input.jsx";
+import { Label } from "./UI/label.jsx";
 
 export default function CashFlowTimeline({
   cashflows = [],
@@ -10,6 +14,10 @@ export default function CashFlowTimeline({
 }) {
   const trackRef = useRef(null);
   const dragIdx = useRef(null);
+  const didDrag = useRef(false);
+  const startT = useRef(null);
+  const [openIdx, setOpenIdx] = useState(null);
+  const [draft, setDraft] = useState({ t: "", amount: "" });
   const maxTime = Math.max(Number(maxT) || 0, 1);
 
   const periodRate = compounding === "continuous" ? Math.log(1 + rate) : rate;
@@ -19,10 +27,18 @@ export default function CashFlowTimeline({
     [maxTime],
   );
 
+  function openEditor(index) {
+    if (!setCashflows) return;
+    setDraft({ t: cashflows[index].t, amount: cashflows[index].amount });
+    setOpenIdx(index);
+  }
+
   function onPointerDown(event, index) {
     if (!setCashflows) return;
 
     dragIdx.current = index;
+    startT.current = cashflows[index].t;
+    didDrag.current = false;
     event.currentTarget.setPointerCapture(event.pointerId);
   }
 
@@ -35,6 +51,11 @@ export default function CashFlowTimeline({
     const x = Math.max(0, Math.min(rect.width, event.clientX - rect.left));
     const newTime = Math.round((x / rect.width) * maxTime * 10) / 10;
 
+    if (newTime !== startT.current) {
+      didDrag.current = true;
+      setOpenIdx(null);
+    }
+
     setCashflows((currentCashflows) =>
       currentCashflows.map((cashflow, index) =>
         index === dragIdx.current ? { ...cashflow, t: newTime } : cashflow,
@@ -42,8 +63,32 @@ export default function CashFlowTimeline({
     );
   }
 
+  function onPointerUp() {
+    const index = dragIdx.current;
+    dragIdx.current = null;
+    if (index !== null && !didDrag.current) openEditor(index);
+  }
+
   function stopDragging() {
     dragIdx.current = null;
+  }
+
+  function handleSave(event) {
+    event.preventDefault();
+    const t = Number(draft.t);
+    const amount = Number(draft.amount);
+    if (!Number.isFinite(t) || t < 0 || !Number.isFinite(amount)) return;
+
+    setCashflows((current) =>
+      current.map((item, i) => (i === openIdx ? { ...item, t, amount } : item)),
+    );
+    setOpenIdx(null);
+  }
+
+  function handleDelete() {
+    if (cashflows.length <= 1) return;
+    setCashflows((current) => current.filter((_, i) => i !== openIdx));
+    setOpenIdx(null);
   }
 
   const width = trackRef.current?.clientWidth || 600;
@@ -54,7 +99,8 @@ export default function CashFlowTimeline({
         <span className="cft__pipe" />
         <h3 className="cft__title">Cash Flow Timeline</h3>
         <p className="cft__subtitle">
-          Drag nodes to shift t · rate r = {(rate * 100).toFixed(2)}%
+          Drag nodes to shift t · click a node to edit · rate r ={" "}
+          {(rate * 100).toFixed(2)}%
         </p>
       </header>
 
@@ -85,34 +131,103 @@ export default function CashFlowTimeline({
                 : presentValue(cashflow.amount, periodRate, cashflow.t);
 
             return (
-              <div
-                key={`${cashflow.t}-${index}`}
-                onPointerDown={(event) => onPointerDown(event, index)}
-                onPointerMove={onPointerMove}
-                onPointerUp={stopDragging}
-                onPointerCancel={stopDragging}
-                onLostPointerCapture={stopDragging}
-                className="cft__node"
-                style={{ left: x }}
+              <Popover
+                key={index}
+                open={openIdx === index}
+                onOpenChange={(next) => !next && setOpenIdx(null)}
               >
-                <div className="flex flex-col items-center">
+                <PopoverAnchor asChild>
                   <div
-                    className={`cft__diamond ${
-                      isOutflow ? "cft__diamond--out" : "cft__diamond--in"
-                    }`}
-                  />
-
-                  <div
-                    className={`cft__amount ${
-                      isOutflow ? "cft__amount--out" : "cft__amount--in"
-                    }`}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`Edit cash flow at t ${cashflow.t}, ${fmtCurrency(cashflow.amount)}`}
+                    onPointerDown={(event) => onPointerDown(event, index)}
+                    onPointerMove={onPointerMove}
+                    onPointerUp={onPointerUp}
+                    onPointerCancel={stopDragging}
+                    onLostPointerCapture={stopDragging}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        openEditor(index);
+                      }
+                    }}
+                    className="cft__node"
+                    style={{ left: x }}
                   >
-                    {fmtCurrency(cashflow.amount)}
-                  </div>
+                    <div className="flex flex-col items-center">
+                      <div
+                        className={`cft__diamond ${
+                          isOutflow ? "cft__diamond--out" : "cft__diamond--in"
+                        }`}
+                      />
 
-                  <div className="cft__pv">PV {fmtCurrency(pv)}</div>
-                </div>
-              </div>
+                      <div
+                        className={`cft__amount ${
+                          isOutflow ? "cft__amount--out" : "cft__amount--in"
+                        }`}
+                      >
+                        {fmtCurrency(cashflow.amount)}
+                      </div>
+
+                      <div className="cft__pv">PV {fmtCurrency(pv)}</div>
+
+                      {setCashflows && (
+                        <span className="cft__edit-hint" aria-hidden="true">
+                          Click to edit
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </PopoverAnchor>
+
+                <PopoverContent
+                  align="center"
+                  side="bottom"
+                  collisionPadding={8}
+                  className="sb__menu-content cf-edit"
+                >
+                  <form onSubmit={handleSave} className="cf-edit__form">
+                    <div className="cf-edit__field">
+                      <Label htmlFor={`cf-t-${index}`}>Time (t)</Label>
+                      <Input
+                        id={`cf-t-${index}`}
+                        type="number"
+                        min="0"
+                        step="any"
+                        value={draft.t}
+                        onChange={(e) =>
+                          setDraft((d) => ({ ...d, t: e.target.value }))
+                        }
+                      />
+                    </div>
+
+                    <div className="cf-edit__field">
+                      <Label htmlFor={`cf-amount-${index}`}>Amount</Label>
+                      <Input
+                        id={`cf-amount-${index}`}
+                        type="number"
+                        step="any"
+                        value={draft.amount}
+                        onChange={(e) =>
+                          setDraft((d) => ({ ...d, amount: e.target.value }))
+                        }
+                      />
+                    </div>
+
+                    <div className="cf-edit__actions">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={handleDelete}
+                      >
+                        Delete
+                      </Button>
+                      <Button type="submit">Save</Button>
+                    </div>
+                  </form>
+                </PopoverContent>
+              </Popover>
             );
           })}
         </div>
