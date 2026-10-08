@@ -434,6 +434,34 @@ function App() {
     ],
   };
 
+  const initialInvestmentAmount = Math.abs(
+    Number(cashflows.find((flow) => Number(flow.t) === 0)?.amount) || 0,
+  );
+  const allocatedInvestmentAmount =
+    (initialInvestmentAmount * (sliderValue[0] || 0)) / 100;
+  const remainingInvestmentAmount =
+    initialInvestmentAmount - allocatedInvestmentAmount;
+  const formatInvestmentAmount = (amount) =>
+    new Intl.NumberFormat(undefined, {
+      style: "currency",
+      currency,
+      maximumFractionDigits: 0,
+    }).format(amount);
+
+  const navigateFromCommand = (workspace, targetId) => {
+    setActiveWorkspace(workspace);
+    setCommandOpen(false);
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        document.getElementById(targetId)?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      });
+    });
+  };
+
   useEffect(() => {
     document.documentElement.style.setProperty(
       "--bg-color",
@@ -1164,6 +1192,28 @@ function App() {
                   </div>
                 </div>
 
+                <dl
+                  className="mt-4 grid grid-cols-2 gap-3"
+                  style={{ fontFamily: "'Fredoka', sans-serif" }}
+                >
+                  <div className="rounded-lg border border-emerald-400/30 bg-emerald-400/10 px-3 py-2">
+                    <dt className="text-[10px] font-medium uppercase tracking-wider text-white/60">
+                      Allocated
+                    </dt>
+                    <dd className="mt-1 text-lg font-semibold text-emerald-300">
+                      {formatInvestmentAmount(allocatedInvestmentAmount)}
+                    </dd>
+                  </div>
+                  <div className="rounded-lg border border-white/10 bg-white/5 px-3 py-2">
+                    <dt className="text-[10px] font-medium uppercase tracking-wider text-white/60">
+                      Remaining
+                    </dt>
+                    <dd className="mt-1 text-lg font-semibold text-white">
+                      {formatInvestmentAmount(remainingInvestmentAmount)}
+                    </dd>
+                  </div>
+                </dl>
+
                 <div className="mt-4">
                   <CapitalStudio />
                 </div>
@@ -1258,112 +1308,27 @@ function App() {
 
         <Separator className="my-4 h-px bg-gray-400" />
 
-        <div className="my-4 w-full max-w-xs">
-          <label htmlFor="investment-slider">
-            Investment allocation: {sliderValue[0]}%
-          </label>
-          <Slider
-            id="investment-slider"
-            aria-label="Investment allocation"
-            min={0}
-            max={100}
-            step={1}
-            value={sliderValue}
-            onValueChange={setSliderValue}
-          />
-        </div>
-
-        <Link to="/#capital">Capital planning</Link>
-
-        <Tabs defaultValue="overview" className="my-6">
-          <TabsList aria-label="Scenario sections">
-            <TabsTrigger value="overview">Overview</TabsTrigger>
-            <TabsTrigger value="cash-flow">Cash flow</TabsTrigger>
-            <TabsTrigger value="loan">Loan</TabsTrigger>
-          </TabsList>
-          <TabsContent value="overview">
-            Review your scenario assumptions and investment allocation.
-          </TabsContent>
-          <TabsContent value="cash-flow">
-            {cashflows.length} cash-flow entries in this scenario.
-          </TabsContent>
-          <TabsContent value="loan">
-            Loan principal: ${loan.principal.toLocaleString()} at{" "}
-            {(loan.annualRate * 100).toFixed(2)}% annual interest.
-          </TabsContent>
-        </Tabs>
-
-        <ResizablePanelGroup
-          orientation="horizontal"
-          className="my-4 rounded-md border"
-          style={{ height: "180px" }}
-        >
-          <ResizablePanel defaultSize={50} minSize={25}>
-            <div style={{ padding: "1rem" }}>Scenario overview</div>
-          </ResizablePanel>
-          <ResizableHandle withHandle />
-          <ResizablePanel defaultSize={50} minSize={25}>
-            <div style={{ padding: "1rem" }}>Analysis details</div>
-          </ResizablePanel>
-        </ResizablePanelGroup>
-
-        <div>
-          <Label htmlFor="demo-input">Click this label</Label>
-          <Input id="demo-input" placeholder="The label focuses this input" />
-        </div>
-
-        <Label htmlFor="verification-code">Verification code</Label>
-        <InputOTP
-          id="verification-code"
-          maxLength={6}
-          value={otp}
-          onChange={setOtp}
-          aria-label="One-time password"
-        >
-          <InputOTPGroup>
-            <InputOTPSlot index={0} />
-            <InputOTPSlot index={1} />
-            <InputOTPSlot index={2} />
-            <InputOTPSlot index={3} />
-            <InputOTPSlot index={4} />
-            <InputOTPSlot index={5} />
-          </InputOTPGroup>
-        </InputOTP>
-
-        <p>Code: {otp}</p>
-
-        <Button type="button" disabled={otp.length !== 6} onClick={verifyOtp}>
-          Verify code
-        </Button>
-
-        {otpMessage && <p>{otpMessage}</p>}
-
-        <Progress
-          value={(otp.length / 6) * 100}
-          aria-label="Verification code completion"
-          className="my-2"
-        />
-        <p>{otp.length} of 6 digits entered</p>
-
-        <Image
-          src={InvestmentImage}
-          alt="Investment scenario"
-          width="1024"
-          height="576"
-        />
-
         <CommandDialog open={commandOpen} onOpenChange={setCommandOpen}>
           <CommandInput placeholder="Search actions..." />
           <CommandList>
             <CommandEmpty>No actions found.</CommandEmpty>
             <CommandGroup heading="Actions">
-              <CommandItem onSelect={() => setCommandOpen(false)}>
+              <CommandItem
+                onSelect={() => navigateFromCommand("valuation", "capital")}
+              >
                 Open dashboard
               </CommandItem>
-              <CommandItem onSelect={() => setCommandOpen(false)}>
+              <CommandItem
+                onSelect={() => {
+                  setActiveStudioSection("overview");
+                  navigateFromCommand("studio", "capital-studio-sections");
+                }}
+              >
                 Adjust capital
               </CommandItem>
-              <CommandItem onSelect={() => setCommandOpen(false)}>
+              <CommandItem
+                onSelect={() => navigateFromCommand("loan", "capital")}
+              >
                 View loan chart
               </CommandItem>
             </CommandGroup>
