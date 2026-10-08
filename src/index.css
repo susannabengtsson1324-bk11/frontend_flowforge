@@ -148,6 +148,42 @@
 }
 
 /* ==========================================================================
+  Sidebar menubar: categories (File, View)
+   ========================================================================== */
+
+.sb__menubar--top [role="menuitem"] {
+  font-family: "Hanken Grotesk", sans-serif;
+}
+
+/* Sidebar menubar: dropdowns (portaled, so styled by class) */
+.sb__menu-content {
+  background: #000;
+  opacity: 1;
+  color: #fff;
+  border: 1px solid rgba(245, 245, 240, 0.3);
+  font-family: "Fredoka", sans-serif;
+  z-index: 50;
+}
+
+.sb__menubar--top,
+.sb__menu-content {
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+}
+
+.sb__menu-content [role^="menuitem"],
+.sb__menu-content [role="menuitemcheckbox"],
+.sb__menu-content [role="menuitemradio"] {
+  font-family: "Fredoka", sans-serif;
+}
+
+.sb__menu-content [data-highlighted] {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--accent-color, #00ff66);
+}
+
+/* ==========================================================================
    Sidebar Section
    ========================================================================== */
 /* Fredoka for everything inside the sidebar content */
@@ -967,111 +1003,117 @@ textarea::placeholder {
    8. Dialogs
    ========================================================================== */
 
-.dialog-overlay,
-.ff-alert-overlay {
+/* Dialog shell */
+.dialog-overlay {
   position: fixed;
   inset: 0;
-  z-index: 1000;
-  background: rgb(0 0 0 / 80%);
-}
-
-.dialog-content,
-.ff-alert-content {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  z-index: 1001;
-  width: min(32rem, calc(100% - 2rem));
-  color: var(--text-color);
-  background: var(--surface-color);
-  border: 1px solid var(--accent-color);
-  box-shadow: 0 1rem 3rem rgb(0 0 0 / 50%);
-  transform: translate(-50%, -50%);
+  z-index: 50;
+  background: rgba(0, 0, 0, 0.7);
 }
 
 .dialog-content {
-  padding: 1.5rem;
-  border-radius: 0.5rem;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 51;
+  width: min(92vw, 28rem);
+  max-height: 90vh;
+  padding: 1.25rem;
+  overflow-y: auto;
+  transform: translate(-50%, -50%);
+  color: #fff;
+  background: #111;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 8px;
+  font-family: "Fredoka", sans-serif;
+}
+
+.dialog-content--sm {
+  width: min(92vw, 24rem);
+}
+
+.dialog-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.dialog-title {
+  font-family: "Hanken Grotesk", sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.dialog-description {
+  color: rgb(255 255 255 / 65%);
+  font-size: 0.75rem;
+}
+
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1rem;
 }
 
 .dialog-close {
   position: absolute;
   top: 0.75rem;
   right: 0.75rem;
-  color: #aaa;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  color: #fff;
   background: transparent;
   border: 0;
-  cursor: pointer;
-}
-
-.dialog-header,
-.ff-alert-header {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.dialog-footer,
-.ff-alert-footer {
-  display: flex;
-  gap: 0.5rem;
-  margin-top: 1rem;
-}
-
-.dialog-footer {
-  justify-content: flex-end;
-}
-
-.dialog-title,
-.ff-alert-title {
-  margin: 0;
-  color: var(--accent-color);
-  font-size: 1.1rem;
-  font-weight: 600;
-}
-
-.dialog-description,
-.ff-alert-description {
-  margin: 0;
-  color: var(--muted-color);
-  font-size: 0.9rem;
-  line-height: 1.5;
-}
-
-.ff-alert-content {
-  display: grid;
-  gap: 1rem;
-  padding: 1.5rem;
-  border-radius: 0.5rem;
-}
-
-.ff-alert-footer {
-  flex-direction: column-reverse;
-}
-
-.ff-alert-button {
-  min-height: 2.75rem;
-  padding: 0.625rem 1rem;
-  border: 1px solid var(--accent-color);
   border-radius: 4px;
   cursor: pointer;
 }
 
-.ff-alert-action {
-  color: var(--black);
-  background: var(--accent-color);
+.dialog-close:hover {
+  color: var(--accent-color, #00ff66);
+  background: rgba(255, 255, 255, 0.1);
 }
 
-.ff-alert-cancel {
-  color: var(--text-color);
-  background: transparent;
+/* New scenario form */
+.new-scenario {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
 }
 
-.ff-alert-action:hover:not(:disabled),
-.ff-alert-cancel:hover:not(:disabled) {
-  color: var(--black);
-  background: var(--white);
-  border-color: var(--white);
+.new-scenario__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+}
+
+.new-scenario__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.new-scenario input,
+.new-scenario select {
+  min-height: 2rem;
+  padding: 0.25rem 0.5rem;
+  color: #fff;
+  background: #111;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 4px;
+  font-family: "Fredoka", sans-serif;
+  font-size: 0.75rem;
+  color-scheme: dark;
+}
+
+.new-scenario input:focus-visible,
+.new-scenario select:focus-visible {
+  outline: 2px solid var(--accent-color, #00ff66);
+  outline-offset: 1px;
 }
 
 /* ==========================================================================

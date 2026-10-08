@@ -2,13 +2,6 @@ import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 
-const cn = (...classes) => classes.filter(Boolean).join(" ");
-
-const Dialog = DialogPrimitive.Root;
-const DialogTrigger = DialogPrimitive.Trigger;
-const DialogPortal = DialogPrimitive.Portal;
-const DialogClose = DialogPrimitive.Close;
-
 const DialogOverlay = React.forwardRef(function DialogOverlay(
   { className, ...props },
   ref,
@@ -22,8 +15,15 @@ const DialogOverlay = React.forwardRef(function DialogOverlay(
   );
 });
 
+const cn = (...classes) => classes.filter(Boolean).join(" ");
+
+const Dialog = DialogPrimitive.Root;
+const DialogTrigger = DialogPrimitive.Trigger;
+const DialogPortal = DialogPrimitive.Portal;
+const DialogClose = DialogPrimitive.Close;
+
 const DialogContent = React.forwardRef(function DialogContent(
-  { className, children, ...props },
+  { className, children, size = "md", ...props },
   ref,
 ) {
   return (
@@ -31,7 +31,7 @@ const DialogContent = React.forwardRef(function DialogContent(
       <DialogOverlay />
       <DialogPrimitive.Content
         ref={ref}
-        className={cn("dialog-content", className)}
+        className={cn("dialog-content", `dialog-content--${size}`, className)}
         {...props}
       >
         {children}

@@ -92,12 +92,12 @@ import {
 } from "./components/UI/command.jsx";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "./components/UI/dialog.jsx";
 import {
   Drawer,
@@ -210,7 +210,7 @@ import {
   SidebarProvider,
   SidebarSeparator,
   SidebarTrigger,
-} from "./components/UI/sidebar.jsx";
+} from "./components/UI/sb_menubar--top.jsx";
 import {
   Collapsible,
   CollapsibleContent,
@@ -294,6 +294,24 @@ function App() {
   const [selectedLoan, setSelectedLoan] = useState(
     () => LOAN_SCENARIOS[0] ?? null,
   );
+
+  const [newScenarioOpen, setNewScenarioOpen] = useState(false);
+  const [newScenario, setNewScenario] = useState({
+    name: "",
+    currency: "SEK",
+    periodFrom: "",
+    periodTo: "",
+  });
+
+  const handleCreateScenario = (event) => {
+    event.preventDefault();
+    if (!newScenario.name.trim()) return;
+
+    console.log("Scenario created", newScenario);
+    setCurrency(newScenario.currency);
+    setNewScenarioOpen(false);
+    setNewScenario({ name: "", currency: "SEK", periodFrom: "", periodTo: "" });
+  };
 
   const [cashflows, setCashflows] = useState([
     { t: 0, amount: -10000 },
@@ -667,6 +685,59 @@ function App() {
       <Toaster />
 
       <Sidebar collapsible="icon">
+        <Menubar
+          aria-label="Application menu"
+          className="sb__menubar sb__menubar--top"
+        >
+          <MenubarMenu>
+            <MenubarTrigger>File</MenubarTrigger>
+            <MenubarContent className="sb__menu-content">
+              <MenubarLabel>Scenario</MenubarLabel>
+              <MenubarItem onSelect={() => setNewScenarioOpen(true)}>
+                New scenario <MenubarShortcut>Ctrl+N</MenubarShortcut>
+              </MenubarItem>
+              <MenubarItem onSelect={handleSaveScenario}>
+                Save scenario <MenubarShortcut>Ctrl+S</MenubarShortcut>
+              </MenubarItem>
+              <MenubarSeparator />
+              <MenubarSub>
+                <MenubarSubTrigger>Export</MenubarSubTrigger>
+                <MenubarSubContent className="sb__menu-content">
+                  <MenubarItem onSelect={() => console.log("Exported CSV")}>
+                    CSV
+                  </MenubarItem>
+                  <MenubarItem onSelect={() => console.log("Exported PDF")}>
+                    PDF
+                  </MenubarItem>
+                </MenubarSubContent>
+              </MenubarSub>
+            </MenubarContent>
+          </MenubarMenu>
+
+          <MenubarMenu>
+            <MenubarTrigger>View</MenubarTrigger>
+            <MenubarContent className="sb__menu-content">
+              <MenubarCheckboxItem
+                checked={showGrid}
+                onCheckedChange={setShowGrid}
+              >
+                Show grid
+              </MenubarCheckboxItem>
+              <MenubarSeparator />
+              <MenubarLabel>Density</MenubarLabel>
+              <MenubarRadioGroup
+                value={viewDensity}
+                onValueChange={setViewDensity}
+              >
+                <MenubarRadioItem value="comfortable">
+                  Comfortable
+                </MenubarRadioItem>
+                <MenubarRadioItem value="compact">Compact</MenubarRadioItem>
+              </MenubarRadioGroup>
+            </MenubarContent>
+          </MenubarMenu>
+        </Menubar>
+
         <SidebarHeader className="flex-row items-center gap-1 px-2">
           <SidebarTrigger className="h-6 w-6 rounded-md border border-white" />
           <img
@@ -972,22 +1043,87 @@ function App() {
           </div>
         </Tabs>
 
-        <Dialog>
-          <DialogTrigger asChild>
-            <Button variant="outline" type="button">
-              Open dialog
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>FlowForge dialog</DialogTitle>
-              <DialogDescription>
-                This dialog component is now available in the app.
-              </DialogDescription>
-            </DialogHeader>
-            <DialogFooter>
-              <Button type="button">Continue</Button>
-            </DialogFooter>
+        <Dialog open={newScenarioOpen} onOpenChange={setNewScenarioOpen}>
+          <DialogContent size="sm">
+            <form onSubmit={handleCreateScenario} className="new-scenario">
+              <DialogHeader>
+                <DialogTitle>New scenario</DialogTitle>
+                <DialogDescription>
+                  Name your scenario and choose its currency and period.
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="new-scenario__field">
+                <Label htmlFor="scenario-name">Name</Label>
+                <Input
+                  id="scenario-name"
+                  value={newScenario.name}
+                  placeholder="e.g. Capital Planning 2027"
+                  required
+                  onChange={(event) =>
+                    setNewScenario((s) => ({ ...s, name: event.target.value }))
+                  }
+                />
+              </div>
+
+              <div className="new-scenario__field">
+                <Label htmlFor="scenario-currency">Currency</Label>
+                <select
+                  id="scenario-currency"
+                  value={newScenario.currency}
+                  onChange={(event) =>
+                    setNewScenario((s) => ({
+                      ...s,
+                      currency: event.target.value,
+                    }))
+                  }
+                >
+                  <option value="SEK">SEK</option>
+                  <option value="USD">USD</option>
+                  <option value="EUR">EUR</option>
+                </select>
+              </div>
+
+              <div className="new-scenario__field">
+                <Label htmlFor="scenario-from">Period</Label>
+                <div className="new-scenario__row">
+                  <Input
+                    id="scenario-from"
+                    type="date"
+                    aria-label="Period start"
+                    value={newScenario.periodFrom}
+                    onChange={(event) =>
+                      setNewScenario((s) => ({
+                        ...s,
+                        periodFrom: event.target.value,
+                      }))
+                    }
+                  />
+                  <Input
+                    id="scenario-to"
+                    type="date"
+                    aria-label="Period end"
+                    min={newScenario.periodFrom}
+                    value={newScenario.periodTo}
+                    onChange={(event) =>
+                      setNewScenario((s) => ({
+                        ...s,
+                        periodTo: event.target.value,
+                      }))
+                    }
+                  />
+                </div>
+              </div>
+
+              <DialogFooter>
+                <DialogClose asChild>
+                  <Button type="button" variant="outline">
+                    Cancel
+                  </Button>
+                </DialogClose>
+                <Button type="submit">Create scenario</Button>
+              </DialogFooter>
+            </form>
           </DialogContent>
         </Dialog>
 
@@ -1099,9 +1235,9 @@ function App() {
         <Menubar aria-label="Application menu">
           <MenubarMenu>
             <MenubarTrigger>File</MenubarTrigger>
-            <MenubarContent>
+            <MenubarContent className="sb__menu-content">
               <MenubarLabel>Scenario</MenubarLabel>
-              <MenubarItem onSelect={() => console.log("New scenario")}>
+              <MenubarItem onSelect={() => setNewScenarioOpen(true)}>
                 New scenario <MenubarShortcut>Ctrl+N</MenubarShortcut>
               </MenubarItem>
               <MenubarItem onSelect={handleSaveScenario}>
@@ -1110,7 +1246,7 @@ function App() {
               <MenubarSeparator />
               <MenubarSub>
                 <MenubarSubTrigger>Export</MenubarSubTrigger>
-                <MenubarSubContent>
+                <MenubarSubContent className="sb__menu-content">
                   <MenubarItem onSelect={() => console.log("Exported CSV")}>
                     CSV
                   </MenubarItem>
@@ -1124,7 +1260,7 @@ function App() {
 
           <MenubarMenu>
             <MenubarTrigger>View</MenubarTrigger>
-            <MenubarContent>
+            <MenubarContent className="sb__menu-content">
               <MenubarCheckboxItem
                 checked={showGrid}
                 onCheckedChange={setShowGrid}
