@@ -277,10 +277,12 @@ function App() {
   const [sliderValue, setSliderValue] = useState([50]);
   const [activeScenarioKey, setActiveScenarioKey] = useState("corporate-ma");
   const [showNpvAlerts, setShowNpvAlerts] = useState(true);
+
   const [activeWorkspace, setActiveWorkspace] = useState("loan");
   const [language, setLanguage] = useState("en");
   const [currency, setCurrency] = useState("SEK");
   const [period, setPeriod] = useState({ start: null, end: null });
+  const [activeStudioSection, setActiveStudioSection] = useState("overview");
   const [params, setParams] = useState({
     discountRate: 0.05,
     taxRate: 0.25,
@@ -442,6 +444,15 @@ function App() {
       theme === "dark" ? "#00ff66" : "#003300",
     );
   }, [theme]);
+
+  useEffect(() => {
+    if (activeWorkspace === "studio" && activeStudioSection === "overview") {
+      document.getElementById("capital-studio-sections")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
+  }, [activeWorkspace, activeStudioSection]);
 
   useEffect(() => {
     const green = Math.min(255, 100 + Number(accent));
@@ -795,7 +806,14 @@ function App() {
               </SidebarSection>
 
               <SidebarSection title="Scenarios">
-                <a className="sb__link" href="#capital">
+                <a
+                  className="sb__link"
+                  href="#capital-studio-sections"
+                  onClick={() => {
+                    setActiveWorkspace("studio");
+                    setActiveStudioSection("overview");
+                  }}
+                >
                   Capital Planning
                 </a>
                 <a className="sb__link" href="#cash-flow">
@@ -965,97 +983,194 @@ function App() {
           compounding={isContinuous ? Infinity : periodsPerYear}
         />
 
-        <Tabs
-          value={activeWorkspace}
-          onValueChange={setActiveWorkspace}
-          className="my-4 w-full min-w-0"
-        >
-          <div className="w-full min-w-0 rounded-xl border border-border glass p-3 shadow-soft">
-            <TabsList
-              aria-label="Financial workspaces"
-              className="flex h-auto w-full flex-wrap justify-start gap-2 rounded-lg bg-transparent p-0"
-            >
-              {[
-                { value: "valuation", label: "Valuation Lab" },
-                { value: "loan", label: "Loan Workbench" },
-                { value: "studio", label: "Capital Studio" },
-              ].map(({ value, label }) => (
-                <TabsTrigger
-                  key={value}
-                  value={value}
-                  className={`utility-rail__scenario h-9 shrink-0 rounded border px-3 text-[10px] font-medium transition-colors ${
-                    activeWorkspace === value
-                      ? "utility-rail__scenario--active"
-                      : ""
-                  }`}
+        <div id="capital">
+          <Tabs
+            value={activeWorkspace}
+            onValueChange={setActiveWorkspace}
+            className="my-4 w-full min-w-0"
+          >
+            <div className="w-full min-w-0 rounded-xl border border-border glass p-3 shadow-soft">
+              <TabsList
+                aria-label="Financial workspaces"
+                className="flex h-auto w-full flex-wrap justify-start gap-2 rounded-lg bg-transparent p-0"
+              >
+                {[
+                  { value: "valuation", label: "Valuation Lab" },
+                  { value: "loan", label: "Loan Workbench" },
+                  { value: "studio", label: "Capital Studio" },
+                ].map(({ value, label }) => (
+                  <TabsTrigger
+                    key={value}
+                    value={value}
+                    className={`utility-rail__scenario h-9 shrink-0 rounded border px-3 text-[10px] font-medium transition-colors ${
+                      activeWorkspace === value
+                        ? "utility-rail__scenario--active"
+                        : ""
+                    }`}
+                  >
+                    {label}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+
+              <TabsContent value="valuation" className="mt-4">
+                <GoldCurrencyStrip
+                  gold={gold}
+                  amount={10000}
+                  currencyCode="SEK"
+                />
+
+                <div className="mt-4 space-y-4">
+                  <NpvAlertStrip />
+                  <CashFlowTimeline
+                    cashflows={cashflows}
+                    setCashflows={setCashflows}
+                    rate={annualRate}
+                    compounding={params.compounding}
+                    maxT={Math.max(
+                      10,
+                      ...cashflows.map((flow) => Number(flow.t) || 0),
+                    )}
+                  />
+                  <ValuationMatrix
+                    cashflows={cashflows}
+                    params={params}
+                    annuity={{ n: 20, pmt: 5000, growth: 0.02 }}
+                  />
+                  <SpreadsheetGrid
+                    cashflows={cashflows}
+                    setCashflows={setCashflows}
+                    params={params}
+                    marketRates={{
+                      apr: annualRate,
+                      compoundingPerYear: periodsPerYear,
+                    }}
+                  />
+                </div>
+              </TabsContent>
+
+              <TabsContent value="loan" className="mt-4">
+                <GoldCurrencyStrip
+                  gold={gold}
+                  amount={10000}
+                  currencyCode="SEK"
+                />
+
+                <div className="mt-4">
+                  <LoanWorkbench
+                    loan={selectedLoan}
+                    onLoanChange={setSelectedLoan}
+                  />
+                </div>
+              </TabsContent>
+
+              <TabsContent value="studio" className="mt-4">
+                <GoldCurrencyStrip
+                  gold={gold}
+                  amount={10000}
+                  currencyCode="SEK"
+                />
+
+                <Tabs
+                  id="capital-studio-sections"
+                  value={activeStudioSection}
+                  onValueChange={setActiveStudioSection}
+                  className="my-4 w-full min-w-0"
+                  style={{ scrollMarginTop: "1rem" }}
                 >
-                  {label}
-                </TabsTrigger>
-              ))}
-            </TabsList>
+                  <div className="w-full min-w-0 rounded-xl border border-border glass p-3 shadow-soft">
+                    <TabsList
+                      aria-label="Scenario sections"
+                      className="flex h-auto w-full flex-wrap justify-start gap-2 rounded-lg bg-transparent p-0"
+                    >
+                      {[
+                        { value: "overview", label: "Overview" },
+                        { value: "cash-flow", label: "Cash flow" },
+                        { value: "loan", label: "Loan" },
+                      ].map(({ value, label }) => (
+                        <TabsTrigger
+                          key={value}
+                          value={value}
+                          className={`utility-rail__scenario h-9 shrink-0 rounded border px-3 text-[10px] font-medium transition-colors ${
+                            activeStudioSection === value
+                              ? "utility-rail__scenario--active"
+                              : ""
+                          }`}
+                        >
+                          {label}
+                        </TabsTrigger>
+                      ))}
+                    </TabsList>
 
-            <TabsContent value="valuation" className="mt-4">
-              <GoldCurrencyStrip
-                gold={gold}
-                amount={10000}
-                currencyCode="SEK"
-              />
-              <div className="mt-4 space-y-4">
-                <NpvAlertStrip />
-                <CashFlowTimeline
-                  cashflows={cashflows}
-                  setCashflows={setCashflows}
-                  rate={annualRate}
-                  compounding={params.compounding}
-                  maxT={Math.max(
-                    10,
-                    ...cashflows.map((flow) => Number(flow.t) || 0),
-                  )}
-                />
-                <ValuationMatrix
-                  cashflows={cashflows}
-                  params={params}
-                  annuity={{ n: 20, pmt: 5000, growth: 0.02 }}
-                />
-                <SpreadsheetGrid
-                  cashflows={cashflows}
-                  setCashflows={setCashflows}
-                  params={params}
-                  marketRates={{
-                    apr: annualRate,
-                    compoundingPerYear: periodsPerYear,
-                  }}
-                />
-              </div>
-            </TabsContent>
+                    <TabsContent
+                      value="overview"
+                      className="mt-4 text-xs text-muted-foreground"
+                    >
+                      Review your scenario assumptions and investment
+                      allocation.
+                    </TabsContent>
+                    <TabsContent
+                      value="cash-flow"
+                      className="mt-4 text-xs text-muted-foreground"
+                    >
+                      {cashflows.length} cash-flow entries in this scenario.
+                    </TabsContent>
+                    <TabsContent
+                      value="loan"
+                      className="mt-4 text-xs text-muted-foreground"
+                    >
+                      Loan principal: ${loan.principal.toLocaleString()} at{" "}
+                      {(loan.annualRate * 100).toFixed(2)}% annual interest.
+                    </TabsContent>
+                  </div>
+                </Tabs>
 
-            <TabsContent value="loan" className="mt-4">
-              <GoldCurrencyStrip
-                gold={gold}
-                amount={10000}
-                currencyCode="SEK"
-              />
+                <div
+                  className="my-5 w-full max-w-md rounded-xl border border-white/10 bg-black/40 p-4 shadow-lg"
+                  style={{ fontFamily: "'Fredoka', sans-serif" }}
+                >
+                  <div className="mb-3 flex items-center justify-between gap-3">
+                    <label
+                      htmlFor="investment-slider"
+                      className="text-sm font-medium text-white"
+                    >
+                      Investment allocation
+                    </label>
+                    <output
+                      htmlFor="investment-slider"
+                      className="rounded-md border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-1 text-sm font-semibold text-emerald-300"
+                    >
+                      {sliderValue[0]}%
+                    </output>
+                  </div>
 
-              <div className="mt-4">
-                <LoanWorkbench
-                  loan={selectedLoan}
-                  onLoanChange={setSelectedLoan}
-                />
-              </div>
-            </TabsContent>
+                  <Slider
+                    id="investment-slider"
+                    aria-label="Investment allocation"
+                    min={0}
+                    max={100}
+                    step={1}
+                    value={sliderValue}
+                    onValueChange={setSliderValue}
+                    className="py-2"
+                    trackClassName="h-2 bg-white/10"
+                    rangeClassName="bg-gradient-to-r from-emerald-500 via-green-400 to-lime-300"
+                    thumbClassName="h-5 w-5 border-2 border-emerald-300 bg-gradient-to-br from-white to-emerald-200 shadow-[0_0_12px_rgba(52,211,153,0.65)] focus-visible:ring-2 focus-visible:ring-emerald-300"
+                  />
 
-            <TabsContent value="studio" className="mt-4">
-              <GoldCurrencyStrip
-                gold={gold}
-                amount={10000}
-                currencyCode="SEK"
-              />
-              <div className="mt-4">
-                <CapitalStudio />
-              </div>
-            </TabsContent>
-          </div>
-        </Tabs>
+                  <div className="mt-2 flex justify-between text-[10px] text-white/50">
+                    <span>0%</span>
+                    <span>100%</span>
+                  </div>
+                </div>
+
+                <div className="mt-4">
+                  <CapitalStudio />
+                </div>
+              </TabsContent>
+            </div>
+          </Tabs>
+        </div>
 
         <Dialog open={newScenarioOpen} onOpenChange={setNewScenarioOpen}>
           <DialogContent size="sm">
@@ -1142,50 +1257,6 @@ function App() {
         </Dialog>
 
         <Separator className="my-4 h-px bg-gray-400" />
-
-        <div className="my-4 flex items-center gap-2">
-          <Switch
-            id="show-grid"
-            checked={showGrid}
-            onCheckedChange={setShowGrid}
-          />
-          <Label htmlFor="show-grid">Show grid</Label>
-        </div>
-
-        <fieldset>
-          <legend>Display density</legend>
-          <RadioGroup
-            value={viewDensity}
-            onValueChange={setViewDensity}
-            aria-label="Display density"
-          >
-            <div>
-              <RadioGroupItem value="comfortable" id="density-comfortable" />
-              <label htmlFor="density-comfortable">Comfortable</label>
-            </div>
-            <div>
-              <RadioGroupItem value="compact" id="density-compact" />
-              <label htmlFor="density-compact">Compact</label>
-            </div>
-          </RadioGroup>
-        </fieldset>
-
-        <div className="my-4 w-full max-w-xs">
-          <label htmlFor="compounding-frequency">Compounding frequency</label>
-          <Select
-            value={compoundingFrequency}
-            onValueChange={setCompoundingFrequency}
-          >
-            <SelectTrigger id="compounding-frequency">
-              <SelectValue placeholder="Select frequency" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="annual">Annual</SelectItem>
-              <SelectItem value="quarterly">Quarterly</SelectItem>
-              <SelectItem value="monthly">Monthly</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
 
         <div className="my-4 w-full max-w-xs">
           <label htmlFor="investment-slider">
