@@ -17,7 +17,6 @@ import { Progress } from "./components/UI/progress.jsx";
 import { RadioGroup, RadioGroupItem } from "./components/UI/radiogroup.jsx";
 import { ResponsiveImage } from "./components/UI/responsive-image.jsx";
 import { Image } from "./components/UI/Image.jsx";
-import { ScrollArea } from "./components/UI/scrollarea.jsx";
 import { Separator } from "./components/UI/seperator.jsx";
 import { Slider } from "./components/UI/slider.jsx";
 import { Switch } from "./components/UI/switch.jsx";
@@ -224,7 +223,6 @@ import ScrollToTop from "./components/ScrollToTop.jsx";
 import SpreadsheetGrid from "./components/SpreadsheetGrid.jsx";
 import UtilityRail from "./components/UtilityRail.jsx";
 import ValuationMatrix from "./components/ValuationMatrix.jsx";
-import Home from "./pages/Home.jsx";
 import Register from "./pages/Register.jsx";
 import ResetPassword from "./pages/ResetPassword.jsx";
 import ForgotPassword from "./pages/ForgotPassword.jsx";
@@ -355,7 +353,6 @@ function App() {
     console.log("Submitted:", values);
   };
 
-  const isHomePage = pathname === "/home";
   const isDashboardPage = pathname === "/";
   const isLoginPage = pathname === "/login";
   const isRegisterPage = pathname === "/register";
@@ -460,9 +457,6 @@ function App() {
       `${titleSize}px`,
     );
   }, [titleSize]);
-
-  if (isOAuthConsent) return <OAuthConsent />;
-  if (isHomePage) return <Home />;
 
   if (isRegisterPage) {
     return (
@@ -720,6 +714,7 @@ function App() {
               <MenubarCheckboxItem
                 checked={showGrid}
                 onCheckedChange={setShowGrid}
+                onSelect={(event) => event.preventDefault()}
               >
                 Show grid
               </MenubarCheckboxItem>
@@ -729,10 +724,18 @@ function App() {
                 value={viewDensity}
                 onValueChange={setViewDensity}
               >
-                <MenubarRadioItem value="comfortable">
+                <MenubarRadioItem
+                  value="comfortable"
+                  onSelect={(event) => event.preventDefault()}
+                >
                   Comfortable
                 </MenubarRadioItem>
-                <MenubarRadioItem value="compact">Compact</MenubarRadioItem>
+                <MenubarRadioItem
+                  value="compact"
+                  onSelect={(event) => event.preventDefault()}
+                >
+                  Compact
+                </MenubarRadioItem>
               </MenubarRadioGroup>
             </MenubarContent>
           </MenubarMenu>
@@ -838,6 +841,17 @@ function App() {
 
         <SidebarFooter>
           <SidebarSeparator />
+          <Breadcrumb className="sb__breadcrumb">
+            <BreadcrumbList>
+              <BreadcrumbItem>
+                <BreadcrumbLink href="/">Login</BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                <BreadcrumbPage>Dashboard</BreadcrumbPage>
+              </BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumb>
           <span>FlowForge dashboard</span>
         </SidebarFooter>
       </Sidebar>
@@ -1127,149 +1141,7 @@ function App() {
           </DialogContent>
         </Dialog>
 
-        <Breadcrumb style={{ margin: "0.75rem 0" }}>
-          <BreadcrumbList>
-            <BreadcrumbItem>
-              <BreadcrumbLink href="/">Login</BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbPage>Dashboard</BreadcrumbPage>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
-
-        <Link to="/home">Home page</Link>
-
         <Separator className="my-4 h-px bg-gray-400" />
-
-        <ScrollArea
-          className="my-4 h-40 w-full max-w-md rounded-md border p-4"
-          aria-label="Recent scenario activity"
-        >
-          <h2 className="mb-3 font-semibold">Recent activity</h2>
-          <ul className="space-y-3">
-            <li>Capital assumptions updated</li>
-            <li>Cash flow forecast recalculated</li>
-            <li>Loan balance chart refreshed</li>
-            <li>Scenario saved</li>
-            <li>Investment return reviewed</li>
-            <li>Annual interest rate changed</li>
-            <li>New scenario created</li>
-          </ul>
-        </ScrollArea>
-
-        <div
-          className="calendar-trigger-wrap"
-          onMouseEnter={() => setCalendarHovered(true)}
-          onMouseLeave={() => setCalendarHovered(false)}
-        >
-          <button
-            type="button"
-            className="calendar-trigger"
-            aria-label={
-              selectedDate
-                ? `Selected date: ${selectedDate.toLocaleDateString()}`
-                : "Choose a date"
-            }
-            aria-expanded={calendarOpen}
-            onFocus={() => setCalendarHovered(true)}
-            onBlur={() => setCalendarHovered(false)}
-            onClick={() => setCalendarOpen((open) => !open)}
-          >
-            <img
-              src={CalendarButtonImage}
-              alt=""
-              aria-hidden="true"
-              style={{
-                display: "block",
-                width: "15px",
-                height: "15px",
-                padding: "2px",
-                backgroundColor: "#fff",
-                boxSizing: "content-box",
-                objectFit: "contain",
-                outline: "3px solid #66ff11",
-                borderRadius: "30%",
-              }}
-            />
-          </button>
-
-          {calendarHovered && (
-            <span
-              id="calendar-tooltip"
-              role="tooltip"
-              style={{
-                position: "absolute",
-                top: "calc(100% + 6px)",
-                left: "calc(50% + 20px)",
-                transform: "translateX(-50%)",
-                pointerEvents: "none",
-                padding: "4px 8px",
-                borderRadius: "4px",
-                backgroundColor: "#222",
-                color: "#00ff66",
-                fontSize: "9px",
-                whiteSpace: "nowrap",
-                zIndex: 10,
-              }}
-            >
-              {selectedDate
-                ? selectedDate.toLocaleDateString()
-                : "Choose a date"}
-            </span>
-          )}
-        </div>
-
-        <Menubar aria-label="Application menu">
-          <MenubarMenu>
-            <MenubarTrigger>File</MenubarTrigger>
-            <MenubarContent className="sb__menu-content">
-              <MenubarLabel>Scenario</MenubarLabel>
-              <MenubarItem onSelect={() => setNewScenarioOpen(true)}>
-                New scenario <MenubarShortcut>Ctrl+N</MenubarShortcut>
-              </MenubarItem>
-              <MenubarItem onSelect={handleSaveScenario}>
-                Save scenario <MenubarShortcut>Ctrl+S</MenubarShortcut>
-              </MenubarItem>
-              <MenubarSeparator />
-              <MenubarSub>
-                <MenubarSubTrigger>Export</MenubarSubTrigger>
-                <MenubarSubContent className="sb__menu-content">
-                  <MenubarItem onSelect={() => console.log("Exported CSV")}>
-                    CSV
-                  </MenubarItem>
-                  <MenubarItem onSelect={() => console.log("Exported PDF")}>
-                    PDF
-                  </MenubarItem>
-                </MenubarSubContent>
-              </MenubarSub>
-            </MenubarContent>
-          </MenubarMenu>
-
-          <MenubarMenu>
-            <MenubarTrigger>View</MenubarTrigger>
-            <MenubarContent className="sb__menu-content">
-              <MenubarCheckboxItem
-                checked={showGrid}
-                onCheckedChange={setShowGrid}
-              >
-                Show grid
-              </MenubarCheckboxItem>
-              <MenubarSeparator />
-              <MenubarLabel>Density</MenubarLabel>
-              <MenubarRadioGroup
-                value={viewDensity}
-                onValueChange={setViewDensity}
-              >
-                <MenubarRadioItem value="comfortable">
-                  Comfortable
-                </MenubarRadioItem>
-                <MenubarRadioItem value="compact">Compact</MenubarRadioItem>
-              </MenubarRadioGroup>
-            </MenubarContent>
-          </MenubarMenu>
-        </Menubar>
 
         <div className="my-4 flex items-center gap-2">
           <Switch

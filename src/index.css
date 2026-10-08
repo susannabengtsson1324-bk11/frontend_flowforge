@@ -151,23 +151,22 @@
   Sidebar menubar: categories (File, View)
    ========================================================================== */
 
+/* Sidebar menubar: File and View */
 .sb__menubar--top {
   display: flex;
   width: 100%;
   height: auto;
-  margin: 0;
+  margin: 0 0 1rem;
   padding: 0.25rem 0.5rem;
   gap: 0.25rem;
   background: transparent;
   border: 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+  border-bottom: 1px solid rgb(255 255 255 / 18%);
   border-radius: 0;
   outline: 0;
   box-shadow: none;
-  margin-bottom: 1rem;
 }
 
-/* Categories (File, View) */
 .sb__menubar--top [role="menuitem"] {
   min-height: 2rem;
   padding: 0 0.5rem;
@@ -180,29 +179,123 @@
     color 0.15s ease;
 }
 
-/* Hover / open */
+/* Dropdown hover and keyboard-highlight state */
+.sb__menu-content [role^="menuitem"]:hover,
+.sb__menu-content [role^="menuitem"]:focus,
+.sb__menu-content [role^="menuitem"][data-highlighted] {
+  color: var(--accent-color, #00ff66);
+  background: rgb(255 255 255 / 10%);
+  outline: none;
+}
+
+/* Menubar trigger hover and open state */
 .sb__menubar--top [role="menuitem"]:hover,
 .sb__menubar--top [role="menuitem"]:focus-visible,
 .sb__menubar--top [role="menuitem"][data-state="open"] {
   color: var(--accent-color, #00ff66);
-  background: rgba(255, 255, 255, 0.1);
+  background: rgb(255 255 255 / 10%);
   outline: 0;
 }
 
-/* Dropdowns (portaled, so styled by class) */
+/* Dropdown appearance */
 .sb__menu-content {
-  background: #000;
-  opacity: 1;
+  z-index: 50;
+  min-width: 12rem;
   color: #fff;
+  background: #000;
   border: 0;
   outline: 0;
   box-shadow: none;
   font-family: "Fredoka", sans-serif;
-  z-index: 50;
 }
 
-.sb__menu-content [role^="menuitem"] {
-  font-family: "Fredoka", sans-serif;
+/* Reserve space for checkbox and radio indicators */
+.sb__menu-content [role="menuitemcheckbox"],
+.sb__menu-content [role="menuitemradio"] {
+  position: relative;
+  padding-left: 2rem;
+}
+
+/* Show grid checkbox */
+.sb__menu-content [role="menuitemcheckbox"] svg {
+  display: none;
+}
+
+.sb__menu-content [role="menuitemcheckbox"]::before {
+  position: absolute;
+  top: 50%;
+  left: 0.65rem;
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 1px solid rgb(255 255 255 / 65%);
+  border-radius: 3px;
+  content: "";
+  transform: translateY(-50%);
+}
+
+.sb__menu-content [role="menuitemcheckbox"]::after {
+  position: absolute;
+  top: 50%;
+  left: 0.92rem;
+  display: none;
+  width: 0.3rem;
+  height: 0.5rem;
+  border-right: 2px solid #000;
+  border-bottom: 2px solid #000;
+  content: "";
+  transform: translateY(-62%) rotate(45deg);
+}
+
+.sb__menu-content [role="menuitemcheckbox"][aria-checked="true"]::before {
+  border-color: var(--accent-color, #00ff66);
+  background: var(--accent-color, #00ff66);
+}
+
+.sb__menu-content [role="menuitemcheckbox"][aria-checked="true"]::after {
+  display: block;
+}
+
+/* Comfortable / Compact radio indicators */
+.sb__menu-content [role="menuitemradio"] svg {
+  display: none;
+}
+
+.sb__menu-content [role="menuitemradio"]::before {
+  position: absolute;
+  top: 50%;
+  left: 0.65rem;
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 1px solid rgb(255 255 255 / 65%);
+  border-radius: 50%;
+  content: "";
+  transform: translateY(-50%);
+}
+
+.sb__menu-content [role="menuitemradio"]::after {
+  position: absolute;
+  top: 50%;
+  left: 0.91rem;
+  display: none;
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: var(--accent-color, #00ff66);
+  content: "";
+  transform: translateY(-50%);
+}
+
+.sb__menu-content [role="menuitemradio"][aria-checked="true"]::before {
+  border-color: var(--accent-color, #00ff66);
+}
+
+.sb__menu-content [role="menuitemradio"][aria-checked="true"]::after {
+  display: block;
+}
+
+/* Hide breadcrumb when the sidebar is collapsed */
+[data-slot="sidebar"][data-collapsed="true"] .sb__breadcrumb {
+  display: none;
 }
 
 /* ==========================================================================
@@ -436,6 +529,21 @@
   outline: 2px solid var(--accent-color, #00ff66);
   outline-offset: 2px;
 }
+
+.sb__breadcrumb {
+  padding: 0.25rem 0.5rem;
+  font-family: "Fredoka", sans-serif;
+}
+
+.sb__breadcrumb a:hover {
+  color: #00ff66;
+}
+
+/* Hide when the sidebar is collapsed to icons */
+[data-collapsible="icon"] .sb__breadcrumb {
+  display: none;
+}
+
 /* ==========================================================================
    2. Base styles and reset
    ========================================================================== */
