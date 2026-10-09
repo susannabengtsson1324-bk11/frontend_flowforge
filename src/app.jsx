@@ -217,6 +217,7 @@ import TypographyDemo from "./components/typographydemo.jsx";
 import SidebarSection from "./components/SidebarSection.jsx";
 import SidebarCalendar from "./components/SidebarCalender.jsx";
 
+
 import Logotype from "./assets/FlowForge-1.svg";
 import ProfileMini from "./assets/Logotype-6.svg";
 import CalendarButtonImage from "./assets/calender-button.png";
