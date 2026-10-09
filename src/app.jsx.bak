@@ -1,0 +1,1640 @@
+import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import { Toaster, toast } from "sonner";
+
+import { mockUser } from "./mockUser.js";
+import { exportCSV, exportJSON } from "./lib/excelExports.js";
+import { resetPassword } from "./lib/authApi.js";
+
+import { AspectRatio } from "./components/UI/AspectRatio.jsx";
+import { Button } from "./components/UI/button.jsx";
+import { Checkbox } from "./components/UI/checkbox.jsx";
+import { Input } from "./components/UI/input.jsx";
+import { Label } from "./components/UI/label.jsx";
+import { Progress } from "./components/UI/progress.jsx";
+import { RadioGroup, RadioGroupItem } from "./components/UI/radiogroup.jsx";
+import { ResponsiveImage } from "./components/UI/responsive-image.jsx";
+import { Image } from "./components/UI/Image.jsx";
+import { Separator } from "./components/UI/seperator.jsx";
+import { Slider } from "./components/UI/slider.jsx";
+import { Switch } from "./components/UI/switch.jsx";
+import { Textarea } from "./components/UI/textarea.jsx";
+import { LOAN_SCENARIOS } from "./lib/mockData.js";
+
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+  Menu,
+  MenuDivider,
+  MenuGroup,
+  MenuItem,
+} from "./components/UI/Menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "./components/UI/alertbox.jsx";
+
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "./components/UI/breadcrumbs.jsx";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "./components/UI/card.jsx";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "./components/UI/carousel.jsx";
+import {
+  ContextMenu,
+  ContextMenuCheckboxItem,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuLabel,
+  ContextMenuSeparator,
+  ContextMenuTrigger,
+} from "./components/UI/context-menue.jsx";
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+} from "./components/UI/chart.jsx";
+import {
+  Command,
+  CommandInput,
+  CommandList,
+  CommandEmpty,
+  CommandGroup,
+  CommandItem,
+} from "./components/UI/command.jsx";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "./components/UI/dialog.jsx";
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "./components/UI/form.jsx";
+
+import {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSlot,
+} from "./components/UI/input-otp.jsx";
+import {
+  Menubar,
+  MenubarCheckboxItem,
+  MenubarContent,
+  MenubarItem,
+  MenubarLabel,
+  MenubarMenu,
+  MenubarRadioGroup,
+  MenubarRadioItem,
+  MenubarSeparator,
+  MenubarShortcut,
+  MenubarSub,
+  MenubarSubContent,
+  MenubarSubTrigger,
+  MenubarTrigger,
+} from "./components/UI/menue-bar.jsx";
+
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "./components/UI/popover.jsx";
+import {
+  ResizableHandle,
+  ResizablePanel,
+  ResizablePanelGroup,
+} from "./components/UI/resizable.jsx";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "./components/UI/select.jsx";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "./components/UI/sheet.jsx";
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "./components/UI/table.jsx";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "./components/UI/tabs.jsx";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarSeparator,
+  SidebarTrigger,
+} from "./components/UI/sb_menubar--top.jsx";
+
+import MobileBottomBar from "./components/MobileBottomBar.jsx";
+import NpvAlertStrip from "./components/NpvAlertStrip.jsx";
+import ParameterConsole from "./components/ParameterConsole.jsx";
+import ScrollToTop from "./components/ScrollToTop.jsx";
+import SpreadsheetGrid from "./components/SpreadsheetGrid.jsx";
+import UtilityRail from "./components/UtilityRail.jsx";
+import ValuationMatrix from "./components/ValuationMatrix.jsx";
+import Register from "./pages/Register.jsx";
+import ResetPassword from "./pages/ResetPassword.jsx";
+import ForgotPassword from "./pages/ForgotPassword.jsx";
+import LogIn from "./pages/LogIn.jsx";
+import OAuthConsent from "./pages/OAuthConsent.jsx";
+import CapitalStudio from "./components/CapitalStudio.jsx";
+import CashFlowTimeline from "./components/CashFlowTimeline.jsx";
+import DataTable from "./components/datatable.jsx";
+import EmptyState from "./components/emptystate.jsx";
+import GoldCurrencyStrip from "./components/GoldCurrencyStrip.jsx";
+import HeroHeader from "./components/HeroHeader.jsx";
+import LanguageSwitcher from "./components/languageswitcher.jsx";
+import LoanAmortizationChart from "./components/LoanAmortizationChart.jsx";
+import LoanWorkbench from "./components/LoanWorkbench.jsx";
+import RequestBuilder from "./components/requestbuilder.jsx";
+import TableDemo from "./components/tabledemo.jsx";
+import TypographyDemo from "./components/typographydemo.jsx";
+import SidebarSection from "./components/SidebarSection.jsx";
+import SidebarCalendar from "./components/SidebarCalender.jsx";
+
+import Logotype from "./assets/FlowForge-1.svg";
+import ProfileMini from "./assets/Logotype-6.svg";
+import CalendarButtonImage from "./assets/calender-button.png";
+import InvestmentImage from "./assets/Logotype-3.svg";
+import FlowForgeWordmark from "./assets/FlowForgeWordmark.svg";
+import TechnologyGreenLinesBackground from "./assets/technology-green-lines-background.jpg";
+import PageNotFound from "./lib/PageNotFound.jsx";
+
+const makeId = () => crypto.randomUUID();
+
+function App() {
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+
+  const [openAccordion, setOpenAccordion] = useState("");
+  const [signedIn, setSignedIn] = useState(false);
+  const [theme, setTheme] = useState("dark");
+  const [accent, setAccent] = useState(70);
+  const [titleSize, setTitleSize] = useState(32);
+  const [presenceStatus] = useState("online");
+  const [selectedDate] = useState();
+  const [checkboxChecked, setCheckboxChecked] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
+  const [contextOptionEnabled, setContextOptionEnabled] = useState(false);
+  const [presenceHovered, setPresenceHovered] = useState(false);
+  const [calendarHovered, setCalendarHovered] = useState(false);
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  const [otp, setOtp] = useState("");
+  const [otpMessage, setOtpMessage] = useState("");
+  const [showGrid, setShowGrid] = useState(false);
+  const [viewDensity, setViewDensity] = useState("comfortable");
+  const [compoundingFrequency, setCompoundingFrequency] = useState("annual");
+  const [sliderValue, setSliderValue] = useState([50]);
+  const [activeScenarioKey, setActiveScenarioKey] = useState("corporate-ma");
+  const [showNpvAlerts, setShowNpvAlerts] = useState(true);
+  const [editingIndex, setEditingIndex] = useState(null);
+  const [editDraft, setEditDraft] = useState({ t: "", amount: "" });
+  const [deleteIndex, setDeleteIndex] = useState(null);
+  const makeId = () => crypto.randomUUID();
+  const [mockPayments, setMockPayments] = useState([]);
+
+  const [activeWorkspace, setActiveWorkspace] = useState("loan");
+  const [language, setLanguage] = useState("en");
+  const [currency, setCurrency] = useState("SEK");
+  const [period, setPeriod] = useState({ start: null, end: null });
+  const [activeStudioSection, setActiveStudioSection] = useState("overview");
+  const [params, setParams] = useState({
+    discountRate: 0.05,
+    taxRate: 0.25,
+    inflation: 0.02,
+    riskPremium: 0.03,
+    frequency: 12,
+    compounding: "discrete",
+  });
+  const [selectedLoan, setSelectedLoan] = useState(
+    () => LOAN_SCENARIOS[0] ?? null,
+  );
+
+  const [newScenarioOpen, setNewScenarioOpen] = useState(false);
+  const [newScenario, setNewScenario] = useState({
+    name: "",
+    currency: "SEK",
+    periodFrom: "",
+    periodTo: "",
+  });
+
+  const handleCreateScenario = (event) => {
+    event.preventDefault();
+    if (!newScenario.name.trim()) return;
+
+    console.log("Scenario created", newScenario);
+    setCurrency(newScenario.currency);
+    setNewScenarioOpen(false);
+    setNewScenario({ name: "", currency: "SEK", periodFrom: "", periodTo: "" });
+  };
+
+  const [cashflows, setCashflows] = useState([
+    { id: makeId(), t: 0, amount: -10000 },
+    { id: makeId(), t: 5, amount: 2500 },
+    { id: makeId(), t: 10, amount: 15000 },
+  ]);
+
+  const annualRate = Number(params.discountRate) || 0;
+  const isContinuous = params.compounding === "continuous";
+  const periodsPerYear =
+    Number.isFinite(params.frequency) && params.frequency > 0
+      ? params.frequency
+      : 1;
+
+  const heroEar = isContinuous
+    ? Math.exp(annualRate) - 1
+    : Math.pow(1 + annualRate / periodsPerYear, periodsPerYear) - 1;
+
+  const heroNpvValue = cashflows.reduce((total, flow) => {
+    const amount = Number(flow.amount) || 0;
+    const time = Number(flow.t) || 0;
+
+    const discountFactor = isContinuous
+      ? Math.exp(-annualRate * time)
+      : Math.pow(1 + annualRate / periodsPerYear, -periodsPerYear * time);
+
+    return total + amount * discountFactor;
+  }, 0);
+
+  const scenarioTabs = [
+    { key: "corporate-ma", name: "Corporate M&A" },
+    { key: "personal-annuity", name: "Personal Annuity" },
+    { key: "continuous-compounding", name: "Continuous compounding" },
+  ];
+
+  const form = useForm({
+    defaultValues: { email: "" },
+  });
+
+  const onSubmit = (values) => {
+    console.log("Submitted:", values);
+  };
+
+  const isDashboardPage = pathname === "/";
+  const isLoginPage = pathname === "/login";
+  const isRegisterPage = pathname === "/register";
+  const isForgotPasswordPage = pathname === "/forgot-password";
+  const isResetPasswordPage = pathname === "/reset-password";
+  const isOAuthConsent =
+    pathname === "/oauth-consent" || pathname === "/oauth/consent";
+
+  const aprRf = Number(params.discountRate) || 0;
+  const frequency = Number(params.frequency);
+  const ear =
+    params.compounding === "continuous"
+      ? Math.expm1(aprRf)
+      : Number.isFinite(frequency) && frequency > 0
+        ? (1 + aprRf / frequency) ** frequency - 1
+        : aprRf;
+
+  const handleSaveScenario = () => {
+    toast.success("Scenario saved", {
+      description: "Your changes have been saved.",
+    });
+  };
+
+  const verifyOtp = () => {
+    setOtpMessage(
+      otp === "123456" ? "Code verified." : "Invalid verification code.",
+    );
+  };
+
+  const handleExportJSON = () => {
+    exportJSON("flowforge-scenario.json", {
+      params,
+      cashflows,
+      loan: selectedLoan ?? loan,
+    });
+  };
+
+  const handleExportExcel = () => {
+    exportCSV("flowforge-cashflows.csv", [
+      ["Year", "Label", "Cash Flow"],
+      ...cashflows.map((cashflow) => [
+        cashflow.t,
+        cashflow.label ?? "",
+        cashflow.amount,
+      ]),
+    ]);
+  };
+
+  const presence = {
+    online: { label: "Online", color: "#00ff66" },
+    inactive: { label: "Inactive", color: "#ffcc00" },
+    offline: { label: "Offline", color: "#ff3333" },
+  }[presenceStatus] ?? { label: "Offline", color: "#ff3333" };
+
+  const loan = {
+    principal: 250000,
+    annualRate: 0.055,
+    years: 20,
+    frequency: 12,
+  };
+
+  const activeLoan = selectedLoan ?? loan;
+
+  const chartData = Array.from({ length: activeLoan.years + 1 }, (_, year) => {
+    const r = activeLoan.annualRate / activeLoan.frequency;
+    const n = activeLoan.years * activeLoan.frequency;
+    const k = year * activeLoan.frequency;
+    const balance =
+      r === 0
+        ? activeLoan.principal * (1 - k / n)
+        : (activeLoan.principal * ((1 + r) ** n - (1 + r) ** k)) /
+          ((1 + r) ** n - 1);
+    return { year, balance: Math.max(0, Math.round(balance)) };
+  });
+
+  const gold = {
+    spotUSD: 2650.75,
+    asOf: new Date().toISOString(),
+    currencies: [
+      { code: "SEK", flag: "🇸🇪", perOz: 28500 },
+      { code: "USD", flag: "🇺🇸", perOz: 2650.75 },
+      { code: "EUR", flag: "🇪🇺", perOz: 2450.2 },
+    ],
+  };
+
+  const handleEditCashflow = (index) => {
+    setEditDraft({
+      t: String(cashflows[index].t),
+      amount: String(cashflows[index].amount),
+    });
+    setEditingIndex(index);
+  };
+
+  const handleSaveCashflow = (event) => {
+    event.preventDefault();
+    const t = Number(editDraft.t);
+    const amount = Number(editDraft.amount);
+    if (!Number.isFinite(t) || t < 0 || !Number.isFinite(amount)) return;
+
+    setCashflows((rows) =>
+      rows
+        .map((row, i) => (i === editingIndex ? { ...row, t, amount } : row))
+        .sort((a, b) => a.t - b.t),
+    );
+    setEditingIndex(null);
+    toast.success("Cash flow updated");
+  };
+
+  const handleDuplicateCashflow = (index) => {
+    setCashflows((rows) => {
+      const source = rows[index];
+      if (!source) return rows;
+
+      const taken = new Set(rows.map((row) => row.t));
+      let t = source.t + 1;
+      while (taken.has(t)) t += 1;
+
+      return [...rows, { ...source, id: makeId(), t }].sort(
+        (a, b) => a.t - b.t,
+      );
+    });
+
+    toast.success("Cash flow duplicated");
+  };
+
+  const handleDeleteCashflow = (index) => {
+    setCashflows((rows) => rows.filter((_, i) => i !== index));
+    toast.success("Cash flow deleted");
+  };
+
+  const initialInvestmentAmount = Math.abs(
+    Number(cashflows.find((flow) => Number(flow.t) === 0)?.amount) || 0,
+  );
+  const allocatedInvestmentAmount =
+    (initialInvestmentAmount * (sliderValue[0] || 0)) / 100;
+  const remainingInvestmentAmount =
+    initialInvestmentAmount - allocatedInvestmentAmount;
+  const formatInvestmentAmount = (amount) =>
+    new Intl.NumberFormat(undefined, {
+      style: "currency",
+      currency,
+      maximumFractionDigits: 0,
+    }).format(amount);
+
+  const navigateFromCommand = (workspace, targetId) => {
+    setActiveWorkspace(workspace);
+    setCommandOpen(false);
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        document.getElementById(targetId)?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      });
+    });
+  };
+
+  const handleMockPayment = (payment) => {
+    setMockPayments((payments) => [...payments, { ...payment, id: makeId() }]);
+  };
+
+  useEffect(() => {
+    document.documentElement.style.setProperty(
+      "--bg-color",
+      theme === "dark" ? "#000" : "#f5f5f5",
+    );
+    document.documentElement.style.setProperty(
+      "--text-color",
+      theme === "dark" ? "#00ff66" : "#003300",
+    );
+  }, [theme]);
+
+  useEffect(() => {
+    if (activeWorkspace === "studio" && activeStudioSection === "overview") {
+      document.getElementById("capital-studio-sections")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
+  }, [activeWorkspace, activeStudioSection]);
+
+  useEffect(() => {
+    const green = Math.min(255, 100 + Number(accent));
+    document.documentElement.style.setProperty(
+      "--accent-color",
+      `rgb(0, ${green}, 102)`,
+    );
+  }, [accent]);
+
+  useEffect(() => {
+    document.documentElement.style.setProperty(
+      "--title-size",
+      `${titleSize}px`,
+    );
+  }, [titleSize]);
+
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setCommandOpen((open) => !open);
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  if (isRegisterPage) {
+    return (
+      <Register
+        onRegister={() => {
+          setSignedIn(true);
+          navigate("/", { replace: true });
+        }}
+        onBackToLogin={() => navigate("/login", { replace: true })}
+      />
+    );
+  }
+
+  if (isResetPasswordPage) {
+    return <ResetPassword onResetPassword={resetPassword} />;
+  }
+
+  if (isForgotPasswordPage) {
+    return <ForgotPassword onBackToLogin={() => navigate("/login")} />;
+  }
+
+  if (!isDashboardPage && !isLoginPage) {
+    return <PageNotFound />;
+  }
+
+  const branding = (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        flex: "0 1 auto",
+        minWidth: 0,
+        gap: "0.5rem",
+        marginLeft: 0,
+      }}
+    >
+      <img
+        id="profile-mini"
+        src={ProfileMini}
+        alt="Profile"
+        style={{
+          display: "block",
+          width: "15px",
+          height: "15px",
+          padding: "2px",
+          boxSizing: "content-box",
+          objectFit: "cover",
+          borderRadius: "30%",
+          outline: "1px solid #fff",
+          outlineOffset: "2px",
+        }}
+      />
+
+      <span
+        style={{
+          color: "#fff",
+          fontSize: "0.75rem",
+          fontFamily: "'Fredoka', sans-serif",
+          minWidth: 0,
+          overflow: "hidden",
+          textOverflow: "ellipsis",
+          whiteSpace: "nowrap",
+        }}
+      >
+        Welcome, {mockUser.name}
+      </span>
+
+      <span
+        onMouseEnter={() => setPresenceHovered(true)}
+        onMouseLeave={() => setPresenceHovered(false)}
+        onFocus={() => setPresenceHovered(true)}
+        onBlur={() => setPresenceHovered(false)}
+        tabIndex={0}
+        style={{
+          position: "relative",
+          display: "inline-flex",
+          flex: "0 0 auto",
+          cursor: "default",
+        }}
+      >
+        <span
+          aria-label={presence.label}
+          role="img"
+          style={{
+            width: "8px",
+            height: "8px",
+            borderRadius: "50%",
+            backgroundColor: presence.color,
+          }}
+        />
+
+        {presenceHovered && (
+          <span
+            role="tooltip"
+            style={{
+              position: "absolute",
+              top: "14px",
+              left: "50%",
+              transform: "translateX(-50%)",
+              padding: "4px 8px",
+              borderRadius: "4px",
+              backgroundColor: "#222",
+              color: "#00ff66",
+              fontSize: "9px",
+              whiteSpace: "nowrap",
+              zIndex: 10,
+            }}
+          >
+            {presence.label}
+          </span>
+        )}
+      </span>
+    </div>
+  );
+
+  const menu = (
+    <Menu
+      trigger={
+        <button
+          type="button"
+          className="utility-action-button inline-flex min-h-11 min-w-11 items-center justify-center px-2.5 text-xs font-bold text-white"
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            minWidth: "44px",
+            minHeight: "44px",
+            padding: "0 10px",
+            color: "#fff",
+            background: "transparent",
+            border: "0.5px solid rgba(245, 245, 240, 0.6)",
+            borderRadius: "4px",
+            fontSize: "0.75rem",
+            fontWeight: "bold",
+            whiteSpace: "nowrap",
+            cursor: "pointer",
+          }}
+        >
+          Menu
+        </button>
+      }
+    >
+      <MenuGroup title="Dashboard">
+        <MenuItem id="duplicate" title="Overview of all saved financial models">
+          Scenario Dashboard
+        </MenuItem>
+        <MenuItem id="edit" title="Analyze loan payoffs & comfort thresholds">
+          Loan Calculations
+        </MenuItem>
+        <MenuItem id="delete" title="Model long-term savings & lost interest">
+          Saving Projects
+        </MenuItem>
+      </MenuGroup>
+
+      <MenuDivider />
+
+      <MenuGroup
+        title="Portfolio"
+        tooltip="Summary of active financial scenarios"
+      >
+        <MenuItem id="customer" title="Live exchange rate & gold pricing">
+          Monitor Market Rates
+        </MenuItem>
+        <MenuItem
+          id="subscription"
+          title="Overlay financial models side-by-side"
+        >
+          Scenario Comparison
+        </MenuItem>
+        <MenuItem id="account" title="View previous scenarios & changes">
+          Scenario History
+        </MenuItem>
+      </MenuGroup>
+
+      <MenuDivider />
+
+      <Accordion
+        type="single"
+        collapsible
+        value={openAccordion}
+        onValueChange={setOpenAccordion}
+      >
+        <AccordionItem value="principal">
+          <AccordionTrigger>Principal</AccordionTrigger>
+          <AccordionContent>
+            Initial loan amount: ${loan.principal.toLocaleString()}.
+          </AccordionContent>
+        </AccordionItem>
+
+        <AccordionItem value="interest">
+          <AccordionTrigger>Interest</AccordionTrigger>
+          <AccordionContent>
+            Annual interest rate: {(loan.annualRate * 100).toFixed(2)}%.
+          </AccordionContent>
+        </AccordionItem>
+
+        <AccordionItem value="balance" style={{ borderBottom: 0 }}>
+          <AccordionTrigger>Remaining balance</AccordionTrigger>
+          <AccordionContent>
+            View the amortization chart below to see how the balance changes
+            over the loan term.
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
+    </Menu>
+  );
+
+  if (isLoginPage || !signedIn) {
+    return (
+      <LogIn
+        onLogin={() => setSignedIn(true)}
+        onForgotPassword={() => navigate("/forgot-password")}
+      />
+    );
+  }
+
+  return (
+    <SidebarProvider>
+      <ScrollToTop />
+      <Toaster />
+
+      <Sidebar collapsible="icon">
+        <div className="sb__menubar-row">
+          <Menubar
+            aria-label="Application menu"
+            className="sb__menubar sb__menubar--top"
+          >
+            <MenubarMenu>
+              <MenubarTrigger>File</MenubarTrigger>
+              <MenubarContent className="sb__menu-content">
+                <MenubarLabel>Scenario</MenubarLabel>
+                <MenubarItem onSelect={() => setNewScenarioOpen(true)}>
+                  New scenario <MenubarShortcut>Ctrl+N</MenubarShortcut>
+                </MenubarItem>
+                <MenubarItem onSelect={handleSaveScenario}>
+                  Save scenario <MenubarShortcut>Ctrl+S</MenubarShortcut>
+                </MenubarItem>
+                <MenubarSeparator />
+                <MenubarSub>
+                  <MenubarSubTrigger>Export</MenubarSubTrigger>
+                  <MenubarSubContent className="sb__menu-content">
+                    <MenubarItem onSelect={handleExportExcel}>CSV</MenubarItem>
+                    <MenubarItem onSelect={handleExportJSON}>JSON</MenubarItem>
+                  </MenubarSubContent>
+                </MenubarSub>
+              </MenubarContent>
+            </MenubarMenu>
+
+            <MenubarMenu>
+              <MenubarTrigger>View</MenubarTrigger>
+              <MenubarContent className="sb__menu-content">
+                <MenubarCheckboxItem
+                  checked={showGrid}
+                  onCheckedChange={setShowGrid}
+                  onSelect={(event) => event.preventDefault()}
+                >
+                  Show grid
+                </MenubarCheckboxItem>
+                <MenubarSeparator />
+                <MenubarLabel>Density</MenubarLabel>
+                <MenubarRadioGroup
+                  value={viewDensity}
+                  onValueChange={setViewDensity}
+                >
+                  <MenubarRadioItem
+                    value="comfortable"
+                    onSelect={(event) => event.preventDefault()}
+                  >
+                    Comfortable
+                  </MenubarRadioItem>
+                  <MenubarRadioItem
+                    value="compact"
+                    onSelect={(event) => event.preventDefault()}
+                  >
+                    Compact
+                  </MenubarRadioItem>
+                </MenubarRadioGroup>
+              </MenubarContent>
+            </MenubarMenu>
+
+            <MenubarMenu>
+              <MenubarTrigger
+                onPointerDown={(event) => {
+                  event.preventDefault();
+                  setCommandOpen(true);
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    setCommandOpen(true);
+                  }
+                }}
+                aria-haspopup="dialog"
+                aria-expanded={commandOpen}
+              >
+                Actions
+              </MenubarTrigger>
+            </MenubarMenu>
+          </Menubar>
+        </div>
+
+        <SidebarHeader className="flex-row items-center gap-1 px-2">
+          <SidebarTrigger className="h-6 w-6 rounded-md border border-white" />
+          <img
+            src={FlowForgeWordmark}
+            alt="FlowForge"
+            width="160"
+            height="32"
+            className="h-8 w-40 object-contain"
+          />
+        </SidebarHeader>
+
+        <SidebarContent className="sb">
+          <SidebarGroup>
+            <SidebarGroupLabel className="sb__workspace">
+              Workspace
+            </SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarSection title="Personal Settings">
+                <label className="sb__field">
+                  <span>Language Settings</span>
+                  <select
+                    value={language}
+                    onChange={(event) => setLanguage(event.target.value)}
+                  >
+                    <option value="en">English</option>
+                    <option value="sv">Svenska</option>
+                  </select>
+                </label>
+
+                <label className="sb__field">
+                  <span>Currency Settings</span>
+                  <select
+                    value={currency}
+                    onChange={(event) => setCurrency(event.target.value)}
+                  >
+                    <option value="SEK">SEK</option>
+                    <option value="USD">USD</option>
+                    <option value="EUR">EUR</option>
+                  </select>
+                </label>
+
+                <span className="sb__field-label">Calendar</span>
+                <SidebarCalendar range={period} onChange={setPeriod} />
+
+                <Button
+                  type="button"
+                  className="sb__save"
+                  onClick={handleSaveScenario}
+                >
+                  Save settings
+                </Button>
+              </SidebarSection>
+
+              <SidebarSection title="Scenarios">
+                <a
+                  className="sb__link"
+                  href="#capital-studio-sections"
+                  onClick={() => {
+                    setActiveWorkspace("studio");
+                    setActiveStudioSection("overview");
+                  }}
+                >
+                  Capital Planning
+                </a>
+                <a className="sb__link" href="#cash-flow">
+                  Cash Flow Analysis
+                </a>
+              </SidebarSection>
+
+              <SidebarSection title="Resources">
+                <a className="sb__link" href="#loan-chart">
+                  Loan Chart
+                </a>
+                <a className="sb__link" href="#help">
+                  Help
+                </a>
+              </SidebarSection>
+            </SidebarGroupContent>
+          </SidebarGroup>
+
+          {activeWorkspace === "valuation" && (
+            <SidebarGroup>
+              <SidebarGroupLabel>Valuation Lab</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <ParameterConsole params={params} setParams={setParams} />
+              </SidebarGroupContent>
+            </SidebarGroup>
+          )}
+
+          <SidebarGroup>
+            <SidebarGroupLabel className="sb__workspace">
+              Scenario notes
+            </SidebarGroupLabel>
+            <SidebarGroupContent>
+              <Textarea
+                id="sidebar-scenario-notes"
+                aria-label="Scenario notes"
+                placeholder="Add notes..."
+                rows={3}
+                className="sb__notes mx-2 w-[calc(100%-1rem)]"
+              />
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </SidebarContent>
+
+        <SidebarFooter>
+          <SidebarSeparator />
+          <Breadcrumb className="sb__breadcrumb">
+            <BreadcrumbList>
+              <BreadcrumbItem>
+                <BreadcrumbLink href="/">Login</BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                <BreadcrumbPage>Dashboard</BreadcrumbPage>
+              </BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumb>
+          <span>FlowForge dashboard</span>
+        </SidebarFooter>
+      </Sidebar>
+
+      <SidebarInset
+        style={{
+          flex: "1 1 0%",
+          width: "auto",
+          maxWidth: "100%",
+          minWidth: 0,
+          padding: "0 0.75rem 0.75rem",
+          boxSizing: "border-box",
+          backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.82)), url(${TechnologyGreenLinesBackground})`,
+          backgroundSize: "cover",
+          backgroundPosition: "center top",
+          backgroundRepeat: "no-repeat",
+        }}
+      >
+        <UtilityRail
+          branding={branding}
+          menu={menu}
+          scenarios={scenarioTabs}
+          activeKey={activeScenarioKey}
+          onSelect={setActiveScenarioKey}
+          compounding={params.compounding}
+          setCompounding={(mode) =>
+            setParams((current) => ({
+              ...current,
+              compounding: mode,
+              frequency:
+                mode === "continuous"
+                  ? Infinity
+                  : current.frequency === Infinity
+                    ? 1
+                    : current.frequency,
+            }))
+          }
+          ticker={[{ label: "Discount rate", value: params.discountRate }]}
+          onExportJSON={handleExportJSON}
+          onExportExcel={handleExportExcel}
+        />
+
+        <section
+          id="npv-alerts"
+          aria-label="NPV alerts and compounding settings"
+          className="my-4 w-full min-w-0 rounded-xl border border-border glass p-3 shadow-soft"
+        >
+          <div
+            className="flex min-w-0 items-center gap-3 overflow-x-auto whitespace-nowrap"
+            style={{ fontFamily: "'Fredoka', sans-serif" }}
+          >
+            <div
+              role="group"
+              aria-label="Compounding mode"
+              className="flex shrink-0 items-center gap-1"
+            >
+              {["discrete", "continuous"].map((mode) => {
+                const selected = params.compounding === mode;
+
+                return (
+                  <button
+                    key={mode}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() =>
+                      setParams((current) => ({
+                        ...current,
+                        compounding: mode,
+                        frequency:
+                          mode === "continuous"
+                            ? Infinity
+                            : current.frequency === Infinity
+                              ? 1
+                              : current.frequency,
+                      }))
+                    }
+                    className={`utility-rail__scenario h-9 shrink-0 rounded border px-3 text-[10px] font-medium transition-colors ${
+                      selected ? "utility-rail__scenario--active" : ""
+                    }`}
+                  >
+                    {mode === "discrete" ? "Discrete" : "Continuous"}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex shrink-0 items-center gap-3 text-[10px]">
+              <span>
+                <span className="rate-metric-label">EAR</span>{" "}
+                <strong className="rate-metric-value">9.690%</strong>
+              </span>
+              <span>
+                <span className="rate-metric-label">APR</span>{" "}
+                <strong className="rate-metric-value">9.240%</strong>
+              </span>
+              <span>
+                <span className="rate-metric-label">Rf</span>{" "}
+                <strong className="rate-metric-value">3.800%</strong>
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <HeroHeader
+          scenario={{
+            subtitle: "Evaluate investment decisions",
+            description: "Explore how timing and compounding affect capital.",
+          }}
+          npvValue={heroNpvValue}
+          ear={heroEar}
+          compounding={isContinuous ? Infinity : periodsPerYear}
+        />
+
+        <div id="capital">
+          <Tabs
+            value={activeWorkspace}
+            onValueChange={setActiveWorkspace}
+            className="my-4 w-full min-w-0"
+          >
+            <div className="w-full min-w-0 rounded-xl border border-border glass p-3 shadow-soft">
+              <TabsList
+                aria-label="Financial workspaces"
+                className="flex h-auto w-full flex-wrap justify-start gap-2 rounded-lg bg-transparent p-0"
+              >
+                {[
+                  { value: "valuation", label: "Valuation Lab" },
+                  { value: "loan", label: "Loan Workbench" },
+                  { value: "studio", label: "Capital Studio" },
+                ].map(({ value, label }) => (
+                  <TabsTrigger
+                    key={value}
+                    value={value}
+                    className={`utility-rail__scenario h-9 shrink-0 rounded border px-3 text-[10px] font-medium transition-colors ${
+                      activeWorkspace === value
+                        ? "utility-rail__scenario--active"
+                        : ""
+                    }`}
+                  >
+                    {label}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+
+              <TabsContent value="valuation" className="mt-4">
+                <GoldCurrencyStrip
+                  gold={gold}
+                  amount={10000}
+                  currencyCode="SEK"
+                />
+
+                <div className="mt-4 space-y-4">
+                  <NpvAlertStrip />
+                  <CashFlowTimeline
+                    cashflows={cashflows}
+                    setCashflows={setCashflows}
+                    rate={annualRate}
+                    compounding={params.compounding}
+                    maxT={Math.max(
+                      10,
+                      ...cashflows.map((flow) => Number(flow.t) || 0),
+                    )}
+                  />
+                  <ValuationMatrix
+                    cashflows={cashflows}
+                    params={params}
+                    annuity={{ n: 20, pmt: 5000, growth: 0.02 }}
+                  />
+                  <SpreadsheetGrid
+                    cashflows={cashflows}
+                    setCashflows={setCashflows}
+                    params={params}
+                    marketRates={{
+                      apr: annualRate,
+                      compoundingPerYear: periodsPerYear,
+                    }}
+                  />
+                  <section className="my-6">
+                    <h2 className="cf-heading">Cash-flow schedule</h2>
+                    <Table className="cf-table">
+
+
+                    </Table>
+                  </section>
+                </div>
+              </TabsContent>
+
+              <TabsContent value="loan" className="mt-4">
+                <GoldCurrencyStrip
+                  gold={gold}
+                  amount={10000}
+                  currencyCode="SEK"
+                />
+
+                <div className="mt-4">
+                  <LoanWorkbench
+                    loan={selectedLoan}
+                    onLoanChange={setSelectedLoan}
+                  />
+                </div>
+
+                <section
+                  id="loan-chart"
+                  aria-label="Loan balance over time"
+                  className="lb mt-4"
+                >
+                  <header className="lb__header">
+                    <span className="lb__pipe" aria-hidden="true" />
+                    <h3 className="lb__title">Loan balance</h3>
+                    <span className="lb__subtitle">
+                      {activeLoan.years} years ·{" "}
+                      {(activeLoan.annualRate * 100).toFixed(2)}%
+                    </span>
+                  </header>
+
+                  <div className="lb__body">
+                    <ChartContainer
+                      config={{
+                        balance: { label: "Balance", color: "#66ff10" },
+                      }}
+                    >
+                      <AreaChart data={chartData} accessibilityLayer>
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                        <XAxis
+                          dataKey="year"
+                          tickFormatter={(year) => `${year}y`}
+                          tickLine={false}
+                          axisLine={false}
+                        />
+                        <YAxis
+                          tickFormatter={(value) =>
+                            formatInvestmentAmount(value)
+                          }
+                          tickLine={false}
+                          axisLine={false}
+                          width={72}
+                        />
+                        <ChartTooltip
+                          content={
+                            <ChartTooltipContent
+                              formatter={(value) => (
+                                <>
+                                  <span>Balance</span>
+                                  <strong>
+                                    {formatInvestmentAmount(value)}
+                                  </strong>
+                                </>
+                              )}
+                            />
+                          }
+                        />
+                        <Area
+                          dataKey="balance"
+                          type="monotone"
+                          stroke="var(--color-balance)"
+                          strokeWidth={2}
+                          fill="var(--color-balance)"
+                          fillOpacity={0.18}
+                        />
+                      </AreaChart>
+                    </ChartContainer>
+                  </div>
+                </section>
+              </TabsContent>
+
+              <TabsContent value="studio" className="mt-4">
+                <GoldCurrencyStrip
+                  gold={gold}
+                  amount={10000}
+                  currencyCode="SEK"
+                />
+
+                <Tabs
+                  id="capital-studio-sections"
+                  value={activeStudioSection}
+                  onValueChange={setActiveStudioSection}
+                  className="my-4 w-full min-w-0"
+                  style={{ scrollMarginTop: "1rem" }}
+                >
+                  <div className="w-full min-w-0 rounded-xl border border-border glass p-3 shadow-soft">
+                    <TabsList
+                      aria-label="Scenario sections"
+                      className="flex h-auto w-full flex-wrap justify-start gap-2 rounded-lg bg-transparent p-0"
+                    >
+                      {[
+                        { value: "overview", label: "Overview" },
+                        { value: "cash-flow", label: "Cash flow" },
+                        { value: "loan", label: "Loan" },
+                      ].map(({ value, label }) => (
+                        <TabsTrigger
+                          key={value}
+                          value={value}
+                          className={`utility-rail__scenario h-9 shrink-0 rounded border px-3 text-[10px] font-medium transition-colors ${
+                            activeStudioSection === value
+                              ? "utility-rail__scenario--active"
+                              : ""
+                          }`}
+                        >
+                          {label}
+                        </TabsTrigger>
+                      ))}
+                    </TabsList>
+
+                    <TabsContent
+                      value="overview"
+                      className="mt-4 text-xs text-muted-foreground"
+                    >
+                      Review your scenario assumptions and investment
+                      allocation.
+                    </TabsContent>
+                    <TabsContent
+                      value="cash-flow"
+                      className="mt-4 text-xs text-muted-foreground"
+                    >
+                      {cashflows.length} cash-flow entries in this scenario.
+                    </TabsContent>
+                    <TabsContent
+                      value="loan"
+                      className="mt-4 text-xs text-muted-foreground"
+                    >
+                      Loan principal: ${loan.principal.toLocaleString()} at{" "}
+                      {(loan.annualRate * 100).toFixed(2)}% annual interest.
+                    </TabsContent>
+                  </div>
+                </Tabs>
+
+                <div
+                  className="my-5 w-full max-w-md rounded-xl border border-white/10 bg-black/40 p-4 shadow-lg"
+                  style={{ fontFamily: "'Fredoka', sans-serif" }}
+                >
+                  <div className="mb-3 flex items-center justify-between gap-3">
+                    <label
+                      htmlFor="investment-slider"
+                      className="text-sm font-medium text-white"
+                    >
+                      Investment allocation
+                    </label>
+                    <output
+                      htmlFor="investment-slider"
+                      className="rounded-md border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-1 text-sm font-semibold text-emerald-300"
+                    >
+                      {sliderValue[0]}%
+                    </output>
+                  </div>
+
+                  <Slider
+                    id="investment-slider"
+                    aria-label="Investment allocation"
+                    min={0}
+                    max={100}
+                    step={1}
+                    value={sliderValue}
+                    onValueChange={setSliderValue}
+                    className="py-2"
+                    trackClassName="h-2 bg-white/10"
+                    rangeClassName="bg-gradient-to-r from-emerald-500 via-green-400 to-lime-300"
+                    thumbClassName="h-5 w-5 border-2 border-emerald-300 bg-gradient-to-br from-white to-emerald-200 shadow-[0_0_12px_rgba(52,211,153,0.65)] focus-visible:ring-2 focus-visible:ring-emerald-300"
+                  />
+
+                  <div className="mt-2 flex justify-between text-[10px] text-white/50">
+                    <span>0%</span>
+                    <span>100%</span>
+                  </div>
+                </div>
+
+                <dl
+                  className="mt-4 grid grid-cols-2 gap-3"
+                  style={{ fontFamily: "'Fredoka', sans-serif" }}
+                >
+                  <div className="rounded-lg border border-emerald-400/30 bg-emerald-400/10 px-3 py-2">
+                    <dt className="text-[10px] font-medium uppercase tracking-wider text-white/60">
+                      Allocated
+                    </dt>
+                    <dd className="mt-1 text-lg font-semibold text-emerald-300">
+                      {formatInvestmentAmount(allocatedInvestmentAmount)}
+                    </dd>
+                  </div>
+                  <div className="rounded-lg border border-white/10 bg-white/5 px-3 py-2">
+                    <dt className="text-[10px] font-medium uppercase tracking-wider text-white/60">
+                      Remaining
+                    </dt>
+                    <dd className="mt-1 text-lg font-semibold text-white">
+                      {formatInvestmentAmount(remainingInvestmentAmount)}
+                    </dd>
+                  </div>
+                </dl>
+
+                <div className="mt-4">
+                  <CapitalStudio />
+                </div>
+              </TabsContent>
+            </div>
+          </Tabs>
+        </div>
+
+        <Dialog open={newScenarioOpen} onOpenChange={setNewScenarioOpen}>
+          <DialogContent size="sm">
+            <form onSubmit={handleCreateScenario} className="new-scenario">
+              <DialogHeader>
+                <DialogTitle>New scenario</DialogTitle>
+                <DialogDescription>
+                  Name your scenario and choose its currency and period.
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="new-scenario__field">
+                <Label htmlFor="scenario-name">Name</Label>
+                <Input
+                  id="scenario-name"
+                  value={newScenario.name}
+                  placeholder="e.g. Capital Planning 2027"
+                  required
+                  onChange={(event) =>
+                    setNewScenario((s) => ({ ...s, name: event.target.value }))
+                  }
+                />
+              </div>
+
+              <div className="new-scenario__field">
+                <Label htmlFor="scenario-currency">Currency</Label>
+                <select
+                  id="scenario-currency"
+                  value={newScenario.currency}
+                  onChange={(event) =>
+                    setNewScenario((s) => ({
+                      ...s,
+                      currency: event.target.value,
+                    }))
+                  }
+                >
+                  <option value="SEK">SEK</option>
+                  <option value="USD">USD</option>
+                  <option value="EUR">EUR</option>
+                </select>
+              </div>
+
+              <div className="new-scenario__field">
+                <Label htmlFor="scenario-from">Period</Label>
+                <div className="new-scenario__row">
+                  <Input
+                    id="scenario-from"
+                    type="date"
+                    aria-label="Period start"
+                    value={newScenario.periodFrom}
+                    onChange={(event) =>
+                      setNewScenario((s) => ({
+                        ...s,
+                        periodFrom: event.target.value,
+                      }))
+                    }
+                  />
+                  <Input
+                    id="scenario-to"
+                    type="date"
+                    aria-label="Period end"
+                    min={newScenario.periodFrom}
+                    value={newScenario.periodTo}
+                    onChange={(event) =>
+                      setNewScenario((s) => ({
+                        ...s,
+                        periodTo: event.target.value,
+                      }))
+                    }
+                  />
+                </div>
+              </div>
+
+              <DialogFooter>
+                <DialogClose asChild>
+                  <Button type="button" variant="outline">
+                    Cancel
+                  </Button>
+                </DialogClose>
+                <Button type="submit">Create scenario</Button>
+              </DialogFooter>
+            </form>
+          </DialogContent>
+        </Dialog>
+
+        <Separator className="my-4 h-px bg-gray-400" />
+
+        <Sheet open={commandOpen} onOpenChange={setCommandOpen}>
+          <SheetContent side="top" className="cmd-sheet">
+            <SheetHeader className="sr-only">
+              <SheetTitle>Quick actions</SheetTitle>
+              <SheetDescription>Search and run an action.</SheetDescription>
+            </SheetHeader>
+
+            <Command className="cmd-sheet__command">
+              <CommandInput placeholder="Search actions..." />
+              <CommandList>
+                <CommandEmpty>No actions found.</CommandEmpty>
+                <CommandGroup heading="Actions">
+                  <CommandItem
+                    onSelect={() => navigateFromCommand("valuation", "capital")}
+                  >
+                    Open dashboard
+                  </CommandItem>
+                  <CommandItem
+                    onSelect={() => {
+                      setActiveStudioSection("overview");
+                      navigateFromCommand("studio", "capital-studio-sections");
+                    }}
+                  >
+                    Adjust capital
+                  </CommandItem>
+                  <CommandItem
+                    onSelect={() => navigateFromCommand("loan", "capital")}
+                  >
+                    View loan chart
+                  </CommandItem>
+                </CommandGroup>
+              </CommandList>
+            </Command>
+          </SheetContent>
+        </Sheet>
+
+        <RequestBuilder onSend={handleMockPayment} />
+
+        <section className="my-6">
+          <h2 className="cf-heading">Cash-flow schedule</h2>
+          <Table className="cf-table">
+            <TableCaption>
+              Projected cash flows by year. Right-click a row for actions.
+            </TableCaption>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Year</TableHead>
+                <TableHead>Type</TableHead>
+                <TableHead className="text-right">Amount</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {cashflows.map((cashflow, index) => (
+                <ContextMenu key={cashflow.t}>
+                  <ContextMenuTrigger asChild>
+                    <TableRow className="cf-row">
+                      <TableCell>{cashflow.t}</TableCell>
+                      <TableCell>
+                        {cashflow.t === 0 ? "Initial investment" : "Projected"}
+                      </TableCell>
+                      <TableCell
+                        className={`text-right ${
+                          cashflow.amount < 0
+                            ? "cf-amount--out"
+                            : "cf-amount--in"
+                        }`}
+                      >
+                        {cashflow.amount.toLocaleString("en-US", {
+                          style: "currency",
+                          currency: "USD",
+                        })}
+                      </TableCell>
+                    </TableRow>
+                  </ContextMenuTrigger>
+                  <ContextMenuContent>
+                    <ContextMenuLabel>Year {cashflow.t}</ContextMenuLabel>
+                    <ContextMenuSeparator />
+                    <ContextMenuItem
+                      onSelect={() =>
+                        setTimeout(() => handleEditCashflow(index), 0)
+                      }
+                    >
+                      Edit
+                    </ContextMenuItem>
+                    <ContextMenuItem
+                      onSelect={() => handleDuplicateCashflow(index)}
+                    >
+                      Duplicate
+                    </ContextMenuItem>
+                    <ContextMenuItem
+                      disabled={cashflows.length <= 1}
+                      onSelect={() =>
+                        setTimeout(() => setDeleteIndex(index), 0)
+                      }
+                    >
+                      Delete
+                    </ContextMenuItem>
+                  </ContextMenuContent>
+                </ContextMenu>
+              ))}
+            </TableBody>
+          </Table>
+
+          <AlertDialog
+            open={deleteIndex !== null}
+            onOpenChange={(open) => !open && setDeleteIndex(null)}
+          >
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>
+                  Delete year {cashflows[deleteIndex]?.t}?
+                </AlertDialogTitle>
+                <AlertDialogDescription>
+                  This removes the cash flow and updates the NPV, timeline and
+                  spreadsheet.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={() => {
+                    handleDeleteCashflow(deleteIndex);
+                    setDeleteIndex(null);
+                  }}
+                >
+                  Delete
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+
+          <Dialog
+            open={editingIndex !== null}
+            onOpenChange={(open) => !open && setEditingIndex(null)}
+          >
+            <DialogContent size="sm">
+              <form onSubmit={handleSaveCashflow} className="new-scenario">
+                <DialogHeader>
+                  <DialogTitle>Edit cash flow</DialogTitle>
+                  <DialogDescription>
+                    Change the year and amount for this entry.
+                  </DialogDescription>
+                </DialogHeader>
+
+                <div className="new-scenario__field">
+                  <Label htmlFor="cashflow-edit-year">Year</Label>
+                  <Input
+                    id="cashflow-edit-year"
+                    type="number"
+                    min="0"
+                    step="1"
+                    required
+                    value={editDraft.t}
+                    onChange={(event) =>
+                      setEditDraft((d) => ({ ...d, t: event.target.value }))
+                    }
+                  />
+                </div>
+
+                <div className="new-scenario__field">
+                  <Label htmlFor="cashflow-edit-amount">Amount</Label>
+                  <Input
+                    id="cashflow-edit-amount"
+                    type="number"
+                    step="any"
+                    required
+                    value={editDraft.amount}
+                    onChange={(event) =>
+                      setEditDraft((d) => ({
+                        ...d,
+                        amount: event.target.value,
+                      }))
+                    }
+                  />
+                </div>
+
+                <DialogFooter>
+                  <DialogClose asChild>
+                    <Button type="button" variant="outline">
+                      Cancel
+                    </Button>
+                  </DialogClose>
+                  <Button type="submit">Save</Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
+        </section>
+        
+
+        <TableDemo />
+        <MobileBottomBar />
+      </SidebarInset>
+    </SidebarProvider>
+  );
+}
+
+export default App;

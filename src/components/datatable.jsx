@@ -1,34 +1,34 @@
-import { useState } from "react"
-import { mockPayments } from "../lib/mockPayments"
+import { useState } from "react";
+import { mockPayments } from "../lib/mockPayments";
 
 export default function DataTable() {
-  const [payments, setPayments] = useState([])
-  const [tooltip, setTooltip] = useState({ visible: false, x: 0, y: 0, text: "" })
-  const [spotlightX, setSpotlightX] = useState(null)
+  const [payments, setPayments] = useState([]);
+  const [tooltip, setTooltip] = useState({
+    visible: false,
+    x: 0,
+    y: 0,
+    text: "",
+  });
+  const [spotlightX, setSpotlightX] = useState(null);
 
-  // Called when RequestBuilder sends a mock request
   function addMockPayment(payment) {
-    setPayments(prev => [...prev, payment])
+    setPayments((prev) => [...prev, payment]);
   }
 
-  // Hover handler
-  function handleRowHover(e, payment) {
-    const rect = e.currentTarget.getBoundingClientRect()
-
+  function handleRowHover(event, payment) {
     setTooltip({
       visible: true,
-      x: e.clientX + 12,
-      y: e.clientY + 12,
-      text: `Date: ${payment.date} | Amount: ${payment.amount} ${payment.currency} | Status: ${payment.status}`
-    })
+      x: event.clientX + 12,
+      y: event.clientY + 12,
+      text: `Date: ${payment.date} | Amount: ${payment.amount} ${payment.currency} | Status: ${payment.status}`,
+    });
 
-    setSpotlightX(e.clientX)
+    setSpotlightX(event.clientX);
   }
 
-  // Mouse leave handler
   function handleRowLeave() {
-    setTooltip({ visible: false, x: 0, y: 0, text: "" })
-    setSpotlightX(null)
+    setTooltip({ visible: false, x: 0, y: 0, text: "" });
+    setSpotlightX(null);
   }
 
   return (
@@ -41,12 +41,15 @@ export default function DataTable() {
           alt="Line chart showing mock payment amounts over time"
         />
         <figcaption className="body-text">
-          Mock payment amounts over time, with highlighted data points and a spotlight line.
+          Mock payment amounts over time, with highlighted data points and a
+          spotlight line.
         </figcaption>
       </figure>
 
       <table className="data-table">
-        <caption className="table-caption">Mock payments (hover for datatips)</caption>
+        <caption className="table-caption">
+          Mock payments (hover for datatips)
+        </caption>
         <thead>
           <tr>
             <th>Date</th>
@@ -67,13 +70,13 @@ export default function DataTable() {
             <tr
               key={index}
               className="data-row"
-              onMouseMove={(e) => handleRowHover(e, payment)}
+              onMouseMove={(event) => handleRowHover(event, payment)}
               onMouseLeave={handleRowLeave}
               style={{
                 backgroundColor:
                   tooltip.visible && tooltip.text.includes(payment.date)
                     ? "rgba(0,255,102,0.15)"
-                    : "transparent"
+                    : "transparent",
               }}
             >
               <td>{payment.date}</td>
@@ -85,7 +88,6 @@ export default function DataTable() {
         </tbody>
       </table>
 
-      {/* Tooltip */}
       {tooltip.visible && (
         <div
           className="tooltip"
@@ -93,14 +95,13 @@ export default function DataTable() {
             left: tooltip.x,
             top: tooltip.y,
             opacity: 1,
-            position: "fixed"
+            position: "fixed",
           }}
         >
           {tooltip.text}
         </div>
       )}
 
-      {/* Spotlight line */}
       {spotlightX !== null && (
         <div
           className="spotlight-line"
@@ -109,10 +110,10 @@ export default function DataTable() {
             top: 0,
             height: "100vh",
             opacity: 0.4,
-            position: "fixed"
+            position: "fixed",
           }}
-        ></div>
+        />
       )}
     </section>
-  )
+  );
 }

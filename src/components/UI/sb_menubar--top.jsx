@@ -5,9 +5,11 @@ const SidebarContext = React.createContext(null);
 
 function useSidebar() {
   const context = React.useContext(SidebarContext);
+
   if (!context) {
     throw new Error("Sidebar components must be used inside SidebarProvider.");
   }
+
   return context;
 }
 
@@ -31,7 +33,11 @@ const SidebarProvider = React.forwardRef(
       (nextOpen) => {
         const value =
           typeof nextOpen === "function" ? nextOpen(open) : nextOpen;
-        if (controlledOpen === undefined) setUncontrolledOpen(value);
+
+        if (controlledOpen === undefined) {
+          setUncontrolledOpen(value);
+        }
+
         onOpenChange?.(value);
       },
       [controlledOpen, onOpenChange, open],
@@ -43,7 +49,10 @@ const SidebarProvider = React.forwardRef(
           ref={ref}
           data-slot="sidebar-provider"
           className={cn("flex min-h-screen w-full", className)}
-          style={style}
+          style={{
+            ...style,
+            ...(!open ? { paddingLeft: "3.5rem" } : {}),
+          }}
           {...props}
         >
           {children}
@@ -67,6 +76,7 @@ const Sidebar = React.forwardRef(
         aria-label="Sidebar"
         className={cn(
           "flex shrink-0 flex-col overflow-hidden border-r transition-[width] duration-200",
+          collapsed && "fixed left-0 top-0 z-40 h-screen",
           className,
         )}
         style={{ width: collapsed ? "3.5rem" : "16rem", ...style }}
@@ -90,7 +100,7 @@ const SidebarInset = React.forwardRef(({ className, ...props }, ref) => (
 SidebarInset.displayName = "SidebarInset";
 
 const SidebarTrigger = React.forwardRef(
-  ({ className, onClick, ...props }, ref) => {
+  ({ className, onClick, children, ...props }, ref) => {
     const { open, setOpen } = useSidebar();
 
     return (
@@ -110,7 +120,7 @@ const SidebarTrigger = React.forwardRef(
         }}
         {...props}
       >
-        <span aria-hidden="true">☰</span>
+        {children ?? <span aria-hidden="true">{open ? "‹" : "›"}</span>}
       </button>
     );
   },
@@ -206,6 +216,7 @@ const SidebarMenuButton = React.forwardRef(
 
     if (asChild) {
       const child = React.Children.only(children);
+
       return React.cloneElement(child, {
         ...props,
         ref,
@@ -253,4 +264,5 @@ export {
   SidebarProvider,
   SidebarSeparator,
   SidebarTrigger,
+  useSidebar,
 };

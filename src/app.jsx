@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { Toaster, toast } from "sonner";
+import { Badge } from "./components/UI/badge.jsx";
 
 import { mockUser } from "./mockUser.js";
 import { exportCSV, exportJSON } from "./lib/excelExports.js";
@@ -128,15 +129,7 @@ import {
   MenubarSubTrigger,
   MenubarTrigger,
 } from "./components/UI/menue-bar.jsx";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "./components/UI/pagination.jsx";
+
 import {
   Popover,
   PopoverContent,
@@ -194,6 +187,7 @@ import {
   SidebarProvider,
   SidebarSeparator,
   SidebarTrigger,
+  useSidebar,
 } from "./components/UI/sb_menubar--top.jsx";
 
 import MobileBottomBar from "./components/MobileBottomBar.jsx";
@@ -208,7 +202,6 @@ import ResetPassword from "./pages/ResetPassword.jsx";
 import ForgotPassword from "./pages/ForgotPassword.jsx";
 import LogIn from "./pages/LogIn.jsx";
 import OAuthConsent from "./pages/OAuthConsent.jsx";
-import AppearanceControls from "./components/appearancecontrols.jsx";
 import CapitalStudio from "./components/CapitalStudio.jsx";
 import CashFlowTimeline from "./components/CashFlowTimeline.jsx";
 import DataTable from "./components/datatable.jsx";
@@ -232,6 +225,47 @@ import FlowForgeWordmark from "./assets/FlowForgeWordmark.svg";
 import TechnologyGreenLinesBackground from "./assets/technology-green-lines-background.jpg";
 import PageNotFound from "./lib/PageNotFound.jsx";
 
+function SidebarEdgeTrigger() {
+  const { open } = useSidebar();
+  const left = open ? "calc(16rem - 1px)" : "calc(3.5rem - 1px)";
+
+  return (
+    <SidebarTrigger
+      className="group fixed top-1/2 z-50 h-8 w-4 -translate-y-1/2 overflow-visible rounded-l-none rounded-r-full border border-l-0 border-[#ff6610]/80 bg-black/90 p-0 shadow-[0_0_12px_rgba(255,102,16,0.35)] hover:bg-[#ff6610]/15"
+      style={{ left }}
+    >
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 18 24"
+        className="h-6 w-4"
+        fill="none"
+      >
+        <path
+          d="M6 3 A9 9 0 0 1 6 21"
+          fill="rgb(255 102 16 / 15%)"
+          stroke="#ff6610"
+          strokeWidth="2"
+        />
+        <path
+          d={open ? "M12 9 9 12l3 3" : "M9 9l3 3-3 3"}
+          stroke="#ff6610"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+
+      <Badge
+        variant="outline"
+        aria-hidden="true"
+        className="pointer-events-none absolute left-full ml-2 whitespace-nowrap border-[#ff6610]/70 bg-black text-[#ff6610] opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+        style={{ fontFamily: "'Fredoka', sans-serif" }}
+      >
+        {open ? "Close sidebar" : "Open sidebar"}
+      </Badge>
+    </SidebarTrigger>
+  );
+}
 function App() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -260,6 +294,8 @@ function App() {
   const [editingIndex, setEditingIndex] = useState(null);
   const [editDraft, setEditDraft] = useState({ t: "", amount: "" });
   const [deleteIndex, setDeleteIndex] = useState(null);
+  const makeId = () => crypto.randomUUID();
+  const [mockPayments, setMockPayments] = useState([]);
 
   const [activeWorkspace, setActiveWorkspace] = useState("loan");
   const [language, setLanguage] = useState("en");
@@ -297,9 +333,9 @@ function App() {
   };
 
   const [cashflows, setCashflows] = useState([
-    { t: 0, amount: -10000 },
-    { t: 5, amount: 2500 },
-    { t: 10, amount: 15000 },
+    { id: makeId(), t: 0, amount: -10000 },
+    { id: makeId(), t: 5, amount: 2500 },
+    { id: makeId(), t: 10, amount: 15000 },
   ]);
 
   const annualRate = Number(params.discountRate) || 0;
@@ -449,11 +485,17 @@ function App() {
   const handleDuplicateCashflow = (index) => {
     setCashflows((rows) => {
       const source = rows[index];
+      if (!source) return rows;
+
       const taken = new Set(rows.map((row) => row.t));
       let t = source.t + 1;
       while (taken.has(t)) t += 1;
-      return [...rows, { ...source, t }].sort((a, b) => a.t - b.t);
+
+      return [...rows, { ...source, id: makeId(), t }].sort(
+        (a, b) => a.t - b.t,
+      );
     });
+
     toast.success("Cash flow duplicated");
   };
 
@@ -488,6 +530,10 @@ function App() {
         });
       });
     });
+  };
+
+  const handleMockPayment = (payment) => {
+    setMockPayments((payments) => [...payments, { ...payment, id: makeId() }]);
   };
 
   useEffect(() => {
@@ -837,15 +883,23 @@ function App() {
           </Menubar>
         </div>
 
-        <SidebarHeader className="flex-row items-center gap-1 px-2">
-          <SidebarTrigger className="h-6 w-6 rounded-md border border-white" />
-          <img
-            src={FlowForgeWordmark}
-            alt="FlowForge"
-            width="160"
-            height="32"
-            className="h-8 w-40 object-contain"
-          />
+        <SidebarHeader className="flex-row items-center justify-start px-2">
+          <button
+            type="button"
+            aria-label="Scroll to top"
+            onClick={() =>
+              window.scrollTo({ top: 0, left: 0, behavior: "smooth" })
+            }
+            className="mr-auto cursor-pointer border-0 bg-transparent p-0"
+          >
+            <img
+              src={FlowForgeWordmark}
+              alt="FlowForge"
+              width="240"
+              height="40"
+              className="h-10 w-48 object-contain object-left"
+            />
+          </button>
         </SidebarHeader>
 
         <SidebarContent className="sb">
@@ -944,7 +998,14 @@ function App() {
 
         <SidebarFooter>
           <SidebarSeparator />
-          <Breadcrumb className="sb__breadcrumb">
+          <Breadcrumb className="sb__breadcrumb flex items-center gap-2">
+            <img
+              src={InvestmentImage}
+              alt="FlowForge"
+              width="24"
+              height="24"
+              className="h-6 w-6 shrink-0 object-contain"
+            />
             <BreadcrumbList>
               <BreadcrumbItem>
                 <BreadcrumbLink href="/">Login</BreadcrumbLink>
@@ -955,7 +1016,6 @@ function App() {
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
-          <span>FlowForge dashboard</span>
         </SidebarFooter>
       </Sidebar>
 
@@ -973,6 +1033,7 @@ function App() {
           backgroundRepeat: "no-repeat",
         }}
       >
+        <SidebarEdgeTrigger />
         <UtilityRail
           branding={branding}
           menu={menu}
@@ -1131,6 +1192,181 @@ function App() {
                       compoundingPerYear: periodsPerYear,
                     }}
                   />
+                  <section className="my-6 w-full min-w-0 cf-schedule">
+                    <header className="cf-schedule__header">
+                      <span className="cf-schedule__pipe" aria-hidden="true" />
+                      <div>
+                        <h2 className="cf-heading">Cash-flow schedule</h2>
+                        <p className="cf-schedule__description">
+                          Projected cash flows by year. Right-click a row for
+                          actions.
+                        </p>
+                      </div>
+                    </header>
+
+                    <div className="cf-schedule__table-wrap">
+                      <Table className="cf-table">
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead>Year</TableHead>
+                            <TableHead>Type</TableHead>
+                            <TableHead className="text-right">Amount</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {cashflows.map((cashflow, index) => (
+                            <ContextMenu key={cashflow.id}>
+                              <ContextMenuTrigger asChild>
+                                <TableRow className="cf-row">
+                                  <TableCell>{cashflow.t}</TableCell>
+                                  <TableCell>
+                                    {cashflow.t === 0
+                                      ? "Initial investment"
+                                      : "Projected"}
+                                  </TableCell>
+                                  <TableCell
+                                    className={`text-right ${
+                                      cashflow.amount < 0
+                                        ? "cf-amount--out"
+                                        : "cf-amount--in"
+                                    }`}
+                                  >
+                                    {cashflow.amount.toLocaleString("en-US", {
+                                      style: "currency",
+                                      currency: "USD",
+                                    })}
+                                  </TableCell>
+                                </TableRow>
+                              </ContextMenuTrigger>
+
+                              <ContextMenuContent>
+                                <ContextMenuLabel>
+                                  Year {cashflow.t}
+                                </ContextMenuLabel>
+                                <ContextMenuSeparator />
+                                <ContextMenuItem
+                                  onSelect={() =>
+                                    setTimeout(
+                                      () => handleEditCashflow(index),
+                                      0,
+                                    )
+                                  }
+                                >
+                                  Edit
+                                </ContextMenuItem>
+                                <ContextMenuItem
+                                  onSelect={() =>
+                                    handleDuplicateCashflow(index)
+                                  }
+                                >
+                                  Duplicate
+                                </ContextMenuItem>
+                                <ContextMenuItem
+                                  disabled={cashflows.length <= 1}
+                                  onSelect={() =>
+                                    setTimeout(() => setDeleteIndex(index), 0)
+                                  }
+                                >
+                                  Delete
+                                </ContextMenuItem>
+                              </ContextMenuContent>
+                            </ContextMenu>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </div>
+
+                    <AlertDialog
+                      open={deleteIndex !== null}
+                      onOpenChange={(open) => !open && setDeleteIndex(null)}
+                    >
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>
+                            Delete year {cashflows[deleteIndex]?.t}?
+                          </AlertDialogTitle>
+                          <AlertDialogDescription>
+                            This removes the cash flow and updates the NPV,
+                            timeline, and spreadsheet.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogAction
+                            onClick={() => {
+                              handleDeleteCashflow(deleteIndex);
+                              setDeleteIndex(null);
+                            }}
+                          >
+                            Delete
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+
+                    <Dialog
+                      open={editingIndex !== null}
+                      onOpenChange={(open) => !open && setEditingIndex(null)}
+                    >
+                      <DialogContent size="sm">
+                        <form
+                          onSubmit={handleSaveCashflow}
+                          className="new-scenario"
+                        >
+                          <DialogHeader>
+                            <DialogTitle>Edit cash flow</DialogTitle>
+                            <DialogDescription>
+                              Change the year and amount for this entry.
+                            </DialogDescription>
+                          </DialogHeader>
+
+                          <div className="new-scenario__field">
+                            <Label htmlFor="cashflow-edit-year">Year</Label>
+                            <Input
+                              id="cashflow-edit-year"
+                              type="number"
+                              min="0"
+                              step="1"
+                              required
+                              value={editDraft.t}
+                              onChange={(event) =>
+                                setEditDraft((draft) => ({
+                                  ...draft,
+                                  t: event.target.value,
+                                }))
+                              }
+                            />
+                          </div>
+
+                          <div className="new-scenario__field">
+                            <Label htmlFor="cashflow-edit-amount">Amount</Label>
+                            <Input
+                              id="cashflow-edit-amount"
+                              type="number"
+                              step="any"
+                              required
+                              value={editDraft.amount}
+                              onChange={(event) =>
+                                setEditDraft((draft) => ({
+                                  ...draft,
+                                  amount: event.target.value,
+                                }))
+                              }
+                            />
+                          </div>
+
+                          <DialogFooter>
+                            <DialogClose asChild>
+                              <Button type="button" variant="outline">
+                                Cancel
+                              </Button>
+                            </DialogClose>
+                            <Button type="submit">Save</Button>
+                          </DialogFooter>
+                        </form>
+                      </DialogContent>
+                    </Dialog>
+                  </section>
                 </div>
               </TabsContent>
 
@@ -1337,6 +1573,29 @@ function App() {
                 <div className="mt-4">
                   <CapitalStudio />
                 </div>
+                <section
+                  className="lb mt-4"
+                  aria-labelledby="payment-request-title"
+                >
+                  <header className="lb__header">
+                    <span className="lb__pipe" aria-hidden="true" />
+                    <h3 id="payment-request-title" className="lb__title">
+                      Request funding
+                    </h3>
+                    <span className="lb__subtitle">Capital Studio</span>
+                  </header>
+
+                  <div className="lb__body">
+                    <p className="text-sm text-muted-foreground">
+                      Turn the capital needs in this plan into a payment
+                      request. Submitting simulates sending a request; no
+                      payment is processed.
+                    </p>
+                    <div className="mt-4">
+                      <RequestBuilder onSend={handleMockPayment} />
+                    </div>
+                  </div>
+                </section>
               </TabsContent>
             </div>
           </Tabs>
@@ -1426,8 +1685,6 @@ function App() {
           </DialogContent>
         </Dialog>
 
-        <Separator className="my-4 h-px bg-gray-400" />
-
         <Sheet open={commandOpen} onOpenChange={setCommandOpen}>
           <SheetContent side="top" className="cmd-sheet">
             <SheetHeader className="sr-only">
@@ -1463,177 +1720,6 @@ function App() {
             </Command>
           </SheetContent>
         </Sheet>
-
-        <Carousel aria-label="Scenario options" opts={{ loop: false }}>
-          <CarouselContent>
-            <CarouselItem>
-              <Card>{/* Scenario content */}</Card>
-            </CarouselItem>
-            <CarouselItem>
-              <Card>{/* Another scenario */}</Card>
-            </CarouselItem>
-          </CarouselContent>
-          <CarouselPrevious />
-          <CarouselNext />
-        </Carousel>
-
-        <RequestBuilder />
-        <EmptyState />
-        <DataTable />
-
-        <section className="my-6">
-          <h2 className="cf-heading">Cash-flow schedule</h2>
-          <Table className="cf-table">
-            <TableCaption>
-              Projected cash flows by year. Right-click a row for actions.
-            </TableCaption>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Year</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead className="text-right">Amount</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {cashflows.map((cashflow, index) => (
-                <ContextMenu key={cashflow.t}>
-                  <ContextMenuTrigger asChild>
-                    <TableRow className="cf-row">
-                      <TableCell>{cashflow.t}</TableCell>
-                      <TableCell>
-                        {cashflow.t === 0 ? "Initial investment" : "Projected"}
-                      </TableCell>
-                      <TableCell
-                        className={`text-right ${
-                          cashflow.amount < 0
-                            ? "cf-amount--out"
-                            : "cf-amount--in"
-                        }`}
-                      >
-                        {cashflow.amount.toLocaleString("en-US", {
-                          style: "currency",
-                          currency: "USD",
-                        })}
-                      </TableCell>
-                    </TableRow>
-                  </ContextMenuTrigger>
-                  <ContextMenuContent>
-                    <ContextMenuLabel>Year {cashflow.t}</ContextMenuLabel>
-                    <ContextMenuSeparator />
-                    <ContextMenuItem
-                      onSelect={() =>
-                        setTimeout(() => handleEditCashflow(index), 0)
-                      }
-                    >
-                      Edit
-                    </ContextMenuItem>
-                    <ContextMenuItem
-                      onSelect={() => handleDuplicateCashflow(index)}
-                    >
-                      Duplicate
-                    </ContextMenuItem>
-                    <ContextMenuItem
-                      disabled={cashflows.length <= 1}
-                      onSelect={() =>
-                        setTimeout(() => setDeleteIndex(index), 0)
-                      }
-                    >
-                      Delete
-                    </ContextMenuItem>
-                  </ContextMenuContent>
-                </ContextMenu>
-              ))}
-            </TableBody>
-          </Table>
-
-          <AlertDialog
-            open={deleteIndex !== null}
-            onOpenChange={(open) => !open && setDeleteIndex(null)}
-          >
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>
-                  Delete year {cashflows[deleteIndex]?.t}?
-                </AlertDialogTitle>
-                <AlertDialogDescription>
-                  This removes the cash flow and updates the NPV, timeline and
-                  spreadsheet.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction
-                  onClick={() => {
-                    handleDeleteCashflow(deleteIndex);
-                    setDeleteIndex(null);
-                  }}
-                >
-                  Delete
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-
-          <Dialog
-            open={editingIndex !== null}
-            onOpenChange={(open) => !open && setEditingIndex(null)}
-          >
-            <DialogContent size="sm">
-              <form onSubmit={handleSaveCashflow} className="new-scenario">
-                <DialogHeader>
-                  <DialogTitle>Edit cash flow</DialogTitle>
-                  <DialogDescription>
-                    Change the year and amount for this entry.
-                  </DialogDescription>
-                </DialogHeader>
-
-                <div className="new-scenario__field">
-                  <Label htmlFor="cashflow-edit-year">Year</Label>
-                  <Input
-                    id="cashflow-edit-year"
-                    type="number"
-                    min="0"
-                    step="1"
-                    required
-                    value={editDraft.t}
-                    onChange={(event) =>
-                      setEditDraft((d) => ({ ...d, t: event.target.value }))
-                    }
-                  />
-                </div>
-
-                <div className="new-scenario__field">
-                  <Label htmlFor="cashflow-edit-amount">Amount</Label>
-                  <Input
-                    id="cashflow-edit-amount"
-                    type="number"
-                    step="any"
-                    required
-                    value={editDraft.amount}
-                    onChange={(event) =>
-                      setEditDraft((d) => ({
-                        ...d,
-                        amount: event.target.value,
-                      }))
-                    }
-                  />
-                </div>
-
-                <DialogFooter>
-                  <DialogClose asChild>
-                    <Button type="button" variant="outline">
-                      Cancel
-                    </Button>
-                  </DialogClose>
-                  <Button type="submit">Save</Button>
-                </DialogFooter>
-              </form>
-            </DialogContent>
-          </Dialog>
-        </section>
-
-        <TableDemo />
-        <MobileBottomBar />
       </SidebarInset>
     </SidebarProvider>
   );
