@@ -4287,9 +4287,10 @@ textarea::placeholder {
 }
 
 /* ==========================================================================
-   Alert dialog
+   Alert dialog / Alert box
    ========================================================================== */
 
+/* Alert dialog: backdrop */
 .ff-alert-overlay {
   position: fixed;
   inset: 0;
@@ -4298,6 +4299,7 @@ textarea::placeholder {
   backdrop-filter: blur(2px);
 }
 
+/* Alert dialog: box */
 .ff-alert-content {
   position: fixed;
   top: 50%;
@@ -4317,6 +4319,7 @@ textarea::placeholder {
   transform: translate(-50%, -50%);
 }
 
+/* Alert dialog box: content */
 .ff-alert-header {
   display: flex;
   flex-direction: column;
@@ -4345,6 +4348,7 @@ textarea::placeholder {
   gap: 0.5rem;
 }
 
+/* Alert dialog box: buttons */
 .ff-alert-button {
   padding: 0.45rem 0.9rem;
   border-radius: 0.5rem;

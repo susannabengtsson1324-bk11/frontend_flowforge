@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { Toaster, toast } from "sonner";
 import { Badge } from "./components/UI/badge.jsx";
+import { useIsMobile } from "./components/hooks/use-mobile.jsx";
 
 import { mockUser } from "./mockUser.js";
 import { exportCSV, exportJSON } from "./lib/excelExports.js";
@@ -190,7 +191,6 @@ import {
   useSidebar,
 } from "./components/UI/sb_menubar--top.jsx";
 
-import MobileBottomBar from "./components/MobileBottomBar.jsx";
 import NpvAlertStrip from "./components/NpvAlertStrip.jsx";
 import ParameterConsole from "./components/ParameterConsole.jsx";
 import ScrollToTop from "./components/ScrollToTop.jsx";
@@ -217,10 +217,8 @@ import TypographyDemo from "./components/typographydemo.jsx";
 import SidebarSection from "./components/SidebarSection.jsx";
 import SidebarCalendar from "./components/SidebarCalender.jsx";
 
-
 import Logotype from "./assets/FlowForge-1.svg";
 import ProfileMini from "./assets/Logotype-6.svg";
-import CalendarButtonImage from "./assets/calender-button.png";
 import InvestmentImage from "./assets/Logotype-3.svg";
 import FlowForgeWordmark from "./assets/FlowForgeWordmark.svg";
 import TechnologyGreenLinesBackground from "./assets/technology-green-lines-background.jpg";
@@ -297,6 +295,7 @@ function App() {
   const [deleteIndex, setDeleteIndex] = useState(null);
   const makeId = () => crypto.randomUUID();
   const [mockPayments, setMockPayments] = useState([]);
+  const isMobile = useIsMobile();
 
   const [activeWorkspace, setActiveWorkspace] = useState("loan");
   const [language, setLanguage] = useState("en");

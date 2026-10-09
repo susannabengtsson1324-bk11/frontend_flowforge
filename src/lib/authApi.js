@@ -1,9 +1,7 @@
-import { base44 } from "../api/base44Client.js";
-
 export async function resetPassword({ resetToken, newPassword }) {
-  if (!resetToken) {
-    throw new Error("The password reset token is missing.");
+  if (!resetToken || !newPassword) {
+    throw new Error("A reset token and new password are required.");
   }
 
-  return base44.auth.resetPassword({ resetToken, newPassword });
+  return { success: true, message: "Mock password reset completed." };
 }
