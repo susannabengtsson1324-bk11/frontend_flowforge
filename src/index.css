@@ -155,11 +155,17 @@
 }
 
 /* ==========================================================================
-  Calender Sidebar
+   Sidebar calendar — mobile-first
    ========================================================================== */
 
+.sb .sb__calendar-label {
+  margin-top: 2rem;
+}
+
 .sb .sb-cal {
-  margin: 0.25rem 0.5rem 0.5rem;
+  width: calc(100% - 1rem);
+  min-width: 0;
+  margin: 0.5rem 0.5rem;
   color: #fff;
 }
 
@@ -167,57 +173,80 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 0.25rem;
   margin-bottom: 0.25rem;
   font-size: 0.65rem;
 }
 
+.sb .sb-cal__title {
+  min-width: 0;
+  text-align: center;
+}
+
 .sb .sb-cal__nav {
+  display: inline-grid;
+  min-width: 2rem;
+  min-height: 2rem;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  color: inherit;
   background: transparent;
   border: 0;
-  color: #fff;
   cursor: pointer;
   font-size: 0.9rem;
-  min-width: 1.5rem;
 }
 
 .sb .sb-cal__grid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 2px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.125rem;
   text-align: center;
 }
 
 .sb .sb-cal__weekday {
+  min-width: 0;
+  padding: 0.25rem 0;
   font-size: 0.55rem;
   opacity: 0.7;
 }
 
 .sb .sb-cal__day {
+  width: 100%;
+  min-width: 0;
+  min-height: 1.75rem;
+  padding: 0.125rem;
+  color: #fff;
   background: transparent;
   border: 0;
   border-radius: 4px;
-  color: #fff;
   cursor: pointer;
-  padding: 0.2rem 0;
+  font-size: 0.65rem;
 }
 
 .sb .sb-cal__day:hover {
-  background: rgba(255, 255, 255, 0.15);
+  background: rgb(255 255 255 / 15%);
+}
+
+.sb .sb-cal__day:focus-visible,
+.sb .sb-cal__nav:focus-visible {
+  outline: 2px solid var(--accent-color, #00ff66);
+  outline-offset: 1px;
 }
 
 .sb .sb-cal__day--range {
-  background: rgba(0, 255, 102, 0.18);
+  background: rgb(0 255 102 / 18%);
 }
 
 .sb .sb-cal__day--selected {
-  background: var(--accent-color, #00ff66);
   color: #000;
+  background: var(--accent-color, #00ff66);
 }
 
 .sb .sb-cal__summary {
-  margin: 0.25rem 0 0;
+  margin: 0.5rem 0 0;
   color: var(--accent-color, #00ff66);
-  font-size: 0.55rem;
+  font-size: 0.625rem;
   text-align: center;
 }
 
@@ -1302,11 +1331,14 @@ textarea::placeholder {
   place-items: start center;
   padding-top: 15vh;
   background: rgb(0 0 0 / 70%);
+  padding: max(1rem, env(safe-area-inset-top)) 1rem;
+  overflow-y: auto;
 }
 
 .flowforge-command-dialog__content {
-  width: min(30rem, calc(100% - 2rem));
+  width: min(30rem, 100%);
   max-width: 30rem;
+  max-height: calc(100dvh - 2rem);
 }
 
 .flowforge-command__input-wrapper {
@@ -1356,6 +1388,7 @@ textarea::placeholder {
   color: var(--white);
   border-radius: 0.25rem;
   cursor: pointer;
+  min-height: 2.75rem;
 }
 
 .flowforge-command__item[data-selected="true"] {
@@ -1375,9 +1408,16 @@ textarea::placeholder {
   font-size: 0.75rem;
 }
 
-/* ==========================================================================
-   7. Context menu
-   ========================================================================== */
+@media (min-width: 640px) {
+  .flowforge-command-dialog {
+    place-items: center;
+    padding: 1.5rem;
+  }
+
+  .flowforge-command-dialog__content {
+    width: min(30rem, calc(100vw - 3rem));
+  }
+}
 
 /* ==========================================================================
    7. Context menu
@@ -1385,9 +1425,14 @@ textarea::placeholder {
 
 .flowforge-context-menu__content {
   z-index: 1000;
+  width: max-content;
   min-width: 10rem;
+  max-width: min(20rem, calc(100vw - 1rem));
+  max-height: min(24rem, calc(100dvh - 1rem));
   padding: 0.3rem;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   color: #fff;
   background: linear-gradient(160deg, #000 0%, #07140a 100%);
   border: 1px solid rgb(255 255 255 / 25%);
@@ -1402,6 +1447,7 @@ textarea::placeholder {
 .flowforge-context-menu__item {
   position: relative;
   display: flex;
+  min-height: 2.75rem;
   align-items: center;
   gap: 0.5rem;
   padding: 0.45rem 0.6rem;
@@ -1425,17 +1471,6 @@ textarea::placeholder {
   box-shadow: inset 0 0 14px rgb(102 255 16 / 18%);
 }
 
-/* Destructive item: last item in the menu uses the outflow orange */
-.flowforge-context-menu__item:last-child {
-  color: #ff6610;
-}
-
-.flowforge-context-menu__item:last-child[data-highlighted] {
-  color: #ff6610;
-  background: linear-gradient(135deg, #000 0%, #3a1704 100%);
-  box-shadow: inset 0 0 14px rgb(255 102 16 / 18%);
-}
-
 .flowforge-context-menu__item[data-disabled] {
   color: rgb(255 255 255 / 35%);
   cursor: not-allowed;
@@ -1443,6 +1478,16 @@ textarea::placeholder {
 
 .flowforge-context-menu__item.inset {
   padding-left: 2rem;
+}
+
+.flowforge-context-menu__item.destructive {
+  color: #ff6610;
+}
+
+.flowforge-context-menu__item.destructive[data-highlighted] {
+  color: #ff6610;
+  background: linear-gradient(135deg, #000 0%, #3a1704 100%);
+  box-shadow: inset 0 0 14px rgb(255 102 16 / 18%);
 }
 
 .flowforge-context-menu__indicator {
@@ -1472,6 +1517,12 @@ textarea::placeholder {
   margin-left: auto;
   color: var(--muted-color);
   font-size: 10px;
+}
+
+/* Keyboard focus on context-menu trigger rows */
+.cf-row:focus-visible {
+  outline: 2px solid #66ff10;
+  outline-offset: -2px;
 }
 
 /* ==========================================================================
@@ -1852,30 +1903,31 @@ textarea::placeholder {
 /* Dialog shell */
 .dialog-overlay {
   position: fixed;
-  inset: 0;
   z-index: 50;
-  background: rgba(0, 0, 0, 0.7);
+  inset: 0;
+  background: rgb(0 0 0 / 70%);
 }
 
 .dialog-content {
   position: fixed;
+  z-index: 51;
   top: 50%;
   left: 50%;
-  z-index: 51;
-  width: min(92vw, 28rem);
-  max-height: 90vh;
-  padding: 1.25rem;
+  width: calc(100% - 2rem);
+  max-width: 28rem;
+  max-height: calc(100dvh - 2rem);
   overflow-y: auto;
+  padding: 1.25rem;
   transform: translate(-50%, -50%);
   color: #fff;
   background: #111;
-  border: 1px solid rgba(255, 255, 255, 0.4);
+  border: 1px solid rgb(255 255 255 / 40%);
   border-radius: 8px;
   font-family: "Fredoka", sans-serif;
 }
 
 .dialog-content--sm {
-  width: min(92vw, 24rem);
+  max-width: 24rem;
 }
 
 .dialog-header {
@@ -1898,6 +1950,7 @@ textarea::placeholder {
 
 .dialog-footer {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 0.5rem;
   margin-top: 1rem;
@@ -1908,9 +1961,9 @@ textarea::placeholder {
   top: 0.75rem;
   right: 0.75rem;
   display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
   place-items: center;
-  width: 1.5rem;
-  height: 1.5rem;
   color: #fff;
   background: transparent;
   border: 0;
@@ -1920,7 +1973,7 @@ textarea::placeholder {
 
 .dialog-close:hover {
   color: var(--accent-color, #00ff66);
-  background: rgba(255, 255, 255, 0.1);
+  background: rgb(255 255 255 / 10%);
 }
 
 /* New scenario form */
@@ -1939,7 +1992,7 @@ textarea::placeholder {
 
 .new-scenario__row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 0.5rem;
 }
 
@@ -1949,7 +2002,7 @@ textarea::placeholder {
   padding: 0.25rem 0.5rem;
   color: #fff;
   background: #111;
-  border: 1px solid rgba(255, 255, 255, 0.4);
+  border: 1px solid rgb(255 255 255 / 40%);
   border-radius: 4px;
   font-family: "Fredoka", sans-serif;
   font-size: 0.75rem;
@@ -1962,16 +2015,24 @@ textarea::placeholder {
   outline-offset: 1px;
 }
 
+/* Wider screens */
+@media (min-width: 480px) {
+  .new-scenario__row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 /* ==========================================================================
-   9. Cards
+   9. Card.jsx
    ========================================================================== */
 
 .flowforge-card {
-  color: var(--text-color);
+  color: #fff;
   background: #0b0b0b;
   border: 1px solid rgb(0 255 102 / 28%);
   border-radius: 0.75rem;
   box-shadow: 0 8px 24px rgb(0 0 0 / 30%);
+  font-family: "Fredoka", sans-serif;
 }
 
 .flowforge-card__header {
@@ -1984,19 +2045,27 @@ textarea::placeholder {
 .flowforge-card__title {
   margin: 0;
   color: var(--accent-color);
+  font-family: "Hanken Grotesk", sans-serif;
   font-size: 1.125rem;
   font-weight: 600;
   line-height: 1.25;
+  letter-spacing: 0.04em;
 }
 
 .flowforge-card__description {
   margin: 0;
   color: rgb(255 255 255 / 65%);
-  font-size: 0.875rem;
+  font-family: "Fredoka", sans-serif;
+  font-size: 0.8rem;
+  line-height: 1.5;
 }
 
 .flowforge-card__content {
   padding: 1.5rem;
+  color: rgb(255 255 255 / 88%);
+  font-family: "Literaturnaya", serif;
+  font-size: 0.9rem;
+  line-height: 1.6;
 }
 
 .flowforge-card__footer {
@@ -2004,131 +2073,9 @@ textarea::placeholder {
   align-items: center;
   gap: 0.5rem;
   padding: 0 1.5rem 1.5rem;
-}
-
-/* ==========================================================================
-   10. Carousel
-   ========================================================================== */
-
-.flowforge-carousel {
-  position: relative;
-  min-width: 0;
-  color: var(--text-color);
-}
-
-.flowforge-carousel__viewport {
-  overflow: hidden;
-}
-
-.flowforge-carousel__track {
-  display: flex;
-  margin-left: -0.75rem;
-  touch-action: pan-y pinch-zoom;
-}
-
-.flowforge-carousel__track[data-orientation="vertical"] {
-  height: 100%;
-  flex-direction: column;
-  margin: 0;
-  touch-action: pan-x pinch-zoom;
-}
-
-.flowforge-carousel__slide {
-  min-width: 0;
-  flex: 0 0 100%;
-  padding-left: 0.75rem;
-}
-
-.flowforge-carousel__slide[data-orientation="vertical"] {
-  flex-basis: 100%;
-  padding: 0 0 0.75rem;
-}
-
-.flowforge-carousel__control {
-  position: absolute;
-  z-index: 1;
-  display: grid;
-  width: 2rem;
-  height: 2rem;
-  place-items: center;
-  color: var(--accent-color);
-  background: var(--surface-color);
-  border: 1px solid rgb(0 255 102 / 40%);
-  border-radius: 50%;
-  cursor: pointer;
-}
-
-.flowforge-carousel__control:hover:not(:disabled) {
-  background: #1b1b1b;
-  border-color: var(--accent-color);
-}
-
-.flowforge-carousel__control:disabled {
-  cursor: not-allowed;
-  opacity: 0.4;
-}
-
-.flowforge-carousel__control--previous[data-orientation="horizontal"] {
-  top: 50%;
-  left: 0.25rem;
-  transform: translateY(-50%);
-}
-
-.flowforge-carousel__control--next[data-orientation="horizontal"] {
-  top: 50%;
-  right: 0.25rem;
-  transform: translateY(-50%);
-}
-
-.flowforge-carousel__control--previous[data-orientation="vertical"] {
-  top: 0.25rem;
-  left: 50%;
-  transform: translateX(-50%);
-}
-
-.flowforge-carousel__control--next[data-orientation="vertical"] {
-  bottom: 0.25rem;
-  left: 50%;
-  transform: translateX(-50%);
-}
-
-/* ==========================================================================
-   12. Checkbox
-   ========================================================================== */
-
-.flowforge-checkbox {
-  display: inline-grid;
-  width: 1rem;
-  height: 1rem;
-  flex: 0 0 auto;
-  place-items: center;
-  padding: 0;
-  color: var(--black);
-  background: transparent;
-  border: 1px solid var(--accent-color);
-  border-radius: 3px;
-  cursor: pointer;
-}
-
-.flowforge-checkbox[data-state="checked"],
-.flowforge-checkbox[data-state="indeterminate"] {
-  color: var(--black);
-  background: var(--accent-color);
-}
-
-.flowforge-checkbox:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
-}
-
-.flowforge-checkbox__indicator {
-  display: grid;
-  place-items: center;
-}
-
-.flowforge-checkbox__icon {
-  width: 0.8rem;
-  height: 0.8rem;
+  color: var(--muted-color);
+  font-family: "Fredoka", sans-serif;
+  font-size: 0.75rem;
 }
 
 /* ==========================================================================
@@ -3542,8 +3489,8 @@ textarea::placeholder {
 }
 
 /* ==========================================================================
-   Loan balance chart (Loan workbench variant)
-   Must stay after the base chart rules so these overrides win.
+   Loan balance chart overrides
+   Keep after shared chart rules so these styles take precedence.
    ========================================================================== */
 
 .lb {
@@ -3566,8 +3513,7 @@ textarea::placeholder {
   font-family: "Fredoka", sans-serif;
 }
 
-/* Header ------------------------------------------------------------------- */
-
+/* Header */
 .lb__header {
   display: flex;
   flex-wrap: wrap;
@@ -3604,8 +3550,7 @@ textarea::placeholder {
   line-height: 1.3;
 }
 
-/* Body / chart ------------------------------------------------------------- */
-
+/* Chart dimensions and typography */
 .lb__body {
   padding: 1rem 1rem 0.75rem 0.5rem;
 }
@@ -3619,6 +3564,7 @@ textarea::placeholder {
   font-size: 9px;
 }
 
+/* Axes and grid */
 .lb .flowforge-chart .recharts-cartesian-axis-tick text {
   fill: var(--lb-muted);
   font-family: "Literata", serif;
@@ -3629,6 +3575,7 @@ textarea::placeholder {
   stroke: rgb(var(--lb-green-rgb) / 15%);
 }
 
+/* Area styling */
 .lb .flowforge-chart .recharts-area-area {
   filter: drop-shadow(0 0 8px rgb(var(--lb-green-rgb) / 35%));
 }
@@ -3637,6 +3584,7 @@ textarea::placeholder {
   filter: drop-shadow(0 0 4px rgb(var(--lb-green-rgb) / 60%));
 }
 
+/* Loan chart tooltip */
 .lb .flowforge-chart__tooltip {
   background: #000;
   border: 1px solid rgb(var(--lb-green-rgb) / 35%);
@@ -3948,7 +3896,7 @@ textarea::placeholder {
 }
 
 /* ==========================================================================
-   11. Chart
+   11. Shared chart styles
    ========================================================================== */
 
 .flowforge-chart {
@@ -3974,6 +3922,7 @@ textarea::placeholder {
   outline: none;
 }
 
+/* Tooltip */
 .flowforge-chart__tooltip {
   display: grid;
   min-width: 8rem;
@@ -4003,6 +3952,7 @@ textarea::placeholder {
   font-variant-numeric: tabular-nums;
 }
 
+/* Indicators and legend */
 .flowforge-chart__indicator,
 .flowforge-chart__legend-marker {
   flex: 0 0 auto;
@@ -4040,7 +3990,6 @@ textarea::placeholder {
   gap: 0.4rem;
   color: rgb(255 255 255 / 75%);
 }
-
 /* ==========================================================================
    Capital Studio
    ========================================================================== */
@@ -4449,7 +4398,6 @@ textarea::placeholder {
   }
 }
 
-  .ff-alert-footer .ui-button {
-    width: auto;
-  }
-
+.ff-alert-footer .ui-button {
+  width: auto;
+}

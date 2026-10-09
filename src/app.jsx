@@ -12,7 +12,6 @@ import { resetPassword } from "./lib/authApi.js";
 
 import { AspectRatio } from "./components/UI/AspectRatio.jsx";
 import { Button } from "./components/UI/button.jsx";
-import { Checkbox } from "./components/UI/checkbox.jsx";
 import { Input } from "./components/UI/input.jsx";
 import { Label } from "./components/UI/label.jsx";
 import { Progress } from "./components/UI/progress.jsx";
@@ -54,23 +53,9 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "./components/UI/breadcrumbs.jsx";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "./components/UI/card.jsx";
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-} from "./components/UI/carousel.jsx";
+import { Card, CardContent } from "./components/UI/card.jsx";
 import {
   ContextMenu,
-  ContextMenuCheckboxItem,
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuLabel,
@@ -277,7 +262,6 @@ function App() {
   const [titleSize, setTitleSize] = useState(32);
   const [presenceStatus] = useState("online");
   const [selectedDate] = useState();
-  const [checkboxChecked, setCheckboxChecked] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [contextOptionEnabled, setContextOptionEnabled] = useState(false);
   const [presenceHovered, setPresenceHovered] = useState(false);
@@ -316,21 +300,25 @@ function App() {
   );
 
   const [newScenarioOpen, setNewScenarioOpen] = useState(false);
-  const [newScenario, setNewScenario] = useState({
-    name: "",
-    currency: "SEK",
-    periodFrom: "",
-    periodTo: "",
+  const scenarioForm = useForm({
+    defaultValues: {
+      name: "",
+      currency: "SEK",
+      periodFrom: "",
+      periodTo: "",
+    },
   });
 
-  const handleCreateScenario = (event) => {
-    event.preventDefault();
-    if (!newScenario.name.trim()) return;
+  const handleCreateScenario = (values) => {
+    const scenario = {
+      ...values,
+      name: String(values.name ?? "").trim(),
+    };
 
-    console.log("Scenario created", newScenario);
-    setCurrency(newScenario.currency);
+    console.log("Scenario created", scenario);
+    setCurrency(scenario.currency);
     setNewScenarioOpen(false);
-    setNewScenario({ name: "", currency: "SEK", periodFrom: "", periodTo: "" });
+    scenarioForm.reset();
   };
 
   const [cashflows, setCashflows] = useState([
@@ -366,14 +354,6 @@ function App() {
     { key: "personal-annuity", name: "Personal Annuity" },
     { key: "continuous-compounding", name: "Continuous compounding" },
   ];
-
-  const form = useForm({
-    defaultValues: { email: "" },
-  });
-
-  const onSubmit = (values) => {
-    console.log("Submitted:", values);
-  };
 
   const isDashboardPage = pathname === "/";
   const isLoginPage = pathname === "/login";
@@ -447,6 +427,7 @@ function App() {
         ? activeLoan.principal * (1 - k / n)
         : (activeLoan.principal * ((1 + r) ** n - (1 + r) ** k)) /
           ((1 + r) ** n - 1);
+
     return { year, balance: Math.max(0, Math.round(balance)) };
   });
 
@@ -933,11 +914,15 @@ function App() {
                   </select>
                 </label>
 
-                <span className="sb__field-label">Calendar</span>
+                <span className="sb__field-label sb__calendar-label">
+                  Calendar
+                </span>
                 <SidebarCalendar range={period} onChange={setPeriod} />
 
                 <Button
                   type="button"
+                  variant="outline"
+                  size="sm"
                   className="sb__save"
                   onClick={handleSaveScenario}
                 >
@@ -1218,7 +1203,7 @@ function App() {
                           {cashflows.map((cashflow, index) => (
                             <ContextMenu key={cashflow.id}>
                               <ContextMenuTrigger asChild>
-                                <TableRow className="cf-row">
+                                <TableRow className="cf-row" tabIndex={0}>
                                   <TableCell>{cashflow.t}</TableCell>
                                   <TableCell>
                                     {cashflow.t === 0
@@ -1306,65 +1291,139 @@ function App() {
                     </AlertDialog>
 
                     <Dialog
-                      open={editingIndex !== null}
-                      onOpenChange={(open) => !open && setEditingIndex(null)}
+                      open={newScenarioOpen}
+                      onOpenChange={(open) => {
+                        setNewScenarioOpen(open);
+                        if (!open) scenarioForm.reset();
+                      }}
                     >
                       <DialogContent size="sm">
-                        <form
-                          onSubmit={handleSaveCashflow}
-                          className="new-scenario"
-                        >
-                          <DialogHeader>
-                            <DialogTitle>Edit cash flow</DialogTitle>
-                            <DialogDescription>
-                              Change the year and amount for this entry.
-                            </DialogDescription>
-                          </DialogHeader>
+                        <Form {...scenarioForm}>
+                          <form
+                            onSubmit={scenarioForm.handleSubmit(
+                              handleCreateScenario,
+                            )}
+                            className="new-scenario"
+                          >
+                            <DialogHeader>
+                              <DialogTitle>New scenario</DialogTitle>
+                              <DialogDescription>
+                                Name your scenario and choose its currency and
+                                period.
+                              </DialogDescription>
+                            </DialogHeader>
 
-                          <div className="new-scenario__field">
-                            <Label htmlFor="cashflow-edit-year">Year</Label>
-                            <Input
-                              id="cashflow-edit-year"
-                              type="number"
-                              min="0"
-                              step="1"
-                              required
-                              value={editDraft.t}
-                              onChange={(event) =>
-                                setEditDraft((draft) => ({
-                                  ...draft,
-                                  t: event.target.value,
-                                }))
-                              }
+                            <FormField
+                              control={scenarioForm.control}
+                              name="name"
+                              rules={{
+                                validate: (value) =>
+                                  value.trim().length > 0 ||
+                                  "Enter a scenario name.",
+                              }}
+                              render={({ field }) => (
+                                <FormItem className="new-scenario__field">
+                                  <FormLabel>Name</FormLabel>
+                                  <FormControl>
+                                    <Input
+                                      {...field}
+                                      placeholder="e.g. Capital Planning 2027"
+                                    />
+                                  </FormControl>
+                                  <FormDescription>
+                                    Choose a name for this scenario.
+                                  </FormDescription>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
                             />
-                          </div>
 
-                          <div className="new-scenario__field">
-                            <Label htmlFor="cashflow-edit-amount">Amount</Label>
-                            <Input
-                              id="cashflow-edit-amount"
-                              type="number"
-                              step="any"
-                              required
-                              value={editDraft.amount}
-                              onChange={(event) =>
-                                setEditDraft((draft) => ({
-                                  ...draft,
-                                  amount: event.target.value,
-                                }))
-                              }
+                            <FormField
+                              control={scenarioForm.control}
+                              name="currency"
+                              render={({ field }) => (
+                                <FormItem className="new-scenario__field">
+                                  <FormLabel>Currency</FormLabel>
+                                  <FormControl>
+                                    <select {...field}>
+                                      <option value="SEK">SEK</option>
+                                      <option value="USD">USD</option>
+                                      <option value="EUR">EUR</option>
+                                    </select>
+                                  </FormControl>
+                                  <FormDescription>
+                                    Select the scenario currency.
+                                  </FormDescription>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
                             />
-                          </div>
 
-                          <DialogFooter>
-                            <DialogClose asChild>
-                              <Button type="button" variant="outline">
-                                Cancel
-                              </Button>
-                            </DialogClose>
-                            <Button type="submit">Save</Button>
-                          </DialogFooter>
-                        </form>
+                            <div className="new-scenario__row">
+                              <FormField
+                                control={scenarioForm.control}
+                                name="periodFrom"
+                                render={({ field }) => (
+                                  <FormItem className="new-scenario__field">
+                                    <FormLabel>Period start</FormLabel>
+                                    <FormControl>
+                                      <Input {...field} type="date" />
+                                    </FormControl>
+                                    <FormDescription>
+                                      Optional start date.
+                                    </FormDescription>
+                                    <FormMessage />
+                                  </FormItem>
+                                )}
+                              />
+
+                              <FormField
+                                control={scenarioForm.control}
+                                name="periodTo"
+                                rules={{
+                                  validate: (value) => {
+                                    const from =
+                                      scenarioForm.getValues("periodFrom");
+                                    return (
+                                      !value ||
+                                      !from ||
+                                      value >= from ||
+                                      "End date must be on or after the start date."
+                                    );
+                                  },
+                                }}
+                                render={({ field }) => (
+                                  <FormItem className="new-scenario__field">
+                                    <FormLabel>Period end</FormLabel>
+                                    <FormControl>
+                                      <Input
+                                        {...field}
+                                        type="date"
+                                        min={
+                                          scenarioForm.watch("periodFrom") ||
+                                          undefined
+                                        }
+                                      />
+                                    </FormControl>
+                                    <FormDescription>
+                                      Optional end date.
+                                    </FormDescription>
+                                    <FormMessage />
+                                  </FormItem>
+                                )}
+                              />
+                            </div>
+
+                            <DialogFooter>
+                              <DialogClose asChild>
+                                <Button type="button" variant="outline">
+                                  Cancel
+                                </Button>
+                              </DialogClose>
+                              <Button type="submit">Create scenario</Button>
+                            </DialogFooter>
+                          </form>
+                        </Form>
                       </DialogContent>
                     </Dialog>
                   </section>
@@ -1385,7 +1444,7 @@ function App() {
                   />
                 </div>
 
-                <section
+                <Card
                   id="loan-chart"
                   aria-label="Loan balance over time"
                   className="lb mt-4"
@@ -1452,7 +1511,7 @@ function App() {
                       </ChartContainer>
                     </AspectRatio>
                   </div>
-                </section>
+                </Card>
               </TabsContent>
 
               <TabsContent value="studio" className="mt-4">
@@ -1516,71 +1575,93 @@ function App() {
                   </div>
                 </Tabs>
 
-                <div
-                  className="my-5 w-full max-w-md rounded-xl border border-white/10 bg-black/40 p-4 shadow-lg"
-                  style={{ fontFamily: "'Fredoka', sans-serif" }}
+                <section
+                  aria-label="Investment allocation"
+                  className="my-5 w-full max-w-md space-y-3"
                 >
-                  <div className="mb-3 flex items-center justify-between gap-3">
-                    <label
-                      htmlFor="investment-slider"
-                      className="text-sm font-medium text-white"
+                  <Card className="w-full rounded-xl border border-white/10 bg-black/40 p-4 shadow-lg">
+                    <div className="mb-3 flex items-center justify-between gap-3">
+                      <label
+                        htmlFor="investment-slider"
+                        className="text-sm font-medium text-white"
+                        style={{ fontFamily: "'Hanken Grotesk', sans-serif" }}
+                      >
+                        Investment allocation
+                      </label>
+                      <output
+                        htmlFor="investment-slider"
+                        className="rounded-md border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-1 text-sm font-semibold text-emerald-300"
+                        style={{ fontFamily: "'Fredoka', sans-serif" }}
+                      >
+                        {sliderValue[0]}%
+                      </output>
+                    </div>
+
+                    <Slider
+                      id="investment-slider"
+                      aria-label="Investment allocation"
+                      min={0}
+                      max={100}
+                      step={1}
+                      value={sliderValue}
+                      onValueChange={setSliderValue}
+                      className="py-2"
+                      trackClassName="h-2 bg-white/10"
+                      rangeClassName="bg-gradient-to-r from-emerald-500 via-green-400 to-lime-300"
+                      thumbClassName="h-5 w-5 border-2 border-emerald-300 bg-gradient-to-br from-white to-emerald-200 shadow-[0_0_12px_rgba(52,211,153,0.65)] focus-visible:ring-2 focus-visible:ring-emerald-300"
+                    />
+
+                    <div
+                      className="mt-2 flex justify-between text-[10px] text-white/50"
+                      style={{ fontFamily: "'Fredoka', sans-serif" }}
                     >
-                      Investment allocation
-                    </label>
-                    <output
-                      htmlFor="investment-slider"
-                      className="rounded-md border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-1 text-sm font-semibold text-emerald-300"
-                    >
-                      {sliderValue[0]}%
-                    </output>
-                  </div>
+                      <span>0%</span>
+                      <span>100%</span>
+                    </div>
+                  </Card>
 
-                  <Slider
-                    id="investment-slider"
-                    aria-label="Investment allocation"
-                    min={0}
-                    max={100}
-                    step={1}
-                    value={sliderValue}
-                    onValueChange={setSliderValue}
-                    className="py-2"
-                    trackClassName="h-2 bg-white/10"
-                    rangeClassName="bg-gradient-to-r from-emerald-500 via-green-400 to-lime-300"
-                    thumbClassName="h-5 w-5 border-2 border-emerald-300 bg-gradient-to-br from-white to-emerald-200 shadow-[0_0_12px_rgba(52,211,153,0.65)] focus-visible:ring-2 focus-visible:ring-emerald-300"
-                  />
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <Card className="rounded-lg border border-emerald-400/30 bg-emerald-400/10">
+                      <CardContent className="p-3">
+                        <p
+                          className="text-[10px] font-medium uppercase tracking-wider text-white/60"
+                          style={{ fontFamily: "'Hanken Grotesk', sans-serif" }}
+                        >
+                          Allocated
+                        </p>
+                        <p
+                          className="mt-1 text-lg font-semibold text-emerald-300"
+                          style={{ fontFamily: "'Literaturnaya', serif" }}
+                        >
+                          {formatInvestmentAmount(allocatedInvestmentAmount)}
+                        </p>
+                      </CardContent>
+                    </Card>
 
-                  <div className="mt-2 flex justify-between text-[10px] text-white/50">
-                    <span>0%</span>
-                    <span>100%</span>
+                    <Card className="rounded-lg border border-white/10 bg-white/5">
+                      <CardContent className="p-3">
+                        <p
+                          className="text-[10px] font-medium uppercase tracking-wider text-white/60"
+                          style={{ fontFamily: "'Hanken Grotesk', sans-serif" }}
+                        >
+                          Remaining
+                        </p>
+                        <p
+                          className="mt-1 text-lg font-semibold text-white"
+                          style={{ fontFamily: "'Literaturnaya', serif" }}
+                        >
+                          {formatInvestmentAmount(remainingInvestmentAmount)}
+                        </p>
+                      </CardContent>
+                    </Card>
                   </div>
-                </div>
-
-                <dl
-                  className="mt-4 grid grid-cols-2 gap-3"
-                  style={{ fontFamily: "'Fredoka', sans-serif" }}
-                >
-                  <div className="rounded-lg border border-emerald-400/30 bg-emerald-400/10 px-3 py-2">
-                    <dt className="text-[10px] font-medium uppercase tracking-wider text-white/60">
-                      Allocated
-                    </dt>
-                    <dd className="mt-1 text-lg font-semibold text-emerald-300">
-                      {formatInvestmentAmount(allocatedInvestmentAmount)}
-                    </dd>
-                  </div>
-                  <div className="rounded-lg border border-white/10 bg-white/5 px-3 py-2">
-                    <dt className="text-[10px] font-medium uppercase tracking-wider text-white/60">
-                      Remaining
-                    </dt>
-                    <dd className="mt-1 text-lg font-semibold text-white">
-                      {formatInvestmentAmount(remainingInvestmentAmount)}
-                    </dd>
-                  </div>
-                </dl>
+                </section>
 
                 <div className="mt-4">
                   <CapitalStudio />
                 </div>
-                <section
+
+                <Card
                   className="lb mt-4"
                   aria-labelledby="payment-request-title"
                 >
@@ -1602,7 +1683,7 @@ function App() {
                       <RequestBuilder onSend={handleMockPayment} />
                     </div>
                   </div>
-                </section>
+                </Card>
               </TabsContent>
             </div>
           </Tabs>
@@ -1700,7 +1781,10 @@ function App() {
             </SheetHeader>
 
             <Command className="cmd-sheet__command">
-              <CommandInput placeholder="Search actions..." />
+              <CommandInput
+                aria-label="Search actions"
+                placeholder="Search actions..."
+              />
               <CommandList>
                 <CommandEmpty>No actions found.</CommandEmpty>
                 <CommandGroup heading="Actions">

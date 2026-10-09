@@ -41,17 +41,15 @@ const ContextMenuSubContent = React.forwardRef(
 );
 ContextMenuSubContent.displayName = "ContextMenuSubContent";
 
-const ContextMenuContent = React.forwardRef(
-  ({ className, ...props }, ref) => (
-    <ContextMenuPortal>
-      <ContextMenuPrimitive.Content
-        ref={ref}
-        className={cn("flowforge-context-menu__content", className)}
-        {...props}
-      />
-    </ContextMenuPortal>
-  ),
-);
+const ContextMenuContent = React.forwardRef(({ className, ...props }, ref) => (
+  <ContextMenuPortal>
+    <ContextMenuPrimitive.Content
+      ref={ref}
+      className={cn("flowforge-context-menu__content", className)}
+      {...props}
+    />
+  </ContextMenuPortal>
+));
 ContextMenuContent.displayName = "ContextMenuContent";
 
 const ContextMenuItem = React.forwardRef(
@@ -69,41 +67,6 @@ const ContextMenuItem = React.forwardRef(
 );
 ContextMenuItem.displayName = "ContextMenuItem";
 
-const ContextMenuCheckboxItem = React.forwardRef(
-  ({ className, children, checked, ...props }, ref) => (
-    <ContextMenuPrimitive.CheckboxItem
-      ref={ref}
-      checked={checked}
-      className={cn("flowforge-context-menu__item checked", className)}
-      {...props}
-    >
-      <span className="flowforge-context-menu__indicator">
-        <ContextMenuPrimitive.ItemIndicator>
-          <Check size={16} />
-        </ContextMenuPrimitive.ItemIndicator>
-      </span>
-      {children}
-    </ContextMenuPrimitive.CheckboxItem>
-  ),
-);
-ContextMenuCheckboxItem.displayName = "ContextMenuCheckboxItem";
-
-const ContextMenuRadioItem = React.forwardRef(
-  ({ className, children, ...props }, ref) => (
-    <ContextMenuPrimitive.RadioItem
-      ref={ref}
-      className={cn("flowforge-context-menu__item checked", className)}
-      {...props}
-    >
-      <span className="flowforge-context-menu__indicator">
-        <ContextMenuPrimitive.ItemIndicator>
-          <Circle size={14} fill="currentColor" />
-        </ContextMenuPrimitive.ItemIndicator>
-      </span>
-      {children}
-    </ContextMenuPrimitive.RadioItem>
-  ),
-);
 ContextMenuRadioItem.displayName = "ContextMenuRadioItem";
 
 const ContextMenuLabel = React.forwardRef(
@@ -145,8 +108,6 @@ export {
   ContextMenuTrigger,
   ContextMenuContent,
   ContextMenuItem,
-  ContextMenuCheckboxItem,
-  ContextMenuRadioItem,
   ContextMenuLabel,
   ContextMenuSeparator,
   ContextMenuShortcut,
