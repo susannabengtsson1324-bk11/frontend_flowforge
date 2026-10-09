@@ -1,78 +1,81 @@
 import * as React from "react";
 
-const Breadcrumb = React.forwardRef(function Breadcrumb(props, ref) {
-  return <nav ref={ref} aria-label="Breadcrumb" {...props} />;
+const Breadcrumb = React.forwardRef(function Breadcrumb(
+  { className = "", ...props },
+  ref,
+) {
+  return (
+    <nav
+      ref={ref}
+      aria-label="Breadcrumb"
+      className={`breadcrumb ${className}`.trim()}
+      {...props}
+    />
+  );
 });
 
 const BreadcrumbList = React.forwardRef(function BreadcrumbList(
-  { style, ...props },
+  { className = "", ...props },
   ref,
 ) {
   return (
     <ol
       ref={ref}
-      style={{
-        display: "flex",
-        flexWrap: "wrap",
-        alignItems: "center",
-        gap: "0.5rem",
-        margin: 0,
-        padding: 0,
-        listStyle: "none",
-        fontSize: "0.8rem",
-        color: "#aaa",
-        ...style,
-      }}
+      className={`breadcrumb__list ${className}`.trim()}
       {...props}
     />
   );
 });
 
 const BreadcrumbItem = React.forwardRef(function BreadcrumbItem(
-  { style, ...props },
+  { className = "", ...props },
   ref,
 ) {
   return (
     <li
       ref={ref}
-      style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", ...style }}
+      className={`breadcrumb__item ${className}`.trim()}
       {...props}
     />
   );
 });
 
 const BreadcrumbLink = React.forwardRef(function BreadcrumbLink(
-  { style, ...props },
+  { className = "", ...props },
   ref,
 ) {
   return (
     <a
       ref={ref}
-      style={{ color: "inherit", textDecoration: "none", ...style }}
+      className={`breadcrumb__link ${className}`.trim()}
       {...props}
     />
   );
 });
 
 const BreadcrumbPage = React.forwardRef(function BreadcrumbPage(
-  { style, ...props },
+  { className = "", ...props },
   ref,
 ) {
   return (
     <span
       ref={ref}
       aria-current="page"
-      style={{ color: "#00ff66", ...style }}
+      className={`breadcrumb__page ${className}`.trim()}
       {...props}
     />
   );
 });
 
-function BreadcrumbSeparator({ children = "›", style, ...props }) {
+function BreadcrumbSeparator({
+  children = "›",
+  className = "",
+  ...props
+}) {
   return (
     <li
       aria-hidden="true"
-      style={{ color: "#777", ...style }}
+      className={`breadcrumb__separator ${className}`.trim()}
       {...props}
     >
       {children}
@@ -80,9 +83,13 @@ function BreadcrumbSeparator({ children = "›", style, ...props }) {
   );
 }
 
-function BreadcrumbEllipsis({ style, ...props }) {
+function BreadcrumbEllipsis({ className = "", ...props }) {
   return (
-    <span aria-hidden="true" style={{ color: "#aaa", ...style }} {...props}>
+    <span
+      aria-hidden="true"
+      className={`breadcrumb__ellipsis ${className}`.trim()}
+      {...props}
+    >
       …
     </span>
   );

@@ -669,22 +669,92 @@
   outline-offset: 2px;
 }
 
+/* Fredoka for everything inside the sidebar content */
+
+/* ==========================================================================
+   Breadcrumbs
+   Mobile-first defaults; spacing and type scale up on wider screens.
+   ========================================================================== */
+
+.breadcrumb {
+  min-width: 0;
+}
+
+.breadcrumb__list {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  color: #aaa;
+  font-size: 0.75rem;
+  list-style: none;
+}
+
+.breadcrumb__item {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.breadcrumb__link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+}
+
+.breadcrumb__link:hover {
+  color: #00ff66;
+}
+
+.breadcrumb__link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.breadcrumb__page {
+  color: #00ff66;
+}
+
+.breadcrumb__separator {
+  color: #777;
+}
+
+.breadcrumb__ellipsis {
+  color: #aaa;
+}
+
+/* Sidebar breadcrumb */
 .sb__breadcrumb {
   padding: 0.25rem 0.5rem;
   font-family: "Fredoka", sans-serif;
 }
 
-.sb__breadcrumb a:hover {
-  color: #00ff66;
-}
-
-/* Hide when the sidebar is collapsed to icons */
+/* Hide breadcrumbs when the sidebar is collapsed */
 [data-collapsible="icon"] .sb__breadcrumb {
   display: none;
 }
 
+/* Anchor scrolling */
 #capital {
   scroll-margin-top: 1rem;
+}
+
+/* Wider screens */
+@media (min-width: 640px) {
+  .breadcrumb__list {
+    gap: 0.5rem;
+    font-size: 0.8rem;
+  }
+
+  .breadcrumb__item {
+    gap: 0.5rem;
+  }
 }
 
 /* ==========================================================================
@@ -4290,7 +4360,6 @@ textarea::placeholder {
    Alert dialog / Alert box
    ========================================================================== */
 
-/* Alert dialog: backdrop */
 .ff-alert-overlay {
   position: fixed;
   inset: 0;
@@ -4299,13 +4368,14 @@ textarea::placeholder {
   backdrop-filter: blur(2px);
 }
 
-/* Alert dialog: box */
 .ff-alert-content {
   position: fixed;
   top: 50%;
   left: 50%;
   z-index: 2001;
   width: min(92vw, 26rem);
+  max-height: min(90vh, 40rem);
+  overflow-y: auto;
   padding: 1.25rem;
   color: #fff;
   background: linear-gradient(160deg, #000 0%, #07140a 100%);
@@ -4319,7 +4389,6 @@ textarea::placeholder {
   transform: translate(-50%, -50%);
 }
 
-/* Alert dialog box: content */
 .ff-alert-header {
   display: flex;
   flex-direction: column;
@@ -4344,47 +4413,43 @@ textarea::placeholder {
 
 .ff-alert-footer {
   display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
 }
 
-/* Alert dialog box: buttons */
-.ff-alert-button {
-  padding: 0.45rem 0.9rem;
-  border-radius: 0.5rem;
-  font-family: "Fredoka", sans-serif;
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition:
-    background 0.2s ease,
-    color 0.2s ease,
-    box-shadow 0.2s ease;
+.ff-alert-footer .ui-button {
+  width: auto;
+  min-height: 2.75rem;
 }
 
-.ff-alert-cancel {
-  color: #fff;
-  background: transparent;
-  border: 1px solid rgb(255 255 255 / 25%);
-}
-
-.ff-alert-cancel:hover {
-  color: #66ff10;
-  border-color: #66ff10;
-}
-
-.ff-alert-action {
+/* FlowForge orange for destructive actions */
+.ff-alert-content .ui-button.button--destructive {
   color: #ff6610;
   background: linear-gradient(135deg, #000 0%, #3a1704 100%);
-  border: 1px solid #ff6610;
+  border-color: #ff6610;
 }
 
-.ff-alert-action:hover {
+.ff-alert-content .ui-button.button--destructive:hover:not(:disabled) {
+  background: rgb(255 102 16 / 12%);
   box-shadow: inset 0 0 14px rgb(255 102 16 / 25%);
 }
 
-.ff-alert-button:focus-visible {
+.ff-alert-footer .ui-button:focus-visible {
   outline: 2px solid #66ff10;
   outline-offset: 2px;
 }
+
+@media (min-width: 640px) {
+  .ff-alert-footer {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+}
+
+  .ff-alert-footer .ui-button {
+    width: auto;
+  }
+

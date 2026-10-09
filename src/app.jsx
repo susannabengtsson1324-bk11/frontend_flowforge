@@ -265,6 +265,7 @@ function SidebarEdgeTrigger() {
     </SidebarTrigger>
   );
 }
+
 function App() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -1399,51 +1400,57 @@ function App() {
                   </header>
 
                   <div className="lb__body">
-                    <ChartContainer
-                      config={{
-                        balance: { label: "Balance", color: "#66ff10" },
-                      }}
-                    >
-                      <AreaChart data={chartData} accessibilityLayer>
-                        <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                        <XAxis
-                          dataKey="year"
-                          tickFormatter={(year) => `${year}y`}
-                          tickLine={false}
-                          axisLine={false}
-                        />
-                        <YAxis
-                          tickFormatter={(value) =>
-                            formatInvestmentAmount(value)
-                          }
-                          tickLine={false}
-                          axisLine={false}
-                          width={72}
-                        />
-                        <ChartTooltip
-                          content={
-                            <ChartTooltipContent
-                              formatter={(value) => (
-                                <>
-                                  <span>Balance</span>
-                                  <strong>
-                                    {formatInvestmentAmount(value)}
-                                  </strong>
-                                </>
-                              )}
-                            />
-                          }
-                        />
-                        <Area
-                          dataKey="balance"
-                          type="monotone"
-                          stroke="var(--color-balance)"
-                          strokeWidth={2}
-                          fill="var(--color-balance)"
-                          fillOpacity={0.18}
-                        />
-                      </AreaChart>
-                    </ChartContainer>
+                    <AspectRatio ratio={16 / 9} className="w-full">
+                      <ChartContainer
+                        config={{
+                          balance: { label: "Balance", color: "#66ff10" },
+                        }}
+                        className="h-full w-full"
+                      >
+                        <AreaChart data={chartData} accessibilityLayer>
+                          <CartesianGrid
+                            strokeDasharray="3 3"
+                            vertical={false}
+                          />
+                          <XAxis
+                            dataKey="year"
+                            tickFormatter={(year) => `${year}y`}
+                            tickLine={false}
+                            axisLine={false}
+                          />
+                          <YAxis
+                            tickFormatter={(value) =>
+                              formatInvestmentAmount(value)
+                            }
+                            tickLine={false}
+                            axisLine={false}
+                            width={72}
+                          />
+                          <ChartTooltip
+                            content={
+                              <ChartTooltipContent
+                                formatter={(value) => (
+                                  <>
+                                    <span>Balance</span>
+                                    <strong>
+                                      {formatInvestmentAmount(value)}
+                                    </strong>
+                                  </>
+                                )}
+                              />
+                            }
+                          />
+                          <Area
+                            dataKey="balance"
+                            type="monotone"
+                            stroke="var(--color-balance)"
+                            strokeWidth={2}
+                            fill="var(--color-balance)"
+                            fillOpacity={0.18}
+                          />
+                        </AreaChart>
+                      </ChartContainer>
+                    </AspectRatio>
                   </div>
                 </section>
               </TabsContent>

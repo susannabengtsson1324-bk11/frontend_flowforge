@@ -2,6 +2,7 @@ import * as React from "react";
 import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog";
 import { ExamplePanel } from "./ExamplePanel.jsx";
 import { useIsMobile } from "./mobile-panel.jsx";
+import { Button } from "./button.jsx";
 
 const joinClasses = (...classes) => classes.filter(Boolean).join(" ");
 
@@ -18,16 +19,30 @@ const AlertDialogOverlay = React.forwardRef(({ className, ...props }, ref) => (
 ));
 AlertDialogOverlay.displayName = "AlertDialogOverlay";
 
-const AlertDialogContent = React.forwardRef(({ className, ...props }, ref) => (
-  <AlertDialogPortal>
-    <AlertDialogOverlay />
-    <AlertDialogPrimitive.Content
-      ref={ref}
-      className={joinClasses("ff-alert-content", className)}
-      {...props}
-    />
-  </AlertDialogPortal>
-));
+const AlertDialogContent = React.forwardRef(function AlertDialogContent(
+  { className, showExamplePanel = false, children, ...props },
+  ref,
+) {
+  const isMobile = useIsMobile();
+
+  return (
+    <AlertDialogPortal>
+      <AlertDialogOverlay />
+      <AlertDialogPrimitive.Content
+        ref={ref}
+        className={joinClasses(
+          "ff-alert-content",
+          isMobile && "ff-alert-content--mobile",
+          className,
+        )}
+        {...props}
+      >
+        {children}
+        {showExamplePanel && <ExamplePanel />}
+      </AlertDialogPrimitive.Content>
+    </AlertDialogPortal>
+  );
+});
 AlertDialogContent.displayName = "AlertDialogContent";
 
 const AlertDialogHeader = ({ className, ...props }) => (
@@ -60,22 +75,38 @@ const AlertDialogDescription = React.forwardRef(
 );
 AlertDialogDescription.displayName = "AlertDialogDescription";
 
-const AlertDialogAction = React.forwardRef(({ className, ...props }, ref) => (
-  <AlertDialogPrimitive.Action
-    ref={ref}
-    className={joinClasses("ff-alert-button ff-alert-action", className)}
-    {...props}
-  />
-));
+const AlertDialogAction = React.forwardRef(function AlertDialogAction(
+  {
+    children,
+    className = "",
+    variant = "destructive",
+    size = "default",
+    ...props
+  },
+  ref,
+) {
+  return (
+    <AlertDialogPrimitive.Action asChild ref={ref} {...props}>
+      <Button variant={variant} size={size} className={className}>
+        {children}
+      </Button>
+    </AlertDialogPrimitive.Action>
+  );
+});
 AlertDialogAction.displayName = "AlertDialogAction";
 
-const AlertDialogCancel = React.forwardRef(({ className, ...props }, ref) => (
-  <AlertDialogPrimitive.Cancel
-    ref={ref}
-    className={joinClasses("ff-alert-button ff-alert-cancel", className)}
-    {...props}
-  />
-));
+const AlertDialogCancel = React.forwardRef(function AlertDialogCancel(
+  { children, className = "", variant = "outline", size = "default", ...props },
+  ref,
+) {
+  return (
+    <AlertDialogPrimitive.Cancel asChild ref={ref} {...props}>
+      <Button variant={variant} size={size} className={className}>
+        {children}
+      </Button>
+    </AlertDialogPrimitive.Cancel>
+  );
+});
 AlertDialogCancel.displayName = "AlertDialogCancel";
 
 export {
