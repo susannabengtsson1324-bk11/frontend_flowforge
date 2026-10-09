@@ -42,9 +42,8 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "./components/UI/alertbox.jsx";
-import { Alert, AlertDescription, AlertTitle } from "./components/UI/alert.jsx";
+
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -107,11 +106,7 @@ import {
   FormLabel,
   FormMessage,
 } from "./components/UI/form.jsx";
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from "./components/UI/hover-card.jsx";
+
 import {
   InputOTP,
   InputOTPGroup,
@@ -262,6 +257,9 @@ function App() {
   const [sliderValue, setSliderValue] = useState([50]);
   const [activeScenarioKey, setActiveScenarioKey] = useState("corporate-ma");
   const [showNpvAlerts, setShowNpvAlerts] = useState(true);
+  const [editingIndex, setEditingIndex] = useState(null);
+  const [editDraft, setEditDraft] = useState({ t: "", amount: "" });
+  const [deleteIndex, setDeleteIndex] = useState(null);
 
   const [activeWorkspace, setActiveWorkspace] = useState("loan");
   const [language, setLanguage] = useState("en");
@@ -423,6 +421,45 @@ function App() {
       { code: "USD", flag: "🇺🇸", perOz: 2650.75 },
       { code: "EUR", flag: "🇪🇺", perOz: 2450.2 },
     ],
+  };
+
+  const handleEditCashflow = (index) => {
+    setEditDraft({
+      t: String(cashflows[index].t),
+      amount: String(cashflows[index].amount),
+    });
+    setEditingIndex(index);
+  };
+
+  const handleSaveCashflow = (event) => {
+    event.preventDefault();
+    const t = Number(editDraft.t);
+    const amount = Number(editDraft.amount);
+    if (!Number.isFinite(t) || t < 0 || !Number.isFinite(amount)) return;
+
+    setCashflows((rows) =>
+      rows
+        .map((row, i) => (i === editingIndex ? { ...row, t, amount } : row))
+        .sort((a, b) => a.t - b.t),
+    );
+    setEditingIndex(null);
+    toast.success("Cash flow updated");
+  };
+
+  const handleDuplicateCashflow = (index) => {
+    setCashflows((rows) => {
+      const source = rows[index];
+      const taken = new Set(rows.map((row) => row.t));
+      let t = source.t + 1;
+      while (taken.has(t)) t += 1;
+      return [...rows, { ...source, t }].sort((a, b) => a.t - b.t);
+    });
+    toast.success("Cash flow duplicated");
+  };
+
+  const handleDeleteCashflow = (index) => {
+    setCashflows((rows) => rows.filter((_, i) => i !== index));
+    toast.success("Cash flow deleted");
   };
 
   const initialInvestmentAmount = Math.abs(
@@ -1111,7 +1148,7 @@ function App() {
                   />
                 </div>
 
-                 <section
+                <section
                   id="loan-chart"
                   aria-label="Loan balance over time"
                   className="lb mt-4"
@@ -1427,82 +1464,6 @@ function App() {
           </SheetContent>
         </Sheet>
 
-        <HoverCard>
-          <HoverCardTrigger asChild>
-            <Button variant="outline" type="button">
-              Hover for scenario details
-            </Button>
-          </HoverCardTrigger>
-          <HoverCardContent>
-            <strong>Scenario details</strong>
-            <p>
-              Review how timing, compounding, and interest affect your capital.
-            </p>
-          </HoverCardContent>
-        </HoverCard>
-
-        <ContextMenu>
-          <ContextMenuTrigger asChild>
-            <section
-              style={{
-                margin: "1rem 0",
-                padding: "1.5rem",
-                color: "#fff",
-                background: "#111",
-                border: "1px dashed var(--accent-color)",
-                borderRadius: "0.5rem",
-              }}
-            >
-              Right-click this area to test the context menu.
-              {contextOptionEnabled && (
-                <p style={{ color: "var(--accent-color)", marginBottom: 0 }}>
-                  Context option enabled.
-                </p>
-              )}
-            </section>
-          </ContextMenuTrigger>
-          <ContextMenuContent>
-            <ContextMenuLabel>Scenario actions</ContextMenuLabel>
-            <ContextMenuSeparator />
-            <ContextMenuItem onSelect={() => console.log("Dashboard selected")}>
-              Open dashboard
-            </ContextMenuItem>
-            <ContextMenuItem onSelect={() => console.log("Capital selected")}>
-              Adjust capital
-            </ContextMenuItem>
-            <ContextMenuCheckboxItem
-              checked={contextOptionEnabled}
-              onCheckedChange={setContextOptionEnabled}
-            >
-              Enable scenario option
-            </ContextMenuCheckboxItem>
-          </ContextMenuContent>
-        </ContextMenu>
-
-        <AlertDialog>
-          <AlertDialogTrigger asChild>
-            <Button variant="outline">Show alert dialog</Button>
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Confirm action</AlertDialogTitle>
-              <AlertDialogDescription>
-                This is a demo alert dialog. Choose an option to continue.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction onClick={() => console.log("Confirmed")}>
-                Continue
-              </AlertDialogAction>
-            </AlertDialogFooter>
-            <Alert variant="destructive">
-              <AlertTitle>Something went wrong</AlertTitle>
-              <AlertDescription>Please try again.</AlertDescription>
-            </Alert>
-          </AlertDialogContent>
-        </AlertDialog>
-
         <Carousel aria-label="Scenario options" opts={{ loop: false }}>
           <CarouselContent>
             <CarouselItem>
@@ -1516,92 +1477,16 @@ function App() {
           <CarouselNext />
         </Carousel>
 
-        <CashFlowTimeline
-          cashflows={cashflows}
-          setCashflows={setCashflows}
-          rate={0.05}
-          compounding={compoundingFrequency}
-          maxT={20}
-        />
-
-        <SpreadsheetGrid
-          cashflows={cashflows}
-          setCashflows={setCashflows}
-          params={params}
-          marketRates={{
-            apr: loan.annualRate,
-            compoundingPerYear: loan.frequency,
-          }}
-        />
-
-        <ValuationMatrix
-          cashflows={cashflows}
-          params={params}
-          annuity={{
-            n: 20,
-            pmt: 5000,
-            growth: 0.02,
-          }}
-        />
-
-        <AspectRatio ratio={16 / 9}>
-          <ResponsiveImage
-            src={Logotype}
-            alt="FlowForge logo"
-            fittingType="fit"
-            style={{ width: "100%", height: "100%" }}
-          />
-        </AspectRatio>
-
-        <TypographyDemo />
-
-        <section className="module">
-          <h2 className="subtitle subtitle-large">Example form</h2>
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)}>
-              <FormField
-                control={form.control}
-                name="email"
-                rules={{ required: "Email is required" }}
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Email</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="email"
-                        placeholder="you@example.com"
-                        autoComplete="email"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormDescription>Enter your email address.</FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <Button type="submit">Submit</Button>
-            </form>
-          </Form>
-        </section>
-
-        <AppearanceControls
-          theme={theme}
-          setTheme={setTheme}
-          accent={accent}
-          setAccent={setAccent}
-          titleSize={titleSize}
-          setTitleSize={setTitleSize}
-        />
-
-        <LanguageSwitcher />
         <RequestBuilder />
         <EmptyState />
         <DataTable />
 
         <section className="my-6">
-          <h2 className="mb-3 text-lg font-semibold">Cash-flow schedule</h2>
-          <Table>
-            <TableCaption>Projected cash flows by year.</TableCaption>
+          <h2 className="cf-heading">Cash-flow schedule</h2>
+          <Table className="cf-table">
+            <TableCaption>
+              Projected cash flows by year. Right-click a row for actions.
+            </TableCaption>
             <TableHeader>
               <TableRow>
                 <TableHead>Year</TableHead>
@@ -1610,48 +1495,142 @@ function App() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {cashflows.map((cashflow) => (
-                <TableRow key={cashflow.t}>
-                  <TableCell>{cashflow.t}</TableCell>
-                  <TableCell>
-                    {cashflow.t === 0 ? "Initial investment" : "Projected"}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    {cashflow.amount.toLocaleString("en-US", {
-                      style: "currency",
-                      currency: "USD",
-                    })}
-                  </TableCell>
-                </TableRow>
+              {cashflows.map((cashflow, index) => (
+                <ContextMenu key={cashflow.t}>
+                  <ContextMenuTrigger asChild>
+                    <TableRow className="cf-row">
+                      <TableCell>{cashflow.t}</TableCell>
+                      <TableCell>
+                        {cashflow.t === 0 ? "Initial investment" : "Projected"}
+                      </TableCell>
+                      <TableCell
+                        className={`text-right ${
+                          cashflow.amount < 0
+                            ? "cf-amount--out"
+                            : "cf-amount--in"
+                        }`}
+                      >
+                        {cashflow.amount.toLocaleString("en-US", {
+                          style: "currency",
+                          currency: "USD",
+                        })}
+                      </TableCell>
+                    </TableRow>
+                  </ContextMenuTrigger>
+                  <ContextMenuContent>
+                    <ContextMenuLabel>Year {cashflow.t}</ContextMenuLabel>
+                    <ContextMenuSeparator />
+                    <ContextMenuItem
+                      onSelect={() =>
+                        setTimeout(() => handleEditCashflow(index), 0)
+                      }
+                    >
+                      Edit
+                    </ContextMenuItem>
+                    <ContextMenuItem
+                      onSelect={() => handleDuplicateCashflow(index)}
+                    >
+                      Duplicate
+                    </ContextMenuItem>
+                    <ContextMenuItem
+                      disabled={cashflows.length <= 1}
+                      onSelect={() =>
+                        setTimeout(() => setDeleteIndex(index), 0)
+                      }
+                    >
+                      Delete
+                    </ContextMenuItem>
+                  </ContextMenuContent>
+                </ContextMenu>
               ))}
             </TableBody>
           </Table>
-        </section>
 
-        <Pagination>
-          <PaginationContent>
-            <PaginationItem>
-              <PaginationPrevious href="#previous" />
-            </PaginationItem>
-            <PaginationItem>
-              <PaginationLink href="#page-1">1</PaginationLink>
-            </PaginationItem>
-            <PaginationItem>
-              <PaginationLink href="#page-2" isActive>
-                2
-              </PaginationLink>
-            </PaginationItem>
-            <PaginationItem>
-              <PaginationLink href="#page-3">3</PaginationLink>
-            </PaginationItem>
-            <PaginationItem>
-              <PaginationEllipsis />
-            </PaginationItem>
-            <PaginationItem>
-              <PaginationNext href="#next" />
-            </PaginationItem>
-          </PaginationContent>
-        </Pagination>
+          <AlertDialog
+            open={deleteIndex !== null}
+            onOpenChange={(open) => !open && setDeleteIndex(null)}
+          >
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>
+                  Delete year {cashflows[deleteIndex]?.t}?
+                </AlertDialogTitle>
+                <AlertDialogDescription>
+                  This removes the cash flow and updates the NPV, timeline and
+                  spreadsheet.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={() => {
+                    handleDeleteCashflow(deleteIndex);
+                    setDeleteIndex(null);
+                  }}
+                >
+                  Delete
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+
+          <Dialog
+            open={editingIndex !== null}
+            onOpenChange={(open) => !open && setEditingIndex(null)}
+          >
+            <DialogContent size="sm">
+              <form onSubmit={handleSaveCashflow} className="new-scenario">
+                <DialogHeader>
+                  <DialogTitle>Edit cash flow</DialogTitle>
+                  <DialogDescription>
+                    Change the year and amount for this entry.
+                  </DialogDescription>
+                </DialogHeader>
+
+                <div className="new-scenario__field">
+                  <Label htmlFor="cashflow-edit-year">Year</Label>
+                  <Input
+                    id="cashflow-edit-year"
+                    type="number"
+                    min="0"
+                    step="1"
+                    required
+                    value={editDraft.t}
+                    onChange={(event) =>
+                      setEditDraft((d) => ({ ...d, t: event.target.value }))
+                    }
+                  />
+                </div>
+
+                <div className="new-scenario__field">
+                  <Label htmlFor="cashflow-edit-amount">Amount</Label>
+                  <Input
+                    id="cashflow-edit-amount"
+                    type="number"
+                    step="any"
+                    required
+                    value={editDraft.amount}
+                    onChange={(event) =>
+                      setEditDraft((d) => ({
+                        ...d,
+                        amount: event.target.value,
+                      }))
+                    }
+                  />
+                </div>
+
+                <DialogFooter>
+                  <DialogClose asChild>
+                    <Button type="button" variant="outline">
+                      Cancel
+                    </Button>
+                  </DialogClose>
+                  <Button type="submit">Save</Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
+        </section>
 
         <TableDemo />
         <MobileBottomBar />

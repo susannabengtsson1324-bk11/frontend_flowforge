@@ -1235,16 +1235,24 @@ textarea::placeholder {
    7. Context menu
    ========================================================================== */
 
+/* ==========================================================================
+   7. Context menu
+   ========================================================================== */
+
 .flowforge-context-menu__content {
   z-index: 1000;
   min-width: 10rem;
   padding: 0.3rem;
   overflow: hidden;
-  color: var(--white);
-  background: var(--surface-color);
-  border: 1px solid var(--accent-color);
-  border-radius: 0.4rem;
-  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 50%);
+  color: #fff;
+  background: linear-gradient(160deg, #000 0%, #07140a 100%);
+  border: 1px solid rgb(255 255 255 / 25%);
+  border-radius: 0.75rem;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 60%),
+    0 0 24px rgb(102 255 16 / 8%),
+    0 0.5rem 1.5rem rgb(0 0 0 / 50%);
+  font-family: "Fredoka", sans-serif;
 }
 
 .flowforge-context-menu__item {
@@ -1253,15 +1261,40 @@ textarea::placeholder {
   align-items: center;
   gap: 0.5rem;
   padding: 0.45rem 0.6rem;
-  color: var(--white);
-  border-radius: 0.25rem;
-  cursor: default;
+  color: #fff;
+  border-radius: 0.5rem;
+  cursor: pointer;
   outline: none;
+  font-family: "Fredoka", sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .flowforge-context-menu__item[data-highlighted] {
-  color: var(--black);
-  background: var(--accent-color);
+  color: #66ff10;
+  background: linear-gradient(135deg, #000 0%, #14451a 100%);
+  box-shadow: inset 0 0 14px rgb(102 255 16 / 18%);
+}
+
+/* Destructive item: last item in the menu uses the outflow orange */
+.flowforge-context-menu__item:last-child {
+  color: #ff6610;
+}
+
+.flowforge-context-menu__item:last-child[data-highlighted] {
+  color: #ff6610;
+  background: linear-gradient(135deg, #000 0%, #3a1704 100%);
+  box-shadow: inset 0 0 14px rgb(255 102 16 / 18%);
+}
+
+.flowforge-context-menu__item[data-disabled] {
+  color: rgb(255 255 255 / 35%);
+  cursor: not-allowed;
 }
 
 .flowforge-context-menu__item.inset {
@@ -1272,25 +1305,164 @@ textarea::placeholder {
   position: absolute;
   left: 0.5rem;
   display: flex;
+  color: #66ff10;
 }
 
 .flowforge-context-menu__label {
   padding: 0.45rem 0.6rem;
   color: var(--muted-color);
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-family: "Fredoka", sans-serif;
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .flowforge-context-menu__separator {
   height: 1px;
   margin: 0.3rem 0;
-  background: rgb(255 255 255 / 15%);
+  background: rgb(255 255 255 / 18%);
 }
 
 .flowforge-context-menu__shortcut {
   margin-left: auto;
-  color: #888;
-  font-size: 0.7rem;
+  color: var(--muted-color);
+  font-size: 10px;
+}
+
+/* ==========================================================================
+   Clickable table rows (context-menu triggers)
+   ========================================================================== */
+
+.cf-table {
+  overflow: hidden;
+  border-spacing: 0;
+  border-collapse: separate;
+  background: linear-gradient(160deg, #000 0%, #07140a 100%);
+  border: 1px solid rgb(255 255 255 / 25%);
+  border-radius: 0.75rem;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 60%),
+    0 0 24px rgb(102 255 16 / 8%);
+}
+
+.cf-table caption {
+  padding: 0.5rem;
+  color: var(--muted-color);
+  font-family: "Fredoka", sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.cf-table th {
+  padding: 0.6rem 0.75rem;
+  color: var(--muted-color);
+  border-bottom: 1px solid rgb(255 255 255 / 25%);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cf-table td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid rgb(255 255 255 / 10%);
+  font-family: "Literata", serif;
+  font-size: 0.85rem;
+}
+
+.cf-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.cf-row {
+  cursor: context-menu;
+  transition:
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.cf-row:hover,
+.cf-row[data-state="open"] {
+  background: linear-gradient(90deg, rgb(102 255 16 / 10%), transparent);
+  box-shadow: inset 3px 0 0 #66ff10;
+}
+
+/* "Right-click" hint on the hovered row, in the Type cell */
+.cf-row td:nth-child(2) {
+  position: relative;
+}
+
+.cf-row:hover td:nth-child(2)::after {
+  content: "Right-click for actions";
+  position: absolute;
+  top: 50%;
+  right: 0.5rem;
+  padding: 1px 6px;
+  color: var(--muted-color);
+  background: #000;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 999px;
+  font-family: "Fredoka", sans-serif;
+  font-size: 8px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* No right-click on touch devices */
+@media (hover: none) {
+  .cf-row:hover td:nth-child(2)::after {
+    display: none;
+  }
+}
+
+[data-slot="cashflow-row"],
+.cf-row {
+  cursor: context-menu;
+  transition:
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.cf-row:hover,
+.cf-row[data-state="open"] {
+  background: linear-gradient(90deg, rgb(102 255 16 / 8%), transparent);
+  box-shadow: inset 3px 0 0 #66ff10;
+}
+
+/* "Right-click" hint shown on the hovered row */
+.cf-row td:last-child {
+  position: relative;
+}
+
+.cf-row:hover td:last-child::after {
+  content: "Right-click for actions";
+  position: absolute;
+  top: 50%;
+  right: 0.5rem;
+  padding: 1px 6px;
+  color: var(--muted-color);
+  background: #000;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 999px;
+  font-family: "Fredoka", sans-serif;
+  font-size: 8px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* No right-click on touch devices, so hide the hint there */
+@media (hover: none) {
+  .cf-row:hover td:last-child::after {
+    display: none;
+  }
 }
 
 /* ==========================================================================
@@ -2037,6 +2209,70 @@ textarea::placeholder {
 .Dropdown-accordion__trigger:focus-visible {
   outline: 2px solid #00ff66;
   outline-offset: 2px;
+}
+
+.data-table,
+.demo-table,
+.cf-table {
+  width: 100%;
+  margin: 0.75rem 0;
+  table-layout: fixed;
+  color: #fff;
+  font-family: "Fredoka", sans-serif;
+  font-size: 0.8rem;
+}
+
+.data-table {
+  border-spacing: 0;
+  border-collapse: collapse;
+}
+
+.demo-table {
+  border-spacing: 2px;
+  border-collapse: separate;
+}
+
+.data-table th,
+.data-table td,
+.demo-table th,
+.demo-table td {
+  max-width: 0;
+  padding: 0.35rem;
+  overflow-wrap: anywhere;
+  text-align: left;
+  border: 1px solid rgb(255 255 255 / 25%);
+}
+
+.data-table th,
+.demo-table th {
+  color: var(--muted-color);
+  background: linear-gradient(135deg, #000 0%, #0b2a0f 100%);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.data-table td,
+.demo-table td {
+  font-family: "Literata", serif;
+  font-size: 0.8rem;
+}
+
+.data-table tbody tr:hover {
+  background: rgb(102 255 16 / 6%);
+}
+
+.table-caption {
+  caption-side: top;
+  margin-bottom: 0.25rem;
+  color: var(--muted-color);
+  font-size: 0.85rem;
+}
+
+.table-caption-bottom {
+  caption-side: bottom;
+  margin-top: 0.25rem;
 }
 
 /* ==========================================================================
@@ -3738,4 +3974,103 @@ textarea::placeholder {
   .title-line-upper {
     letter-spacing: 0.12em;
   }
+}
+
+/* ==========================================================================
+   Alert dialog
+   ========================================================================== */
+
+.ff-alert-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgb(0 0 0 / 75%);
+  backdrop-filter: blur(2px);
+}
+
+.ff-alert-content {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 2001;
+  width: min(92vw, 26rem);
+  padding: 1.25rem;
+  color: #fff;
+  background: linear-gradient(160deg, #000 0%, #07140a 100%);
+  border: 1px solid rgb(255 255 255 / 25%);
+  border-radius: 0.75rem;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 60%),
+    0 0 24px rgb(102 255 16 / 8%),
+    0 0.5rem 1.5rem rgb(0 0 0 / 50%);
+  font-family: "Fredoka", sans-serif;
+  transform: translate(-50%, -50%);
+}
+
+.ff-alert-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.ff-alert-title {
+  margin: 0;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ff-alert-description {
+  margin: 0;
+  color: var(--muted-color);
+  font-size: 0.8rem;
+}
+
+.ff-alert-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.ff-alert-button {
+  padding: 0.45rem 0.9rem;
+  border-radius: 0.5rem;
+  font-family: "Fredoka", sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.ff-alert-cancel {
+  color: #fff;
+  background: transparent;
+  border: 1px solid rgb(255 255 255 / 25%);
+}
+
+.ff-alert-cancel:hover {
+  color: #66ff10;
+  border-color: #66ff10;
+}
+
+.ff-alert-action {
+  color: #ff6610;
+  background: linear-gradient(135deg, #000 0%, #3a1704 100%);
+  border: 1px solid #ff6610;
+}
+
+.ff-alert-action:hover {
+  box-shadow: inset 0 0 14px rgb(255 102 16 / 25%);
+}
+
+.ff-alert-button:focus-visible {
+  outline: 2px solid #66ff10;
+  outline-offset: 2px;
 }
