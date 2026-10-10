@@ -2115,6 +2115,217 @@ h3 {
    4. Utility Rail
    ========================================================================== */
 
+.ur {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  width: 100%;
+  overflow-x: hidden;
+  background: #000;
+  border-bottom: 1px solid rgb(255 255 255 / 20%);
+}
+
+.ur__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-width: 0;
+  padding: 0.5rem;
+  font-size: 0.75rem;
+}
+
+.ur__brand {
+  order: 1;
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  min-width: 0;
+}
+
+.ur__actions {
+  order: 2;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.375rem;
+  margin-left: auto;
+}
+
+.ur__action {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.5rem;
+  color: var(--muted-color, #b8b8b8);
+  background: transparent;
+  border: 1px solid rgb(255 255 255 / 25%);
+  border-radius: 0.5rem;
+  font-family: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ur__action--primary {
+  color: #66ff10;
+  background: rgb(102 255 16 / 15%);
+  border-color: rgb(102 255 16 / 40%);
+}
+
+.ur__action:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ur__action-label {
+  display: none;
+}
+
+.ur__scenario-box {
+  order: 3;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-width: 0;
+  padding: 0 0.5rem;
+  border: 0.5px solid rgb(255 255 255 / 20%);
+  border-radius: 0.5rem;
+  background: rgb(255 255 255 / 5%);
+}
+
+.ur__scenario-label {
+  flex-shrink: 0;
+  color: #ffd166;
+  font-family: var(--font-heading);
+  white-space: nowrap;
+}
+
+.ur__scenarios {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+  height: 2.75rem;
+  padding: 0 0.75rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x proximity;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 0.5rem,
+    #000 calc(100% - 0.5rem),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 0.5rem,
+    #000 calc(100% - 0.5rem),
+    transparent
+  );
+}
+
+.ur__scenario {
+  flex-shrink: 0;
+  max-width: 14rem;
+  height: 2.75rem;
+  padding: 0 0.5rem;
+  border: 1px solid;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  scroll-snap-align: start;
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s, border-color 0.15s;
+}
+
+.ur__scenario:focus-visible {
+  outline: 2px solid #00ff66;
+  outline-offset: 2px;
+}
+
+.ur__ticker {
+  order: 4;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.ur__ticker-item {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  white-space: nowrap;
+}
+
+.ur__ticker-label {
+  color: var(--muted-color, #b8b8b8);
+}
+
+.ur__ticker-value {
+  color: #fff;
+}
+
+.ur__ticker-value--ear {
+  color: #ffd166;
+}
+
+@media (min-width: 640px) {
+  .ur__row {
+    gap: 0.75rem;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .ur__action-label {
+    display: inline;
+  }
+}
+
+@media (min-width: 768px) {
+  .ur__row {
+    flex-wrap: nowrap;
+  }
+
+  .ur__brand {
+    order: 1;
+    flex: 0 0 auto;
+  }
+
+  .ur__scenario-box {
+    order: 2;
+    flex: 1 1 auto;
+    width: auto;
+    max-width: 24rem;
+  }
+
+  .ur__ticker {
+    order: 3;
+    flex-wrap: nowrap;
+    width: auto;
+    padding-left: 0.75rem;
+    border-left: 1px solid rgb(255 255 255 / 20%);
+  }
+
+  .ur__actions {
+    order: 4;
+    margin-left: auto;
+  }
+}
+
 .utility-rail__scenario {
   color: #66ff10;
   background: linear-gradient(100deg, #000, #06140a);
@@ -5106,6 +5317,36 @@ textarea::placeholder {
 .vm__value--out {
   color: var(--vm-orange);
   text-shadow: 0 0 8px rgb(var(--vm-orange-rgb) / 45%);
+}
+
+.vm__sign {
+  margin-right: 0.375rem;
+  font-size: 10px;
+}
+
+.vm__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.vm__value--na {
+  color: var(--vm-muted);
+  font-size: 12px;
+  font-style: italic;
+}
+
+.vm__formula,
+.vm__reason {
+  margin: 0;
+}
+
+.vm__reason {
+  margin-top: 0.25rem;
+  color: #ffd166;
 }
 
 .vm__details {

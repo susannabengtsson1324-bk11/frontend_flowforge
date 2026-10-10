@@ -51,6 +51,89 @@ export function calculateNpv(rate, cashflows) {
   }, 0);
 }
 
+export function calculateIrr(cashflows) {
+  const flows = cashflows.map((cashflow, index) => ({
+    t: Number.isFinite(Number(cashflow.t))
+      ? Math.max(0, Number(cashflow.t))
+      : index,
+    amount: toFiniteNumber(cashflow.amount),
+  }));
+
+  if (
+    !flows.some((flow) => flow.amount > 0) ||
+    !flows.some((flow) => flow.amount < 0)
+  ) {
+    return NaN;
+  }
+
+  // Find a bracket where NPV changes sign, then bisect to estimate IRR.
+  let low = -0.999;
+  let lowValue = calculateNpv(low, flows);
+
+  for (let step = 1; step <= 1000; step += 1) {
+    const high = Math.expm1(-7 + (step / 1000) * 21);
+    const highValue = calculateNpv(high, flows);
+
+    if (
+      Number.isFinite(lowValue) &&
+      Number.isFinite(highValue) &&
+      Math.sign(lowValue) !== Math.sign(highValue)
+    ) {
+      let left = low;
+      let right = high;
+      let leftValue = lowValue;
+
+      for (let iteration = 0; iteration < 100; iteration += 1) {
+        const middle = (left + right) / 2;
+        const middleValue = calculateNpv(middle, flows);
+
+        if (Math.abs(middleValue) < 1e-8) return middle;
+
+        if (Math.sign(middleValue) === Math.sign(leftValue)) {
+          left = middle;
+          leftValue = middleValue;
+        } else {
+          right = middle;
+        }
+      }
+
+      return (left + right) / 2;
+    }
+
+    low = high;
+    lowValue = highValue;
+  }
+
+  return NaN;
+}
+
+export function annuityPresentValue(rate, periods, payment) {
+  if (periods <= 0 || rate <= -1) return NaN;
+  if (rate === 0) return payment * periods;
+
+  return (payment * (1 - (1 + rate) ** -periods)) / rate;
+}
+
+export function growingAnnuityPresentValue(rate, growth, periods, payment) {
+  if (periods <= 0 || rate <= -1 || growth <= -1) return NaN;
+
+  if (rate === growth) {
+    return (payment * periods) / (1 + rate);
+  }
+
+  return (
+    (payment * (1 - ((1 + growth) / (1 + rate)) ** periods)) / (rate - growth)
+  );
+}
+
+export function perpetuityPresentValue(rate, payment) {
+  return rate > 0 ? payment / rate : NaN;
+}
+
+export function growingPerpetuityPresentValue(rate, growth, payment) {
+  return rate > growth ? payment / (rate - growth) : NaN;
+}
+
 export function withdrawalOpportunityCost(amount, rate, years) {
   const initialAmount = toFiniteNumber(amount);
   const fvLeft = futureValue(initialAmount, rate, years);

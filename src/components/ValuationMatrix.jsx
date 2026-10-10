@@ -1,93 +1,66 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { ChevronRight } from "lucide-react";
-import { calculateNpv, fmtCurrency, fmtPct } from "../lib/finance.js";
+import {
+  annuityPresentValue,
+  calculateIrr,
+  calculateNpv,
+  fmtCurrency,
+  fmtPct,
+  growingAnnuityPresentValue,
+  growingPerpetuityPresentValue,
+  perpetuityPresentValue,
+} from "../lib/finance.js";
 
-function calculateIrr(cashflows) {
-  const flows = cashflows.map((cashflow, index) => ({
-    t: Number.isFinite(Number(cashflow.t))
-      ? Math.max(0, Number(cashflow.t))
-      : index,
-    amount: Number(cashflow.amount) || 0,
-  }));
+const LABELS = {
+  en: {
+    title: "Valuation Matrix",
+    na: "n/a",
+    npv: "NPV",
+    irr: "IRR",
+    annuity: "Annuity PV",
+    growingAnnuity: "Growing Annuity",
+    perpetuity: "Perpetuity",
+    growingPerpetuity: "Growing Perpetuity",
+    npvNote: (rate, count) =>
+      `Σ CFₜ / (1+r)ᵗ with r=${rate} over ${count} cash flows.`,
+    irrNote: "Rate where NPV equals zero, using each cash flow's t value.",
+    irrAbove: "Above the discount rate: the project beats your required return.",
+    irrBelow: "Below the discount rate: the project misses your required return.",
+    irrNone: "Needs at least one positive and one negative cash flow.",
+    needsPositiveRate: "Needs r > 0.",
+    needsRateAboveGrowth: "Needs r > g.",
+    needsPeriods: "Needs n > 0.",
+    positive: "positive",
+    negative: "negative",
+  },
+  sv: {
+    title: "Värderingsmatris",
+    na: "saknas",
+    npv: "Nuvärde (NPV)",
+    irr: "Internränta (IRR)",
+    annuity: "Annuitet, nuvärde",
+    growingAnnuity: "Växande annuitet",
+    perpetuity: "Evig annuitet",
+    growingPerpetuity: "Växande evig annuitet",
+    npvNote: (rate, count) =>
+      `Σ CFₜ / (1+r)ᵗ med r=${rate} över ${count} kassaflöden.`,
+    irrNote: "Räntan där NPV blir noll, med varje kassaflödes t-värde.",
+    irrAbove: "Över diskonteringsräntan: projektet slår din avkastningskrav.",
+    irrBelow: "Under diskonteringsräntan: projektet når inte ditt avkastningskrav.",
+    irrNone: "Kräver minst ett positivt och ett negativt kassaflöde.",
+    needsPositiveRate: "Kräver r > 0.",
+    needsRateAboveGrowth: "Kräver r > g.",
+    needsPeriods: "Kräver n > 0.",
+    positive: "positivt",
+    negative: "negativt",
+  },
+};
 
-  if (
-    !flows.some((flow) => flow.amount > 0) ||
-    !flows.some((flow) => flow.amount < 0)
-  ) {
-    return NaN;
-  }
-
-  // Find a bracket where NPV changes sign, then bisect to estimate IRR.
-  let low = -0.999;
-  let lowValue = calculateNpv(low, flows);
-
-  for (let step = 1; step <= 1000; step += 1) {
-    const high = Math.expm1(-7 + (step / 1000) * 21);
-    const highValue = calculateNpv(high, flows);
-
-    if (
-      Number.isFinite(lowValue) &&
-      Number.isFinite(highValue) &&
-      Math.sign(lowValue) !== Math.sign(highValue)
-    ) {
-      let left = low;
-      let right = high;
-      let leftValue = lowValue;
-
-      for (let iteration = 0; iteration < 100; iteration += 1) {
-        const middle = (left + right) / 2;
-        const middleValue = calculateNpv(middle, flows);
-
-        if (Math.abs(middleValue) < 1e-8) return middle;
-
-        if (Math.sign(middleValue) === Math.sign(leftValue)) {
-          left = middle;
-          leftValue = middleValue;
-        } else {
-          right = middle;
-        }
-      }
-
-      return (left + right) / 2;
-    }
-
-    low = high;
-    lowValue = highValue;
-  }
-
-  return NaN;
-}
-
-function annuityPresentValue(rate, periods, payment) {
-  if (periods <= 0 || rate <= -1) return NaN;
-  if (rate === 0) return payment * periods;
-
-  return (payment * (1 - (1 + rate) ** -periods)) / rate;
-}
-
-function growingAnnuityPresentValue(rate, growth, periods, payment) {
-  if (periods <= 0 || rate <= -1 || growth <= -1) return NaN;
-
-  if (rate === growth) {
-    return (payment * periods) / (1 + rate);
-  }
-
-  return (
-    (payment * (1 - ((1 + growth) / (1 + rate)) ** periods)) / (rate - growth)
-  );
-}
-
-function perpetuityPresentValue(rate, payment) {
-  return rate > 0 ? payment / rate : NaN;
-}
-
-function growingPerpetuityPresentValue(rate, growth, payment) {
-  return rate > growth ? payment / (rate - growth) : NaN;
-}
-
-function Row({ label, value, formula, positive = true }) {
+function Row({ label, value, formula, reason, positive = true, text }) {
   const [open, setOpen] = useState(false);
-  const detailsId = `valuation-${label.toLowerCase().replaceAll(" ", "-")}`;
+  const detailsId = useId();
+  const available = !reason;
+  const sign = positive ? "▲" : "▼";
 
   return (
     <div className="vm__row">
@@ -103,19 +76,30 @@ function Row({ label, value, formula, positive = true }) {
           className={`vm__chevron ${open ? "vm__chevron--open" : ""}`}
         />
         <span className="vm__label">{label}</span>
-        <span
-          className={`vm__value ${
-            positive ? "vm__value--in" : "vm__value--out"
-          }`}
-        >
-          {value}
-        </span>
+        {available ? (
+          <span
+            className={`vm__value ${
+              positive ? "vm__value--in" : "vm__value--out"
+            }`}
+          >
+            <span aria-hidden="true" className="vm__sign">
+              {sign}
+            </span>
+            <span className="vm__sr">
+              {positive ? text.positive : text.negative}{" "}
+            </span>
+            {value}
+          </span>
+        ) : (
+          <span className="vm__value vm__value--na">{text.na}</span>
+        )}
       </button>
 
-      {open && formula && (
-        <p id={detailsId} className="vm__details">
-          {formula}
-        </p>
+      {open && (
+        <div id={detailsId} className="vm__details">
+          {formula && <p className="vm__formula">{formula}</p>}
+          {reason && <p className="vm__reason">{reason}</p>}
+        </div>
       )}
     </div>
   );
@@ -125,7 +109,9 @@ export default function ValuationMatrix({
   cashflows = [],
   params = {},
   annuity = {},
+  language = "en",
 }) {
+  const text = LABELS[language] ?? LABELS.en;
   const rate = Number(params.discountRate) || 0;
   const growth = Number(annuity.growth) || 0;
   const payment = Number(annuity.pmt) || 0;
@@ -147,49 +133,71 @@ export default function ValuationMatrix({
     payment,
   );
 
+  const pct = (value) => fmtPct(value, 3);
+  const money = (value) => fmtCurrency(value, 0);
+  const periodsReason = periods > 0 ? "" : text.needsPeriods;
+
   return (
     <section className="vm">
       <header className="vm__header">
         <span className="vm__pipe" />
-        <h2 className="vm__title">Valuation Matrix</h2>
+        <h2 className="vm__title">{text.title}</h2>
       </header>
 
       <div className="vm__body">
         <Row
-          label="NPV"
-          value={fmtCurrency(npvValue, 0)}
+          text={text}
+          label={text.npv}
+          value={money(npvValue)}
           positive={npvValue >= 0}
-          formula={`Σ CFₜ / (1+r)ᵗ → r=${fmtPct(rate, 3)}, cash-flow periods=${cashflows.length}`}
+          reason={Number.isFinite(npvValue) ? "" : text.na}
+          formula={`${text.npvNote(pct(rate), cashflows.length)} = ${money(npvValue)}`}
         />
         <Row
-          label="IRR"
-          value={fmtPct(irrValue, 3)}
+          text={text}
+          label={text.irr}
+          value={pct(irrValue)}
           positive={irrValue >= rate}
-          formula="Estimated rate where NPV equals zero; uses each cash flow's t value."
+          reason={Number.isFinite(irrValue) ? "" : text.irrNone}
+          formula={`${text.irrNote} ${
+            Number.isFinite(irrValue)
+              ? `${pct(irrValue)} vs ${pct(rate)}. ${
+                  irrValue >= rate ? text.irrAbove : text.irrBelow
+                }`
+              : ""
+          }`}
         />
         <Row
-          label="Annuity PV"
-          value={fmtCurrency(annuityValue, 0)}
+          text={text}
+          label={text.annuity}
+          value={money(annuityValue)}
           positive={annuityValue >= 0}
-          formula={`PMT × [1 − (1+r)⁻ⁿ] / r → PMT=${fmtCurrency(payment, 0)}, n=${periods}, r=${fmtPct(rate, 3)}`}
+          reason={periodsReason}
+          formula={`PMT × [1 − (1+r)⁻ⁿ] / r = ${money(payment)} × [1 − (1+${pct(rate)})⁻${periods}] / ${pct(rate)} = ${money(annuityValue)}`}
         />
         <Row
-          label="Growing Annuity"
-          value={fmtCurrency(growingAnnuityValue, 0)}
+          text={text}
+          label={text.growingAnnuity}
+          value={money(growingAnnuityValue)}
           positive={growingAnnuityValue >= 0}
-          formula={`PMT × [1 − ((1+g)/(1+r))ⁿ] / (r−g) → g=${fmtPct(growth, 3)}`}
+          reason={periodsReason}
+          formula={`PMT × [1 − ((1+g)/(1+r))ⁿ] / (r−g) = ${money(payment)} × [1 − ((1+${pct(growth)})/(1+${pct(rate)}))^${periods}] / (${pct(rate)} − ${pct(growth)}) = ${money(growingAnnuityValue)}`}
         />
         <Row
-          label="Perpetuity"
-          value={fmtCurrency(perpetuityValue, 0)}
+          text={text}
+          label={text.perpetuity}
+          value={money(perpetuityValue)}
           positive={perpetuityValue >= 0}
-          formula={`PMT / r → ${fmtCurrency(payment, 0)} / ${fmtPct(rate, 3)}`}
+          reason={rate > 0 ? "" : text.needsPositiveRate}
+          formula={`PMT / r = ${money(payment)} / ${pct(rate)} = ${money(perpetuityValue)}`}
         />
         <Row
-          label="Growing Perpetuity"
-          value={fmtCurrency(growingPerpetuityValue, 0)}
+          text={text}
+          label={text.growingPerpetuity}
+          value={money(growingPerpetuityValue)}
           positive={growingPerpetuityValue >= 0}
-          formula={`PMT / (r − g) → requires r > g; g=${fmtPct(growth, 3)}`}
+          reason={rate > growth ? "" : text.needsRateAboveGrowth}
+          formula={`PMT / (r − g) = ${money(payment)} / (${pct(rate)} − ${pct(growth)}) = ${money(growingPerpetuityValue)}`}
         />
       </div>
     </section>

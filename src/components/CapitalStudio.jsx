@@ -3,7 +3,7 @@ import SavingsPlanCard from "./SavingsPlanCard.jsx";
 import WithdrawalCostCard from "./WithdrawalCostCard.jsx";
 import FutureValueCard from "./FutureValueCard.jsx";
 
-export default function CapitalStudio({ rate, amount }) {
+export default function CapitalStudio({ rate, amount, language = "en" }) {
   return (
     <section className="cs">
       <div className="cs__bar">
@@ -19,7 +19,11 @@ export default function CapitalStudio({ rate, amount }) {
         <FutureValueCard defaultAmount={amount} defaultRate={rate} />
         <PresentValueCompareCard defaultAmount={amount} defaultRate={rate} />
         <SavingsPlanCard defaultRate={rate} />
-        <WithdrawalCostCard defaultAmount={amount} defaultRate={rate} />
+        <WithdrawalCostCard
+          defaultAmount={amount}
+          defaultRate={rate}
+          language={language}
+        />
       </div>
     </section>
   );

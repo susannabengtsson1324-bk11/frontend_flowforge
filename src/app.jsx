@@ -1129,19 +1129,7 @@ function App() {
           scenarios={scenarioTabs}
           activeKey={activeScenarioKey}
           onSelect={setActiveScenarioKey}
-          compounding={params.compounding}
-          setCompounding={(mode) =>
-            setParams((current) => ({
-              ...current,
-              compounding: mode,
-              frequency:
-                mode === "continuous"
-                  ? Infinity
-                  : current.frequency === Infinity
-                    ? 1
-                    : current.frequency,
-            }))
-          }
+          language={language}
           ticker={[{ label: "Discount rate", value: params.discountRate }]}
           onExportJSON={handleExportJSON}
           onExportExcel={handleExportExcel}
@@ -1276,6 +1264,7 @@ function App() {
                     <ValuationMatrix
                       cashflows={cashflows}
                       params={params}
+                      language={language}
                       annuity={{ n: 20, pmt: 5000, growth: 0.02 }}
                     />
                   </Suspense>
@@ -1569,6 +1558,7 @@ function App() {
                     <CapitalStudio
                       rate={Number(params.discountRate) || 0}
                       amount={loan.principal}
+                      language={language}
                     />
                   </Suspense>
                 </div>

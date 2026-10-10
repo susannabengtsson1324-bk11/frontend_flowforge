@@ -1,5 +1,23 @@
+import { useEffect, useRef } from "react";
 import { Download, FileJson } from "lucide-react";
 import { fmtPct } from "../lib/finance.js";
+
+const LABELS = {
+  en: {
+    nav: "Scenario utilities",
+    scenario: "Scenario",
+    scenarios: "Available scenarios",
+    json: "Export JSON payload",
+    excel: "Export Excel (CSV)",
+  },
+  sv: {
+    nav: "Scenariofunktioner",
+    scenario: "Scenario",
+    scenarios: "Tillgängliga scenarier",
+    json: "Exportera JSON",
+    excel: "Exportera Excel (CSV)",
+  },
+};
 
 export default function UtilityRail({
   branding,
@@ -10,67 +28,90 @@ export default function UtilityRail({
   ticker = [],
   onExportExcel,
   onExportJSON,
+  language = "en",
 }) {
-  return (
-    <nav
-      aria-label="Scenario utilities"
-      className="utility-rail sticky top-0 z-40 w-full overflow-x-hidden border-b border-border bg-black"
-    >
-      <div className="utility-rail__row flex w-full min-w-0 flex-wrap items-center gap-2 px-2 py-2 text-mono text-[11px] sm:gap-3 sm:px-3 md:flex-nowrap">
-        <div className="order-1 flex min-w-0 flex-1 items-center md:flex-none">
-          {branding}
-        </div>
+  const text = LABELS[language] ?? LABELS.en;
+  const groupRef = useRef(null);
 
-        <div className="order-2 ml-auto flex shrink-0 items-center gap-1.5 md:order-4 md:ml-0">
+  // Keep the active scenario visible when the list scrolls horizontally.
+  useEffect(() => {
+    const active = groupRef.current?.querySelector('[aria-pressed="true"]');
+    active?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  }, [activeKey]);
+
+  const handleKeyDown = (event) => {
+    const keys = ["ArrowLeft", "ArrowRight", "Home", "End"];
+    if (!keys.includes(event.key)) return;
+
+    const buttons = [...groupRef.current.querySelectorAll("button")];
+    const current = buttons.indexOf(document.activeElement);
+    if (current === -1) return;
+
+    event.preventDefault();
+    let next = current;
+    if (event.key === "ArrowRight") next = (current + 1) % buttons.length;
+    if (event.key === "ArrowLeft")
+      next = (current - 1 + buttons.length) % buttons.length;
+    if (event.key === "Home") next = 0;
+    if (event.key === "End") next = buttons.length - 1;
+
+    buttons[next].focus();
+    onSelect?.(scenarios[next].key);
+  };
+
+  return (
+    <nav aria-label={text.nav} className="ur">
+      <div className="ur__row">
+        <div className="ur__brand">{branding}</div>
+
+        <div className="ur__actions">
           <button
             type="button"
             onClick={onExportJSON}
             disabled={!onExportJSON}
-            aria-label="Export JSON payload"
-            title="Export JSON payload"
-            className="utility-action-button flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-border px-2 text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
+            aria-label={text.json}
+            title={text.json}
+            className="utility-action-button ur__action"
           >
-            <FileJson className="h-4 w-4" aria-hidden="true" />
-            <span className="hidden sm:inline">JSON</span>
+            <FileJson size={16} aria-hidden="true" />
+            <span className="ur__action-label">JSON</span>
           </button>
 
           <button
             type="button"
             onClick={onExportExcel}
             disabled={!onExportExcel}
-            aria-label="Export Excel (CSV)"
-            title="Export Excel (CSV)"
-            className="utility-action-button flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-primary/40 bg-primary/15 px-2 text-primary disabled:cursor-not-allowed disabled:opacity-50"
+            aria-label={text.excel}
+            title={text.excel}
+            className="utility-action-button ur__action ur__action--primary"
           >
-            <Download className="h-4 w-4" aria-hidden="true" />
-            <span className="hidden sm:inline">EXCEL</span>
+            <Download size={16} aria-hidden="true" />
+            <span className="ur__action-label">EXCEL</span>
           </button>
 
           {menu}
         </div>
 
-        <div className="order-3 flex w-full min-w-0 items-center gap-2 rounded-lg border-[0.5px] border-white/20 bg-gradient-to-r from-muted/20 via-muted/10 to-muted/20 px-2 md:order-2 md:w-auto md:shrink-0">
-          <span
-            className="shrink-0 whitespace-nowrap text-secondary"
-            style={{ fontFamily: "'Fredoka', sans-serif" }}
-          >
-            Scenario
-          </span>
+        <div className="ur__scenario-box">
+          <span className="ur__scenario-label">{text.scenario}</span>
 
           <div
+            ref={groupRef}
             role="group"
-            aria-label="Available scenarios"
-            className="utility-rail__scenarios flex h-11 min-w-0 flex-1 items-center gap-1 overflow-x-auto overflow-y-hidden px-1 md:w-40 md:flex-none"
+            aria-label={text.scenarios}
+            onKeyDown={handleKeyDown}
+            className="utility-rail__scenarios ur__scenarios"
           >
             {scenarios.map((scenario) => (
               <button
                 key={scenario.key}
                 type="button"
                 aria-pressed={activeKey === scenario.key}
+                title={scenario.name}
                 onClick={() => onSelect?.(scenario.key)}
-                className={`utility-rail__scenario h-11 w-[9.5rem] shrink-0 truncate rounded border px-2 text-left text-[10px] font-medium transition-colors ${
+                className={`utility-rail__scenario ur__scenario${
                   activeKey === scenario.key
-                    ? "utility-rail__scenario--active"
+                    ? " utility-rail__scenario--active"
                     : ""
                 }`}
               >
@@ -80,23 +121,24 @@ export default function UtilityRail({
           </div>
         </div>
 
-        <div className="order-4 hidden min-w-0 items-center gap-3 border-l border-border pl-3 lg:ml-auto lg:flex">
-          {ticker.map((item, index) => (
-            <span
-              key={`${item.label}-${index}`}
-              className="flex shrink-0 items-center gap-1 whitespace-nowrap"
-            >
-              <span className="text-muted-foreground">{item.label}</span>
-              <span
-                className={
-                  item.kind === "ear" ? "text-secondary" : "text-foreground"
-                }
-              >
-                {fmtPct(item.value, 3)}
+        {ticker.length > 0 && (
+          <div className="ur__ticker" aria-label="Rates">
+            {ticker.map((item, index) => (
+              <span key={`${item.label}-${index}`} className="ur__ticker-item">
+                <span className="ur__ticker-label">{item.label}</span>
+                <span
+                  className={
+                    item.kind === "ear"
+                      ? "ur__ticker-value ur__ticker-value--ear"
+                      : "ur__ticker-value"
+                  }
+                >
+                  {fmtPct(item.value, 3)}
+                </span>
               </span>
-            </span>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
     </nav>
   );
