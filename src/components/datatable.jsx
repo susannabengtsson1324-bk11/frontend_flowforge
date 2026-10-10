@@ -54,7 +54,7 @@ export default function DataTable({ payments = [], period, onClearPeriod }) {
         </p>
       )}
 
-      <Table className="data-table">
+      <Table className="data-table" layout="fixed" captionSide="top">
         <TableCaption className="table-caption">
           Mock requests sent from Request funding
         </TableCaption>

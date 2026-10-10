@@ -9,6 +9,7 @@ import {
 } from "../lib/finance.js";
 import { LOAN_PRESETS, loanText } from "../lib/loanPresets.js";
 import LoanAmortizationChart from "./LoanAmortizationChart.jsx";
+import { Meter } from "./UI/meter.jsx";
 
 function Stat({ label, value, tone = "in" }) {
   return (
@@ -88,9 +89,6 @@ export default function LoanWorkbench({
 
   const comfortPercent = Number.isFinite(comfort.ratio)
     ? Math.max(0, Math.min(comfort.ratio * 100, 50))
-    : 0;
-  const comfortWidth = Number.isFinite(comfort.ratio)
-    ? Math.max(0, Math.min((comfort.ratio / 0.5) * 100, 100))
     : 0;
 
   const riskWidth = Number.isFinite(risk)
@@ -189,17 +187,17 @@ export default function LoanWorkbench({
             {comfort.band} · {fmtPct(comfort.ratio, 3)}
           </div>
 
-          <div
+          <Meter
             className="lw__meter"
-            role="meter"
             aria-label="Payment comfort ratio"
-            aria-valuemin={0}
-            aria-valuemax={50}
-            aria-valuenow={comfortPercent}
-            aria-valuetext={`${comfortPercent.toFixed(1)}% of income, ${comfort.band}`}
-          >
-            <div className="lw__fill" style={{ width: `${comfortWidth}%` }} />
-          </div>
+            value={comfortPercent}
+            min={0}
+            max={50}
+            low={28}
+            high={36}
+            optimum={0}
+            title={`${comfortPercent.toFixed(1)}% of income, ${comfort.band}`}
+          />
 
           <p className="lw__note">
             ≤28% comfortable · ≤36% stretched · &gt;36% overextended
@@ -208,12 +206,16 @@ export default function LoanWorkbench({
           <div className="lw__risk">
             <div className="lw__label">Calculated Risk</div>
             <div className="lw__risk-row">
-              <div className="lw__meter lw__meter--grow">
-                <div
-                  className="lw__fill lw__fill--out"
-                  style={{ width: `${riskWidth}%` }}
-                />
-              </div>
+              <Meter
+                className="lw__meter lw__meter--grow"
+                aria-label="Calculated risk"
+                value={riskWidth}
+                min={0}
+                max={100}
+                low={33}
+                high={66}
+                optimum={0}
+              />
               <span className="lw__value lw__value--out">
                 {fmtPct(risk, 1)}
               </span>

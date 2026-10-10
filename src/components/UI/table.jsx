@@ -1,11 +1,21 @@
 import * as React from "react";
 import { cn } from "../../lib/utils.js";
 
-const Table = React.forwardRef(({ className, ...props }, ref) => (
-  <div className="table-wrap">
-    <table ref={ref} className={cn("table", className)} {...props} />
-  </div>
-));
+// layout: "auto" | "fixed"; collapse: "collapse" | "separate"; captionSide: "top" | "bottom"
+const Table = React.forwardRef(
+  ({ className, layout = "auto", collapse = "collapse", captionSide = "bottom", ...props }, ref) => (
+    <div className="table-wrap">
+      <table
+        ref={ref}
+        className={cn("table", className)}
+        data-layout={layout}
+        data-collapse={collapse}
+        data-caption={captionSide}
+        {...props}
+      />
+    </div>
+  ),
+);
 Table.displayName = "Table";
 
 const TableHeader = React.forwardRef(({ className, ...props }, ref) => (

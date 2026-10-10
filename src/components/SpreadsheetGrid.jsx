@@ -147,7 +147,7 @@ export default function SpreadsheetGrid({
       </dl>
 
       <ScrollArea horizontal className="sg__scroll">
-        <table className="sg__table">
+        <table className="sg__table" data-layout="auto" data-collapse="collapse">
           <caption className="sr-only">
             Editable cash flows and their present values
           </caption>

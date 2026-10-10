@@ -27,6 +27,9 @@ import { NOTES_MAX } from "../lib/scenarioNotes.js";
 
 const COMPLETENESS_FIELDS = ["name", "periodFrom", "periodTo"];
 const CURRENCIES = ["SEK", "USD", "EUR"];
+const NAME_SUGGESTIONS = ["Capital Planning", "Loan Comparison", "Savings Plan", "Retirement"].map(
+  (label) => `${label} ${new Date().getFullYear() + 1}`,
+);
 
 export default function NewScenarioDialog({ open, onOpenChange, onCreate }) {
   const form = useForm({
@@ -101,8 +104,18 @@ export default function NewScenarioDialog({ open, onOpenChange, onCreate }) {
                 <FormItem className="new-scenario__field">
                   <FormLabel>Name</FormLabel>
                   <FormControl>
-                    <Input {...field} placeholder="e.g. Capital Planning 2027" />
+                    <Input
+                      {...field}
+                      list="scenario-name-suggestions"
+                      autoComplete="off"
+                      placeholder="e.g. Capital Planning 2027"
+                    />
                   </FormControl>
+                  <datalist id="scenario-name-suggestions">
+                    {NAME_SUGGESTIONS.map((name) => (
+                      <option key={name} value={name} />
+                    ))}
+                  </datalist>
                   <FormDescription>
                     Choose a name for this scenario.
                   </FormDescription>

@@ -142,7 +142,7 @@ export default function CashflowSchedule({
       </header>
 
       <div className="cf-schedule__table-wrap">
-        <Table className="cf-table">
+        <Table className="cf-table" layout="fixed" collapse="separate">
           <TableHeader>
             <TableRow>
               <TableHead>{text.year}</TableHead>
