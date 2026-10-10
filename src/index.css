@@ -540,16 +540,26 @@
   Popover
    ========================================================================== */
 
-.sb__menu-content.cf-edit {
+.cf-edit {
+  box-sizing: border-box;
   width: 14rem;
+  max-width: calc(100vw - 1rem);
   padding: 0.75rem;
+  color: #fff;
   background: linear-gradient(160deg, #000 0%, #07140a 100%);
   border: 1px solid rgb(102 255 16 / 25%);
   border-radius: 0.75rem;
+  outline: 0;
   box-shadow:
     0 0 0 1px rgb(0 0 0 / 60%),
     0 0 24px rgb(102 255 16 / 8%);
   font-family: "Fredoka", sans-serif;
+}
+
+.cf-edit__error {
+  margin: 0;
+  color: #ff6b6b;
+  font-size: 0.75rem;
 }
 
 .cf-edit__form {
@@ -3771,11 +3781,12 @@ textarea::placeholder {
 .cft__body {
   position: relative;
   overflow-x: auto;
-  padding: 2rem 1rem 1rem;
+  padding: 2rem 2.5rem 1rem;
 }
 
 .cft__track {
   position: relative;
+  min-width: 22rem;
   height: 10rem;
   user-select: none;
 }
@@ -3801,7 +3812,7 @@ textarea::placeholder {
   display: flex;
   flex-direction: column;
   align-items: center;
-  transform: translateY(-50%);
+  transform: translate(-50%, -50%);
 }
 
 .cft__tick-line {

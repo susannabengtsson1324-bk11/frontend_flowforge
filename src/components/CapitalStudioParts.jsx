@@ -1,19 +1,6 @@
 import { useState } from "react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./UI/tooltip.jsx";
 
-// Local state that starts from `source` and resets whenever `source` changes.
-export function useSyncedState(source) {
-  const [value, setValue] = useState(source);
-  const [lastSource, setLastSource] = useState(source);
-
-  if (lastSource !== source) {
-    setLastSource(source);
-    setValue(source);
-  }
-
-  return [value, setValue];
-}
-
 export function Field({
   id,
   label,
@@ -21,8 +8,17 @@ export function Field({
   onChange,
   step = 1,
   min = 0,
+  max = Infinity,
   integer = false,
 }) {
+  // While typing, keep the raw text so "7." or an empty box isn't rewritten.
+  const [draft, setDraft] = useState(null);
+
+  const clamp = (number) => {
+    const bounded = Math.min(max, Math.max(min, number));
+    return integer ? Math.floor(bounded) : bounded;
+  };
+
   return (
     <label htmlFor={id} className="cs__field">
       <span className="cs__label">{label}</span>
@@ -32,13 +28,22 @@ export function Field({
         name={id}
         type="number"
         inputMode="decimal"
-        value={value}
+        value={draft ?? value}
         min={min}
+        max={Number.isFinite(max) ? max : undefined}
         step={step}
         onChange={(event) => {
-          const next = Number(event.target.value);
-          const safe = Number.isFinite(next) ? Math.max(min, next) : min;
-          onChange(integer ? Math.floor(safe) : safe);
+          const raw = event.target.value;
+          setDraft(raw);
+
+          const next = Number(raw);
+          if (raw !== "" && Number.isFinite(next)) onChange(clamp(next));
+        }}
+        onBlur={() => {
+          if (draft !== null && (draft === "" || !Number.isFinite(Number(draft)))) {
+            onChange(clamp(min));
+          }
+          setDraft(null);
         }}
         className="cs__input"
       />
@@ -55,6 +60,7 @@ export function PercentField({ id, label, value, onChange }) {
       value={Number((value * 100).toFixed(4))}
       onChange={(percent) => onChange(percent / 100)}
       step={0.1}
+      max={100}
     />
   );
 }
@@ -67,7 +73,7 @@ export function Term({ label, hint }) {
         <TooltipTrigger asChild>
           <button
             type="button"
-            aria-label={`About ${label}`}
+            aria-label="What is this?"
             className="cs__term"
           >
             ?

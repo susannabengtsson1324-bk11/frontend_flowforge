@@ -3,12 +3,8 @@ import {
   fmtCurrency,
   fmtPct,
 } from "../lib/finance.js";
-import {
-  Field,
-  PercentField,
-  Term,
-  useSyncedState,
-} from "./CapitalStudioParts.jsx";
+import { Field, PercentField, Term } from "./CapitalStudioParts.jsx";
+import { useSyncedState } from "./hooks/use-synced-state.jsx";
 
 export default function WithdrawalCostCard({
   defaultAmount = 25000,
@@ -45,6 +41,7 @@ export default function WithdrawalCostCard({
                 label="Years left"
                 value={years}
                 onChange={setYears}
+                max={100}
               />
               <PercentField
                 id="withdrawal-rate"

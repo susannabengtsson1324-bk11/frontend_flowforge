@@ -18,18 +18,20 @@ export default function CashFlowTimeline({
   const startT = useRef(null);
   const [openIdx, setOpenIdx] = useState(null);
   const [draft, setDraft] = useState({ t: "", amount: "" });
+  const [formError, setFormError] = useState("");
   const maxTime = Math.max(Number(maxT) || 0, 1);
 
   const periodRate = compounding === "continuous" ? Math.log(1 + rate) : rate;
 
-  const tToX = useCallback(
-    (time, width) => (time / maxTime) * width,
+  const percentOf = useCallback(
+    (time) => `${Math.min(100, Math.max(0, (time / maxTime) * 100))}%`,
     [maxTime],
   );
 
   function openEditor(index) {
     if (!setCashflows) return;
     setDraft({ t: cashflows[index].t, amount: cashflows[index].amount });
+    setFormError("");
     setOpenIdx(index);
   }
 
@@ -75,9 +77,20 @@ export default function CashFlowTimeline({
 
   function handleSave(event) {
     event.preventDefault();
+    if (!setCashflows) return;
+
     const t = Number(draft.t);
     const amount = Number(draft.amount);
-    if (!Number.isFinite(t) || t < 0 || !Number.isFinite(amount)) return;
+    if (
+      String(draft.t).trim() === "" ||
+      String(draft.amount).trim() === "" ||
+      !Number.isFinite(t) ||
+      t < 0 ||
+      !Number.isFinite(amount)
+    ) {
+      setFormError("Enter a time of 0 or more and an amount.");
+      return;
+    }
 
     setCashflows((current) =>
       current.map((item, i) => (i === openIdx ? { ...item, t, amount } : item)),
@@ -86,12 +99,10 @@ export default function CashFlowTimeline({
   }
 
   function handleDelete() {
-    if (cashflows.length <= 1) return;
+    if (!setCashflows || cashflows.length <= 1) return;
     setCashflows((current) => current.filter((_, i) => i !== openIdx));
     setOpenIdx(null);
   }
-
-  const width = trackRef.current?.clientWidth || 600;
 
   return (
     <section className="cft">
@@ -105,26 +116,25 @@ export default function CashFlowTimeline({
       </header>
 
       <div className="cft__body">
-        <div ref={trackRef} className="cft__track" style={{ minWidth: 560 }}>
+        <div ref={trackRef} className="cft__track">
           <div className="cft__axis" />
 
           {Array.from(
             { length: Math.min(Math.ceil(maxTime) + 1, 21) },
-            (_, index) => {
-              const x = tToX(index, width);
-
-              return (
-                <div key={index} className="cft__tick" style={{ left: x }}>
-                  <div className="cft__tick-line" />
-                  <span className="cft__tick-label">t{index}</span>
-                </div>
-              );
-            },
+            (_, index) => (
+              <div
+                key={index}
+                className="cft__tick"
+                style={{ left: percentOf(index) }}
+              >
+                <div className="cft__tick-line" />
+                <span className="cft__tick-label">t{index}</span>
+              </div>
+            ),
           )}
 
           {cashflows.map((cashflow, index) => {
             const isOutflow = cashflow.amount < 0;
-            const x = tToX(cashflow.t, width);
             const pv =
               compounding === "continuous"
                 ? cashflow.amount * Math.exp(-periodRate * cashflow.t)
@@ -153,7 +163,7 @@ export default function CashFlowTimeline({
                       }
                     }}
                     className="cft__node"
-                    style={{ left: x }}
+                    style={{ left: percentOf(cashflow.t) }}
                   >
                     <div className="flex flex-col items-center">
                       <div
@@ -185,7 +195,7 @@ export default function CashFlowTimeline({
                   align="center"
                   side="bottom"
                   collisionPadding={8}
-                  className="sb__menu-content cf-edit"
+                  className="cf-edit"
                 >
                   <form onSubmit={handleSave} className="cf-edit__form">
                     <div className="cf-edit__field">
@@ -214,6 +224,12 @@ export default function CashFlowTimeline({
                         }
                       />
                     </div>
+
+                    {formError && (
+                      <p className="cf-edit__error" role="alert">
+                        {formError}
+                      </p>
+                    )}
 
                     <div className="cf-edit__actions">
                       <Button

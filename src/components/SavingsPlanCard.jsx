@@ -1,10 +1,6 @@
 import { fmtCurrency, sinkingFundPMT } from "../lib/finance.js";
-import {
-  Field,
-  PercentField,
-  Term,
-  useSyncedState,
-} from "./CapitalStudioParts.jsx";
+import { Field, PercentField, Term } from "./CapitalStudioParts.jsx";
+import { useSyncedState } from "./hooks/use-synced-state.jsx";
 import { ToggleGroup, ToggleGroupItem } from "./UI/togglegroup.jsx";
 
 const FREQUENCIES = [
@@ -51,6 +47,7 @@ export default function SavingsPlanCard({ defaultRate = 0.05 }) {
                 value={years}
                 onChange={setYears}
                 min={1}
+                max={100}
                 integer
               />
               <PercentField

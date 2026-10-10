@@ -1,10 +1,6 @@
 import { futureValue, presentValue, fmtCurrency } from "../lib/finance.js";
-import {
-  Field,
-  PercentField,
-  Term,
-  useSyncedState,
-} from "./CapitalStudioParts.jsx";
+import { Field, PercentField, Term } from "./CapitalStudioParts.jsx";
+import { useSyncedState } from "./hooks/use-synced-state.jsx";
 
 export default function PresentValueCompareCard({
   defaultAmount = 50000,
@@ -43,6 +39,7 @@ export default function PresentValueCompareCard({
                 label="Years"
                 value={years}
                 onChange={setYears}
+                max={100}
               />
               <PercentField
                 id="today-later-rate"
