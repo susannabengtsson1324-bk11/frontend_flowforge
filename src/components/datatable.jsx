@@ -1,5 +1,15 @@
 import { useState } from "react";
 import { mockPayments } from "../lib/mockPayments";
+import { ResponsiveImage } from "./UI/responsive-image.jsx";
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "./UI/table.jsx";
 
 export default function DataTable() {
   const [payments, setPayments] = useState([]);
@@ -36,9 +46,12 @@ export default function DataTable() {
       <h2 className="subtitle subtitle-semibold">Data visualization</h2>
 
       <figure>
-        <img
+        <ResponsiveImage
           src="/chart-placeholder.png"
           alt="Line chart showing mock payment amounts over time"
+          aspectRatio="16 / 9"
+          fittingType="fit"
+          className="datatable__chart"
         />
         <figcaption className="body-text">
           Mock payment amounts over time, with highlighted data points and a
@@ -46,28 +59,28 @@ export default function DataTable() {
         </figcaption>
       </figure>
 
-      <table className="data-table">
-        <caption className="table-caption">
+      <Table className="data-table">
+        <TableCaption className="table-caption">
           Mock payments (hover for datatips)
-        </caption>
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>Amount</th>
-            <th>Currency</th>
-            <th>Status</th>
-          </tr>
-        </thead>
+        </TableCaption>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Date</TableHead>
+            <TableHead>Amount</TableHead>
+            <TableHead>Currency</TableHead>
+            <TableHead>Status</TableHead>
+          </TableRow>
+        </TableHeader>
 
-        <tbody>
+        <TableBody>
           {payments.length === 0 && (
-            <tr>
-              <td colSpan="4">No data yet – send a mock request.</td>
-            </tr>
+            <TableRow>
+              <TableCell colSpan={4}>No data yet – send a mock request.</TableCell>
+            </TableRow>
           )}
 
           {payments.map((payment, index) => (
-            <tr
+            <TableRow
               key={index}
               className="data-row"
               onMouseMove={(event) => handleRowHover(event, payment)}
@@ -79,14 +92,14 @@ export default function DataTable() {
                     : "transparent",
               }}
             >
-              <td>{payment.date}</td>
-              <td>{payment.amount}</td>
-              <td>{payment.currency}</td>
-              <td>{payment.status}</td>
-            </tr>
+              <TableCell>{payment.date}</TableCell>
+              <TableCell>{payment.amount}</TableCell>
+              <TableCell>{payment.currency}</TableCell>
+              <TableCell>{payment.status}</TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
 
       {tooltip.visible && (
         <div

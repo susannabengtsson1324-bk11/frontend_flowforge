@@ -19,6 +19,7 @@ const SidebarProvider = React.forwardRef(
       className,
       children,
       defaultOpen = true,
+      mobile = false,
       open: controlledOpen,
       onOpenChange,
       style,
@@ -51,7 +52,7 @@ const SidebarProvider = React.forwardRef(
           className={cn("flex min-h-screen w-full", className)}
           style={{
             ...style,
-            ...(!open ? { paddingLeft: "3.5rem" } : {}),
+            ...(!open && !mobile ? { paddingLeft: "3.5rem" } : {}),
           }}
           {...props}
         >

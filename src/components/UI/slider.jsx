@@ -9,29 +9,16 @@ const Slider = React.forwardRef(
   ) => (
     <SliderPrimitive.Root
       ref={ref}
-      className={cn(
-        "relative flex w-full touch-none select-none items-center",
-        className,
-      )}
+      className={cn("slider", className)}
       {...props}
     >
-      <SliderPrimitive.Track
-        className={cn(
-          "relative h-1.5 w-full grow overflow-hidden rounded-full bg-muted-foreground/50",
-          trackClassName,
-        )}
-      >
+      <SliderPrimitive.Track className={cn("slider__track", trackClassName)}>
         <SliderPrimitive.Range
-          className={cn("absolute h-full", rangeClassName)}
+          className={cn("slider__range", rangeClassName)}
           style={{ backgroundColor: "var(--accent-color, #00ff66)" }}
         />
       </SliderPrimitive.Track>
-      <SliderPrimitive.Thumb
-        className={cn(
-          "block h-4 w-4 rounded-full border border-primary/50 bg-background shadow transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
-          thumbClassName,
-        )}
-      />
+      <SliderPrimitive.Thumb className={cn("slider__thumb", thumbClassName)} />
     </SliderPrimitive.Root>
   ),
 );

@@ -1,8 +1,9 @@
-﻿import { useEffect, useState } from "react";
+﻿import { lazy, Suspense, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
-import { Toaster, toast } from "sonner";
+import { toast } from "sonner";
+import { Toaster } from "./components/UI/sonner.jsx";
 import { Badge } from "./components/UI/badge.jsx";
 import { useIsMobile } from "./components/hooks/use-mobile.jsx";
 
@@ -15,7 +16,6 @@ import { Button } from "./components/UI/button.jsx";
 import { Input } from "./components/UI/input.jsx";
 import { Progress } from "./components/UI/progress.jsx";
 import { RadioGroup, RadioGroupItem } from "./components/UI/radiogroup.jsx";
-import { ResponsiveImage } from "./components/UI/responsive-image.jsx";
 import { Image } from "./components/UI/Image.jsx";
 import { Separator } from "./components/UI/seperator.jsx";
 import { Slider } from "./components/UI/slider.jsx";
@@ -137,6 +137,7 @@ import {
   TableBody,
   TableCaption,
   TableCell,
+  TableFooter,
   TableHead,
   TableHeader,
   TableRow,
@@ -156,9 +157,6 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarInset,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
   SidebarProvider,
   SidebarSeparator,
   SidebarTrigger,
@@ -170,13 +168,12 @@ import ParameterConsole from "./components/ParameterConsole.jsx";
 import ScrollToTop from "./components/ScrollToTop.jsx";
 import SpreadsheetGrid from "./components/SpreadsheetGrid.jsx";
 import UtilityRail from "./components/UtilityRail.jsx";
-import ValuationMatrix from "./components/ValuationMatrix.jsx";
+import { Skeleton } from "./components/UI/skeleton.jsx";
 import Register from "./pages/Register.jsx";
 import ResetPassword from "./pages/ResetPassword.jsx";
 import ForgotPassword from "./pages/ForgotPassword.jsx";
 import LogIn from "./pages/LogIn.jsx";
 import OAuthConsent from "./pages/OAuthConsent.jsx";
-import CapitalStudio from "./components/CapitalStudio.jsx";
 import CashFlowTimeline from "./components/CashFlowTimeline.jsx";
 import DataTable from "./components/datatable.jsx";
 import EmptyState from "./components/emptystate.jsx";
@@ -184,7 +181,6 @@ import GoldCurrencyStrip from "./components/GoldCurrencyStrip.jsx";
 import HeroHeader from "./components/HeroHeader.jsx";
 import LanguageSwitcher from "./components/languageswitcher.jsx";
 import LoanAmortizationChart from "./components/LoanAmortizationChart.jsx";
-import LoanWorkbench from "./components/LoanWorkbench.jsx";
 import RequestBuilder from "./components/requestbuilder.jsx";
 import TableDemo from "./components/tabledemo.jsx";
 import TypographyDemo from "./components/typographydemo.jsx";
@@ -198,13 +194,63 @@ import FlowForgeWordmark from "./assets/FlowForgeWordmark.svg";
 import TechnologyGreenLinesBackground from "./assets/technology-green-lines-background.jpg";
 import PageNotFound from "./lib/PageNotFound.jsx";
 
-function SidebarEdgeTrigger() {
+const ValuationMatrix = lazy(() => import("./components/ValuationMatrix.jsx"));
+const LoanWorkbench = lazy(() => import("./components/LoanWorkbench.jsx"));
+const CapitalStudio = lazy(() => import("./components/CapitalStudio.jsx"));
+
+function SectionFallback({ label, height = "16rem" }) {
+  return (
+    <div role="status" aria-busy="true" className="section-fallback">
+      <span className="sr-only">{label}</span>
+      <Skeleton className="section-fallback__title" />
+      <Skeleton className="section-fallback__block" style={{ height }} />
+    </div>
+  );
+}
+
+function SidebarBreakpointSync({ mobile }) {
+  const { setOpen } = useSidebar();
+
+  // Collapse on phones and expand on desktop when the window crosses 768px
+  useEffect(() => {
+    setOpen(!mobile);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mobile]);
+
+  return null;
+}
+
+function SidebarShell({ mobile, children }) {
+  const { open, setOpen } = useSidebar();
+
+  if (!mobile) {
+    return <Sidebar collapsible="icon">{children}</Sidebar>;
+  }
+
+  return (
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetContent side="left" className="sidebar-sheet">
+        <SheetHeader className="sr-only">
+          <SheetTitle>Navigation</SheetTitle>
+          <SheetDescription>Workspace settings and menus.</SheetDescription>
+        </SheetHeader>
+        {children}
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+function SidebarEdgeTrigger({ mobile }) {
   const { open } = useSidebar();
-  const left = open ? "calc(16rem - 1px)" : "calc(3.5rem - 1px)";
+  const left = mobile
+    ? "0px"
+    : open
+      ? "calc(16rem - 1px)"
+      : "calc(3.5rem - 1px)";
 
   return (
     <SidebarTrigger
-      className="group fixed top-1/2 z-50 h-8 w-4 -translate-y-1/2 overflow-visible rounded-l-none rounded-r-full border border-l-0 border-[#ff6610]/80 bg-black/90 p-0 shadow-[0_0_12px_rgba(255,102,16,0.35)] hover:bg-[#ff6610]/15"
+      className={`group fixed top-1/2 z-50 -translate-y-1/2 overflow-visible rounded-l-none rounded-r-full border border-l-0 border-[#ff6610]/80 bg-black/90 p-0 shadow-[0_0_12px_rgba(255,102,16,0.35)] hover:bg-[#ff6610]/15 ${mobile ? "h-12 w-8" : "h-8 w-4"}`}
       style={{ left }}
     >
       <svg
@@ -803,11 +849,15 @@ function App() {
   }
 
   return (
-    <SidebarProvider>
+    <SidebarProvider
+      mobile={isMobile}
+      defaultOpen={!window.matchMedia("(max-width: 767px)").matches}
+    >
       <ScrollToTop />
-      <Toaster />
+      <Toaster theme={theme} />
+      <SidebarBreakpointSync mobile={isMobile} />
 
-      <Sidebar collapsible="icon">
+      <SidebarShell mobile={isMobile}>
         <div className="sb__menubar-row">
           <Menubar
             aria-label="Application menu"
@@ -915,25 +965,44 @@ function App() {
               <SidebarSection title="Personal Settings">
                 <label className="sb__field">
                   <span>Language Settings</span>
-                  <select
-                    value={language}
-                    onChange={(event) => setLanguage(event.target.value)}
-                  >
-                    <option value="en">English</option>
-                    <option value="sv">Svenska</option>
-                  </select>
+                  <Select value={language} onValueChange={setLanguage}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="en">English</SelectItem>
+                      <SelectItem value="sv">Svenska</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </label>
 
                 <label className="sb__field">
                   <span>Currency Settings</span>
-                  <select
-                    value={currency}
-                    onChange={(event) => setCurrency(event.target.value)}
-                  >
-                    <option value="SEK">SEK</option>
-                    <option value="USD">USD</option>
-                    <option value="EUR">EUR</option>
-                  </select>
+                  <Select value={currency} onValueChange={setCurrency}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="SEK">SEK</SelectItem>
+                      <SelectItem value="USD">USD</SelectItem>
+                      <SelectItem value="EUR">EUR</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </label>
+
+                <label className="sb__switch-row">
+                  <span>Show grid</span>
+                  <Switch checked={showGrid} onCheckedChange={setShowGrid} />
+                </label>
+
+                <label className="sb__switch-row">
+                  <span>Compact density</span>
+                  <Switch
+                    checked={viewDensity === "compact"}
+                    onCheckedChange={(on) =>
+                      setViewDensity(on ? "compact" : "comfortable")
+                    }
+                  />
                 </label>
 
                 <span className="sb__field-label sb__calendar-label">
@@ -1025,7 +1094,7 @@ function App() {
             </BreadcrumbList>
           </Breadcrumb>
         </SidebarFooter>
-      </Sidebar>
+      </SidebarShell>
 
       <SidebarInset
         style={{
@@ -1041,7 +1110,7 @@ function App() {
           backgroundRepeat: "no-repeat",
         }}
       >
-        <SidebarEdgeTrigger />
+        <SidebarEdgeTrigger mobile={isMobile} />
         <UtilityRail
           branding={branding}
           menu={menu}
@@ -1146,7 +1215,7 @@ function App() {
             <div className="w-full min-w-0 rounded-xl border border-border glass p-3 shadow-soft">
               <TabsList
                 aria-label="Financial workspaces"
-                className="flex h-auto w-full flex-wrap justify-start gap-2 rounded-lg bg-transparent p-0"
+                className="bg-transparent p-0"
               >
                 {[
                   { value: "valuation", label: "Valuation Lab" },
@@ -1156,11 +1225,7 @@ function App() {
                   <TabsTrigger
                     key={value}
                     value={value}
-                    className={`utility-rail__scenario h-9 shrink-0 rounded border px-3 text-[10px] font-medium transition-colors ${
-                      activeWorkspace === value
-                        ? "utility-rail__scenario--active"
-                        : ""
-                    }`}
+                    className="utility-rail__scenario"
                   >
                     {label}
                   </TabsTrigger>
@@ -1197,11 +1262,15 @@ function App() {
                       </ResizablePanel>
                     </ResizablePanelGroup>
                   )}
-                  <ValuationMatrix
-                    cashflows={cashflows}
-                    params={params}
-                    annuity={{ n: 20, pmt: 5000, growth: 0.02 }}
-                  />
+                  <Suspense
+                    fallback={<SectionFallback label="Loading valuation matrix" />}
+                  >
+                    <ValuationMatrix
+                      cashflows={cashflows}
+                      params={params}
+                      annuity={{ n: 20, pmt: 5000, growth: 0.02 }}
+                    />
+                  </Suspense>
                   <section className="my-6 w-full min-w-0 cf-schedule">
                     <header className="cf-schedule__header">
                       <span className="cf-schedule__pipe" aria-hidden="true" />
@@ -1220,7 +1289,9 @@ function App() {
                           <TableRow>
                             <TableHead>Year</TableHead>
                             <TableHead>Type</TableHead>
-                            <TableHead className="text-right">Amount</TableHead>
+                            <TableHead className="table__right">
+                              Amount
+                            </TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -1235,7 +1306,7 @@ function App() {
                                       : "Projected"}
                                   </TableCell>
                                   <TableCell
-                                    className={`text-right ${
+                                    className={`table__right ${
                                       cashflow.amount < 0
                                         ? "cf-amount--out"
                                         : "cf-amount--in"
@@ -1283,6 +1354,29 @@ function App() {
                             </ContextMenu>
                           ))}
                         </TableBody>
+                        <TableFooter>
+                          <TableRow>
+                            <TableCell colSpan={2}>Net cash flow</TableCell>
+                            <TableCell
+                              className={`table__right ${
+                                cashflows.reduce((sum, c) => sum + c.amount, 0) <
+                                0
+                                  ? "cf-amount--out"
+                                  : "cf-amount--in"
+                              }`}
+                            >
+                              {cashflows
+                                .reduce((sum, c) => sum + c.amount, 0)
+                                .toLocaleString("en-US", {
+                                  style: "currency",
+                                  currency: "USD",
+                                })}
+                            </TableCell>
+                          </TableRow>
+                        </TableFooter>
+                        <TableCaption>
+                          Net cash flow is the undiscounted sum of all years.
+                        </TableCaption>
                       </Table>
                     </div>
 
@@ -1325,10 +1419,14 @@ function App() {
                 />
 
                 <div className="mt-4">
-                  <LoanWorkbench
-                    loan={selectedLoan}
-                    onLoanChange={setSelectedLoan}
-                  />
+                  <Suspense
+                    fallback={<SectionFallback label="Loading loan workbench" />}
+                  >
+                    <LoanWorkbench
+                      loan={selectedLoan}
+                      onLoanChange={setSelectedLoan}
+                    />
+                  </Suspense>
                 </div>
 
                 <Card
@@ -1416,10 +1514,7 @@ function App() {
                   style={{ scrollMarginTop: "1rem" }}
                 >
                   <div className="w-full min-w-0 rounded-xl border border-border glass p-3 shadow-soft">
-                    <TabsList
-                      aria-label="Scenario sections"
-                      className="flex h-auto w-full flex-wrap justify-start gap-2 rounded-lg bg-transparent p-0"
-                    >
+                    <TabsList aria-label="Scenario sections">
                       {[
                         { value: "overview", label: "Overview" },
                         { value: "cash-flow", label: "Cash flow" },
@@ -1428,11 +1523,7 @@ function App() {
                         <TabsTrigger
                           key={value}
                           value={value}
-                          className={`utility-rail__scenario h-9 shrink-0 rounded border px-3 text-[10px] font-medium transition-colors ${
-                            activeStudioSection === value
-                              ? "utility-rail__scenario--active"
-                              : ""
-                          }`}
+                          className="utility-rail__scenario"
                         >
                           {label}
                         </TabsTrigger>
@@ -1545,7 +1636,11 @@ function App() {
                 </section>
 
                 <div className="mt-4">
-                  <CapitalStudio />
+                  <Suspense
+                    fallback={<SectionFallback label="Loading capital studio" />}
+                  >
+                    <CapitalStudio />
+                  </Suspense>
                 </div>
 
                 <Card
@@ -1718,6 +1813,8 @@ function App() {
                     )}
                   />
                 </div>
+
+                <Separator className="separator" />
 
                 <DialogFooter>
                   <DialogClose asChild>

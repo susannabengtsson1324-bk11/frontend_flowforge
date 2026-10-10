@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { fmtCurrency, fmtPct } from "../lib/finance.js";
+import { ScrollArea } from "./UI/scrollarea.jsx";
 
 const toFiniteNumber = (value, fallback = 0) => {
   const number = Number(value);
@@ -125,7 +126,7 @@ export default function SpreadsheetGrid({
         ))}
       </dl>
 
-      <div className="sg__scroll">
+      <ScrollArea horizontal className="sg__scroll">
         <table className="sg__table">
           <caption className="sr-only">
             Editable cash flows and their present values
@@ -228,7 +229,7 @@ export default function SpreadsheetGrid({
             })}
           </tbody>
         </table>
-      </div>
+      </ScrollArea>
 
       {showJSON && (
         <pre className="sg__json">{JSON.stringify(payload, null, 2)}</pre>
