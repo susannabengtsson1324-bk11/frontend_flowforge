@@ -14,6 +14,7 @@ import {
   exportJSON,
 } from "./lib/excelExports.js";
 import { resetPassword } from "./lib/authApi.js";
+import { readSignedIn, writeSignedIn } from "./lib/authSession.js";
 
 import { Button } from "./components/UI/button.jsx";
 import { Input } from "./components/UI/input.jsx";
@@ -270,7 +271,7 @@ function App() {
   const { pathname } = useLocation();
 
   const [openAccordion, setOpenAccordion] = useState("");
-  const [signedIn, setSignedIn] = useState(false);
+  const [signedIn, setSignedIn] = useState(readSignedIn);
   const [theme, setTheme] = useState("dark");
   const [accent, setAccent] = useState(70);
   const [titleSize, setTitleSize] = useState(32);
@@ -329,6 +330,10 @@ function App() {
       // Storage unavailable (private mode or quota); notes stay in memory.
     }
   }, [notes]);
+
+  useEffect(() => {
+    writeSignedIn(signedIn);
+  }, [signedIn]);
 
   const scenarioForm = useForm({
     defaultValues: {

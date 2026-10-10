@@ -4116,6 +4116,26 @@ textarea::placeholder {
   margin: 0 0 1rem;
 }
 
+.forgot-password-form .auth-error {
+  margin: 0;
+}
+
+.forgot-password-sent {
+  display: grid;
+  gap: 1rem;
+  justify-items: center;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.forgot-password-sent:focus {
+  outline: none;
+}
+
+.forgot-password-sent p {
+  margin: 0;
+}
+
 .auth-text {
   margin: 0;
   color: var(--white);

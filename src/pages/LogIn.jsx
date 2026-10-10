@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Lock, LogIn as LogInIcon, Mail, Loader2 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import { signIn } from "../lib/authApi.js";
 import { safeReturnTo } from "../lib/authReturnTo.js";
 import { Input } from "../components/UI/input.jsx";
 import AuthLayout from "../components/AuthLayout.jsx";
@@ -13,18 +14,24 @@ export default function LogIn({ onLogin, onForgotPassword }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
   const navigate = useNavigate();
   const returnTo = safeReturnTo();
 
   async function handleSubmit(event) {
     event.preventDefault();
     setLoading(true);
+    setError("");
 
-    await new Promise((resolve) => setTimeout(resolve, 500));
-
-    setLoading(false);
-    onLogin?.();
-    navigate(returnTo, { replace: true });
+    try {
+      await signIn({ email, password });
+      onLogin?.();
+      navigate(returnTo, { replace: true });
+    } catch (caught) {
+      setError(caught?.message || "We couldn't log you in. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -46,6 +53,12 @@ export default function LogIn({ onLogin, onForgotPassword }) {
       }
     >
       <form onSubmit={handleSubmit}>
+        {error && (
+          <p className="auth-error" role="alert">
+            {error}
+          </p>
+        )}
+
         <label htmlFor="login-email">Email</label>
 
         <div className="auth-input-with-icon">

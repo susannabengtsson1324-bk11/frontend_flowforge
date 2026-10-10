@@ -1,20 +1,32 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Loader2, Mail } from "lucide-react";
 import AuthLayout from "../components/AuthLayout.jsx";
+import { requestPasswordReset } from "../lib/authApi.js";
 
 export default function ForgotPassword({ onBackToLogin }) {
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
+  const [error, setError] = useState("");
+  const sentRef = useRef(null);
+
+  useEffect(() => {
+    if (sent) sentRef.current?.focus();
+  }, [sent]);
 
   async function handleSubmit(event) {
     event.preventDefault();
     setLoading(true);
+    setError("");
 
-    await new Promise((resolve) => setTimeout(resolve, 700));
-
-    setLoading(false);
-    setSent(true);
+    try {
+      await requestPasswordReset(email);
+      setSent(true);
+    } catch {
+      setError("We couldn't send the reset link. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -34,12 +46,32 @@ export default function ForgotPassword({ onBackToLogin }) {
       }
     >
       {sent ? (
-        <p className="text-center">
-          If an account exists with that email, you will receive a password
-          reset link shortly.
-        </p>
+        <div
+          className="forgot-password-sent"
+          role="status"
+          tabIndex={-1}
+          ref={sentRef}
+        >
+          <p>
+            If an account exists for <strong>{email}</strong>, you will receive
+            a password reset link shortly.
+          </p>
+          <button
+            type="button"
+            className="auth-back-link"
+            onClick={() => setSent(false)}
+          >
+            Use a different email
+          </button>
+        </div>
       ) : (
         <form onSubmit={handleSubmit} className="forgot-password-form">
+          {error && (
+            <p className="auth-error" role="alert">
+              {error}
+            </p>
+          )}
+
           <label htmlFor="reset-email">Email address</label>
 
           <div className="auth-input-with-icon">
