@@ -1,29 +1,18 @@
-import { useState } from "react";
 import { futureValue, fmtCurrency, fmtPct } from "../lib/finance.js";
+import {
+  Field,
+  PercentField,
+  Term,
+  useSyncedState,
+} from "./CapitalStudioParts.jsx";
 
-function Field({ id, label, value, onChange, step = 1 }) {
-  return (
-    <label htmlFor={id} className="cs__field">
-      <span className="cs__label">{label}</span>
-
-      <input
-        id={id}
-        name={id}
-        type="number"
-        min="0"
-        value={value}
-        step={step}
-        onChange={(event) => onChange(Number(event.target.value) || 0)}
-        className="cs__input"
-      />
-    </label>
-  );
-}
-
-export default function FutureValueCard() {
-  const [amount, setAmount] = useState(10000);
-  const [years, setYears] = useState(10);
-  const [rate, setRate] = useState(0.07);
+export default function FutureValueCard({
+  defaultAmount = 10000,
+  defaultRate = 0.07,
+}) {
+  const [amount, setAmount] = useSyncedState(defaultAmount);
+  const [years, setYears] = useSyncedState(10);
+  const [rate, setRate] = useSyncedState(defaultRate);
 
   const fv = futureValue(amount, rate, years);
   const gain = fv - amount;
@@ -55,20 +44,24 @@ export default function FutureValueCard() {
                 value={years}
                 onChange={setYears}
               />
-              <Field
+              <PercentField
                 id="future-value-rate"
-                label="Rate (decimal; 0.07 = 7%)"
+                label="Annual rate (%)"
                 value={rate}
                 onChange={setRate}
-                step={0.001}
               />
             </div>
           </fieldset>
         </form>
 
-        <dl className="cs__results">
+        <dl className="cs__results" aria-live="polite">
           <div className="cs__row">
-            <dt className="cs__label">FV after {years}y</dt>
+            <dt className="cs__label">
+              <Term
+                label={`FV after ${years}y`}
+                hint="Future value: what the amount grows to with compound interest."
+              />
+            </dt>
             <dd className="cs__value cs__value--in">{fmtCurrency(fv, 0)}</dd>
           </div>
 

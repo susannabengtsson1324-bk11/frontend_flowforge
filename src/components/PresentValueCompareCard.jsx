@@ -1,29 +1,18 @@
-import { useState } from "react";
 import { futureValue, presentValue, fmtCurrency } from "../lib/finance.js";
+import {
+  Field,
+  PercentField,
+  Term,
+  useSyncedState,
+} from "./CapitalStudioParts.jsx";
 
-function Field({ id, label, value, onChange, step = 1 }) {
-  return (
-    <label htmlFor={id} className="cs__field">
-      <span className="cs__label">{label}</span>
-
-      <input
-        id={id}
-        name={id}
-        type="number"
-        min="0"
-        value={value}
-        step={step}
-        onChange={(event) => onChange(Number(event.target.value) || 0)}
-        className="cs__input"
-      />
-    </label>
-  );
-}
-
-export default function PresentValueCompareCard() {
-  const [amount, setAmount] = useState(50000);
-  const [years, setYears] = useState(8);
-  const [rate, setRate] = useState(0.06);
+export default function PresentValueCompareCard({
+  defaultAmount = 50000,
+  defaultRate = 0.06,
+}) {
+  const [amount, setAmount] = useSyncedState(defaultAmount);
+  const [years, setYears] = useSyncedState(8);
+  const [rate, setRate] = useSyncedState(defaultRate);
 
   const fvToday = futureValue(amount, rate, years);
   const pvLater = presentValue(amount, rate, years);
@@ -55,25 +44,29 @@ export default function PresentValueCompareCard() {
                 value={years}
                 onChange={setYears}
               />
-              <Field
+              <PercentField
                 id="today-later-rate"
-                label="Rate"
+                label="Annual rate (%)"
                 value={rate}
                 onChange={setRate}
-                step={0.001}
               />
             </div>
           </fieldset>
         </form>
 
-        <dl className="cs__results">
+        <dl className="cs__results" aria-live="polite">
           <div className="cs__row">
             <dt className="cs__label">X today → grows to</dt>
             <dd className="cs__value cs__value--in">{fmtCurrency(fvToday)}</dd>
           </div>
 
           <div className="cs__row">
-            <dt className="cs__label">X in {years}y → worth today</dt>
+            <dt className="cs__label">
+              <Term
+                label={`X in ${years}y → worth today`}
+                hint="Present value: what a future amount is worth today after discounting."
+              />
+            </dt>
             <dd className="cs__value cs__value--neutral">
               {fmtCurrency(pvLater)}
             </dd>

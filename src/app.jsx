@@ -1677,7 +1677,10 @@ function App() {
                   <Suspense
                     fallback={<SectionFallback label="Loading capital studio" />}
                   >
-                    <CapitalStudio />
+                    <CapitalStudio
+                      rate={Number(params.discountRate) || 0}
+                      amount={loan.principal}
+                    />
                   </Suspense>
                 </div>
 

@@ -1,27 +1,11 @@
-import { useState } from "react";
 import { fmtCurrency, sinkingFundPMT } from "../lib/finance.js";
-
-function Field({ id, label, value, onChange, step = 1, min = 0 }) {
-  return (
-    <label htmlFor={id} className="cs__field">
-      <span className="cs__label">{label}</span>
-
-      <input
-        id={id}
-        name={id}
-        type="number"
-        value={value}
-        min={min}
-        step={step}
-        onChange={(event) => {
-          const nextValue = Number(event.target.value);
-          onChange(Number.isFinite(nextValue) ? Math.max(min, nextValue) : min);
-        }}
-        className="cs__input"
-      />
-    </label>
-  );
-}
+import {
+  Field,
+  PercentField,
+  Term,
+  useSyncedState,
+} from "./CapitalStudioParts.jsx";
+import { ToggleGroup, ToggleGroupItem } from "./UI/togglegroup.jsx";
 
 const FREQUENCIES = [
   { label: "Monthly", value: 12 },
@@ -29,11 +13,11 @@ const FREQUENCIES = [
   { label: "Annual", value: 1 },
 ];
 
-export default function SavingsPlanCard() {
-  const [target, setTarget] = useState(1_000_000);
-  const [years, setYears] = useState(20);
-  const [rate, setRate] = useState(0.05);
-  const [frequency, setFrequency] = useState(12);
+export default function SavingsPlanCard({ defaultRate = 0.05 }) {
+  const [target, setTarget] = useSyncedState(1_000_000);
+  const [years, setYears] = useSyncedState(20);
+  const [rate, setRate] = useSyncedState(defaultRate);
+  const [frequency, setFrequency] = useSyncedState(12);
 
   const periods = Math.floor(years * frequency);
   const periodRate = rate / frequency;
@@ -65,43 +49,46 @@ export default function SavingsPlanCard() {
                 id="savings-years"
                 label="Years"
                 value={years}
-                onChange={(value) => setYears(Math.floor(value))}
+                onChange={setYears}
                 min={1}
+                integer
               />
-              <Field
+              <PercentField
                 id="savings-rate"
-                label="Annual rate (decimal; 0.05 = 5%)"
+                label="Annual rate (%)"
                 value={rate}
                 onChange={setRate}
-                step={0.001}
               />
             </div>
           </fieldset>
         </form>
 
-        <fieldset className="cs__fieldset cs__freq">
-          <legend className="sr-only">Deposit frequency</legend>
+        <ToggleGroup
+          variant="outline"
+          aria-label="Deposit frequency"
+          className="cs__freq"
+          value={String(frequency)}
+          onValueChange={(next) => setFrequency(Number(next))}
+        >
+          {FREQUENCIES.map((item) => (
+            <ToggleGroupItem
+              key={item.value}
+              value={String(item.value)}
+              className="utility-rail__scenario"
+            >
+              {item.label.toUpperCase()}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
 
-          {FREQUENCIES.map((item) => {
-            const active = frequency === item.value;
-
-            return (
-              <button
-                key={item.value}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setFrequency(item.value)}
-                className="cs__button"
-              >
-                {item.label}
-              </button>
-            );
-          })}
-        </fieldset>
-
-        <dl className="cs__results">
+        <dl className="cs__results" aria-live="polite">
           <div className="cs__row">
-            <dt className="cs__label">Deposit per period</dt>
+            <dt className="cs__label">
+              <Term
+                label="Deposit per period"
+                hint="The regular deposit (a sinking fund payment) needed to reach the target."
+              />
+            </dt>
             <dd className="cs__value cs__value--in">{fmtCurrency(deposit)}</dd>
           </div>
 

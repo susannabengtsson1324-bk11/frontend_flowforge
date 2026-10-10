@@ -3,22 +3,23 @@ import SavingsPlanCard from "./SavingsPlanCard.jsx";
 import WithdrawalCostCard from "./WithdrawalCostCard.jsx";
 import FutureValueCard from "./FutureValueCard.jsx";
 
-export default function CapitalStudio() {
+export default function CapitalStudio({ rate, amount }) {
   return (
     <section className="cs">
       <div className="cs__bar">
         <span className="cs__pipe" />
         <h2 className="cs__title">Capital Studio</h2>
         <span className="cs__hint">
-          — adjust any rate to see outcomes update live
+          — rates follow the Parameter Console; adjust any input to see
+          outcomes update live
         </span>
       </div>
 
       <div className="cs__grid">
-        <FutureValueCard />
-        <PresentValueCompareCard />
-        <SavingsPlanCard />
-        <WithdrawalCostCard />
+        <FutureValueCard defaultAmount={amount} defaultRate={rate} />
+        <PresentValueCompareCard defaultAmount={amount} defaultRate={rate} />
+        <SavingsPlanCard defaultRate={rate} />
+        <WithdrawalCostCard defaultAmount={amount} defaultRate={rate} />
       </div>
     </section>
   );

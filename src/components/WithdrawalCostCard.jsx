@@ -1,33 +1,22 @@
-import { useState } from "react";
 import {
   withdrawalOpportunityCost,
   fmtCurrency,
   fmtPct,
 } from "../lib/finance.js";
+import {
+  Field,
+  PercentField,
+  Term,
+  useSyncedState,
+} from "./CapitalStudioParts.jsx";
 
-function Field({ id, label, value, onChange, step = 1 }) {
-  return (
-    <label htmlFor={id} className="cs__field">
-      <span className="cs__label">{label}</span>
-
-      <input
-        id={id}
-        name={id}
-        type="number"
-        min="0"
-        value={value}
-        step={step}
-        onChange={(event) => onChange(Number(event.target.value) || 0)}
-        className="cs__input"
-      />
-    </label>
-  );
-}
-
-export default function WithdrawalCostCard() {
-  const [amount, setAmount] = useState(25000);
-  const [years, setYears] = useState(15);
-  const [rate, setRate] = useState(0.07);
+export default function WithdrawalCostCard({
+  defaultAmount = 25000,
+  defaultRate = 0.07,
+}) {
+  const [amount, setAmount] = useSyncedState(defaultAmount);
+  const [years, setYears] = useSyncedState(15);
+  const [rate, setRate] = useSyncedState(defaultRate);
 
   const { lostFV, fvLeft } = withdrawalOpportunityCost(amount, rate, years);
 
@@ -57,25 +46,29 @@ export default function WithdrawalCostCard() {
                 value={years}
                 onChange={setYears}
               />
-              <Field
+              <PercentField
                 id="withdrawal-rate"
-                label="Rate"
+                label="Annual rate (%)"
                 value={rate}
                 onChange={setRate}
-                step={0.001}
               />
             </div>
           </fieldset>
         </form>
 
-        <dl className="cs__results">
+        <dl className="cs__results" aria-live="polite">
           <div className="cs__row">
             <dt className="cs__label">If left to compound</dt>
             <dd className="cs__value cs__value--in">{fmtCurrency(fvLeft)}</dd>
           </div>
 
           <div className="cs__row">
-            <dt className="cs__label">Lost by withdrawing</dt>
+            <dt className="cs__label">
+              <Term
+                label="Lost by withdrawing"
+                hint="Opportunity cost: the growth you give up by taking the money out early."
+              />
+            </dt>
             <dd className="cs__value cs__value--out">{fmtCurrency(lostFV)}</dd>
           </div>
 
