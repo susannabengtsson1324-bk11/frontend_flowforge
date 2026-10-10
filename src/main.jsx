@@ -3,13 +3,16 @@ import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import App from "./app.jsx";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
+import { TooltipProvider } from "./components/UI/tooltip.jsx";
 import "./index.css";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <ErrorBoundary>
       <BrowserRouter>
-        <App />
+        <TooltipProvider delayDuration={300}>
+          <App />
+        </TooltipProvider>
       </BrowserRouter>
     </ErrorBoundary>
   </React.StrictMode>,

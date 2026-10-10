@@ -109,7 +109,7 @@
   --bg-color: #000;
   --surface-color: #011604;
   --text-color: #00ff66;
-  --accent-color: #00ff66;
+  --accent-color: rgb(0 170 102);
   --muted-color: rgb(255 255 255 / 70%);
   --border-color: rgb(245 245 240 / 60%);
   --white: #fff;
@@ -120,9 +120,6 @@
   --font-heading: "Fredoka", sans-serif;
   --font-h1: "Hanken Grotesk", sans-serif;
   --font-display: "Limelight", Georgia, serif;
-
-  /* Typography scale */
-  --title-size: clamp(1.75rem, 8vw, 2rem);
 
   /* Semantic HSL tokens */
   --background: 0 0% 0%;

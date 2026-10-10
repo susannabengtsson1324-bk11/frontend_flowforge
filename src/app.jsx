@@ -1,6 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { toast } from "sonner";
 import { Toaster } from "./components/UI/sonner.jsx";
 import { useIsMobile } from "./components/hooks/use-mobile.jsx";
@@ -20,35 +19,20 @@ import {
   writeUser,
 } from "./lib/authSession.js";
 import { safeReturnTo } from "./lib/authReturnTo.js";
+import { fmtPct } from "./lib/finance.js";
+import { LOAN_PRESETS } from "./lib/loanPresets.js";
+import { NOTES_MAX, readNotes, writeNotes } from "./lib/scenarioNotes.js";
 
 import { Button } from "./components/UI/button.jsx";
-import { Input } from "./components/UI/input.jsx";
-import { Progress } from "./components/UI/progress.jsx";
-import { RadioGroup, RadioGroupItem } from "./components/UI/radiogroup.jsx";
 import { Image } from "./components/UI/Image.jsx";
-import { Separator } from "./components/UI/seperator.jsx";
-import { Slider } from "./components/UI/slider.jsx";
 import { Switch } from "./components/UI/switch.jsx";
 import {
   Tooltip,
   TooltipContent,
-  TooltipProvider,
   TooltipTrigger,
 } from "./components/UI/tooltip.jsx";
 import { ToggleGroup, ToggleGroupItem } from "./components/UI/togglegroup.jsx";
 import { Textarea } from "./components/UI/textarea.jsx";
-import { LOAN_PRESETS } from "./lib/loanPresets.js";
-
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-  Menu,
-  MenuDivider,
-  MenuGroup,
-  MenuItem,
-} from "./components/UI/Menu";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -57,7 +41,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "./components/UI/breadcrumbs.jsx";
-import { Card, CardContent } from "./components/UI/card.jsx";
+import { Card } from "./components/UI/card.jsx";
 import {
   Command,
   CommandInput,
@@ -66,25 +50,6 @@ import {
   CommandGroup,
   CommandItem,
 } from "./components/UI/command.jsx";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "./components/UI/dialog.jsx";
-import {
-  Form,
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "./components/UI/form.jsx";
-
 import {
   Menubar,
   MenubarCheckboxItem,
@@ -101,7 +66,6 @@ import {
   MenubarSubTrigger,
   MenubarTrigger,
 } from "./components/UI/menue-bar.jsx";
-
 import {
   ResizableHandle,
   ResizablePanel,
@@ -116,13 +80,10 @@ import {
 } from "./components/UI/select.jsx";
 import {
   Sheet,
-  SheetClose,
   SheetContent,
   SheetDescription,
-  SheetFooter,
   SheetHeader,
   SheetTitle,
-  SheetTrigger,
 } from "./components/UI/sheet.jsx";
 import {
   Tabs,
@@ -131,7 +92,6 @@ import {
   TabsTrigger,
 } from "./components/UI/tabs.jsx";
 import {
-  Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
@@ -141,172 +101,95 @@ import {
   SidebarInset,
   SidebarProvider,
   SidebarSeparator,
-  SidebarTrigger,
-  useSidebar,
 } from "./components/UI/sb_menubar--top.jsx";
 
-import NpvAlertStrip from "./components/NpvAlertStrip.jsx";
-import ParameterConsole from "./components/ParameterConsole.jsx";
-import ScrollToTop from "./components/ScrollToTop.jsx";
-import SpreadsheetGrid from "./components/SpreadsheetGrid.jsx";
-import UtilityRail from "./components/UtilityRail.jsx";
-import { Skeleton } from "./components/UI/skeleton.jsx";
-import Register from "./pages/Register.jsx";
-import ResetPassword from "./pages/ResetPassword.jsx";
-import ForgotPassword from "./pages/ForgotPassword.jsx";
-import LogIn from "./pages/LogIn.jsx";
+import AppBranding from "./components/AppBranding.jsx";
 import CashFlowTimeline from "./components/CashFlowTimeline.jsx";
+import CashflowSchedule from "./components/CashflowSchedule.jsx";
+import DashboardMenu from "./components/DashboardMenu.jsx";
 import DataTable from "./components/datatable.jsx";
 import GoldCurrencyStrip from "./components/GoldCurrencyStrip.jsx";
 import HeroHeader from "./components/HeroHeader.jsx";
+import InvestmentAllocation from "./components/InvestmentAllocation.jsx";
+import NewScenarioDialog from "./components/NewScenarioDialog.jsx";
+import NpvAlertStrip from "./components/NpvAlertStrip.jsx";
+import ParameterConsole from "./components/ParameterConsole.jsx";
 import RequestBuilder from "./components/requestbuilder.jsx";
-import SidebarSection from "./components/SidebarSection.jsx";
-import SidebarCalendar from "./components/SidebarCalendar.jsx";
-
-import Logotype from "./assets/FlowForge-1.svg";
-import ProfileMini from "./assets/Logotype-6.svg";
-import InvestmentImage from "./assets/Logotype-3.svg";
-import FlowForgeWordmark from "./assets/FlowForgeWordmark.svg";
-import TechnologyGreenLinesBackground from "./assets/technology-green-lines-background.jpg";
-import PageNotFound from "./pages/PageNotFound.jsx";
-import CashflowSchedule from "./components/CashflowSchedule.jsx";
 import ScenarioSummary from "./components/ScenarioSummary.jsx";
+import ScrollToTop from "./components/ScrollToTop.jsx";
+import SectionFallback from "./components/SectionFallback.jsx";
+import SidebarCalendar from "./components/SidebarCalendar.jsx";
+import {
+  SidebarBreakpointSync,
+  SidebarEdgeTrigger,
+  SidebarShell,
+} from "./components/SidebarChrome.jsx";
+import SidebarSection from "./components/SidebarSection.jsx";
+import SpreadsheetGrid from "./components/SpreadsheetGrid.jsx";
+import UtilityRail from "./components/UtilityRail.jsx";
+import ForgotPassword from "./pages/ForgotPassword.jsx";
+import LogIn from "./pages/LogIn.jsx";
+import PageNotFound from "./pages/PageNotFound.jsx";
+import Register from "./pages/Register.jsx";
+import ResetPassword from "./pages/ResetPassword.jsx";
+
+import FlowForgeWordmark from "./assets/FlowForgeWordmark.svg";
+import InvestmentImage from "./assets/Logotype-3.svg";
+import TechnologyGreenLinesBackground from "./assets/technology-green-lines-background.jpg";
 
 const ValuationMatrix = lazy(() => import("./components/ValuationMatrix.jsx"));
 const LoanWorkbench = lazy(() => import("./components/LoanWorkbench.jsx"));
 const CapitalStudio = lazy(() => import("./components/CapitalStudio.jsx"));
 
-const NOTES_KEY = "flowforge-scenario-notes";
-
 const HERO_SCENARIO = {
   subtitle: "Evaluate investment decisions",
   description: "Explore how timing and compounding affect capital.",
 };
-const NOTES_MAX = 500;
 
-function SectionFallback({ label, height = "16rem" }) {
-  return (
-    <div role="status" aria-busy="true" className="section-fallback">
-      <span className="sr-only">{label}</span>
-      <Skeleton className="section-fallback__title" />
-      <Skeleton className="section-fallback__block" style={{ height }} />
-    </div>
-  );
-}
+const DEFAULT_LOAN = {
+  principal: 250000,
+  annualRate: 0.055,
+  years: 20,
+  frequency: 12,
+};
 
-function SidebarBreakpointSync({ mobile }) {
-  const { setOpen } = useSidebar();
+const SCENARIO_TABS = [
+  { key: "corporate-ma", name: "Corporate M&A" },
+  { key: "personal-annuity", name: "Personal Annuity" },
+  { key: "continuous-compounding", name: "Continuous compounding" },
+];
 
-  // Collapse on phones and expand on desktop when the window crosses 768px
-  useEffect(() => {
-    setOpen(!mobile);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mobile]);
+const WORKSPACE_TABS = [
+  { value: "valuation", label: "Valuation Lab" },
+  { value: "loan", label: "Loan Workbench" },
+  { value: "studio", label: "Capital Studio" },
+];
 
-  return null;
-}
-
-function SidebarShell({ mobile, children }) {
-  const { open, setOpen } = useSidebar();
-
-  if (!mobile) {
-    return <Sidebar collapsible="icon">{children}</Sidebar>;
-  }
-
-  return (
-    <Sheet open={open} onOpenChange={setOpen}>
-      <SheetContent side="left" className="sidebar-sheet">
-        <SheetHeader className="sr-only">
-          <SheetTitle>Navigation</SheetTitle>
-          <SheetDescription>Workspace settings and menus.</SheetDescription>
-        </SheetHeader>
-        {children}
-      </SheetContent>
-    </Sheet>
-  );
-}
-
-function SidebarEdgeTrigger({ mobile }) {
-  const { open } = useSidebar();
-  const left = mobile
-    ? "0px"
-    : open
-      ? "calc(16rem - 1px)"
-      : "calc(3.5rem - 1px)";
-
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <SidebarTrigger
-          className={`group fixed top-1/2 z-50 -translate-y-1/2 overflow-visible rounded-l-none rounded-r-full border border-l-0 border-[#ff6610]/80 bg-black/90 p-0 shadow-[0_0_12px_rgba(255,102,16,0.35)] hover:bg-[#ff6610]/15 ${mobile ? "h-12 w-8" : "h-8 w-4"}`}
-          style={{ left }}
-        >
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 18 24"
-            className="h-6 w-4"
-            fill="none"
-          >
-            <path
-              d="M6 3 A9 9 0 0 1 6 21"
-              fill="rgb(255 102 16 / 15%)"
-              stroke="#ff6610"
-              strokeWidth="2"
-            />
-            <path
-              d={open ? "M12 9 9 12l3 3" : "M9 9l3 3-3 3"}
-              stroke="#ff6610"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </SidebarTrigger>
-      </TooltipTrigger>
-      <TooltipContent side="right">
-        {open ? "Close sidebar" : "Open sidebar"}
-      </TooltipContent>
-    </Tooltip>
-  );
-}
+const makeId = () => crypto.randomUUID();
 
 function App() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const isMobile = useIsMobile();
+  const goldRates = useGoldRates();
 
-  const [openAccordion, setOpenAccordion] = useState("");
+  // Session
   const [signedIn, setSignedIn] = useState(readSignedIn);
   const [user, setUser] = useState(readUser);
-  const [theme, setTheme] = useState("dark");
-  const [accent, setAccent] = useState(70);
-  const [titleSize, setTitleSize] = useState(32);
-  const [presenceStatus] = useState("online");
-  const [selectedDate] = useState();
-  const [commandOpen, setCommandOpen] = useState(false);
-  const [contextOptionEnabled, setContextOptionEnabled] = useState(false);
-  const [presenceHovered, setPresenceHovered] = useState(false);
-  const [calendarHovered, setCalendarHovered] = useState(false);
-  const [calendarOpen, setCalendarOpen] = useState(false);
-  const [otp, setOtp] = useState("");
-  const [otpMessage, setOtpMessage] = useState("");
-  const [showGrid, setShowGrid] = useState(false);
-  const [viewDensity, setViewDensity] = useState("comfortable");
-  const [compoundingFrequency, setCompoundingFrequency] = useState("annual");
-  const [sliderValue, setSliderValue] = useState([50]);
-  const [activeScenarioKey, setActiveScenarioKey] = useState("corporate-ma");
-  const [showNpvAlerts, setShowNpvAlerts] = useState(true);
-  const [editingIndex, setEditingIndex] = useState(null);
-  const [editDraft, setEditDraft] = useState({ t: "", amount: "" });
-  const makeId = () => crypto.randomUUID();
-  const [mockPayments, setMockPayments] = useState([]);
-  const isMobile = useIsMobile();
 
-  const [activeWorkspace, setActiveWorkspace] = useState("loan");
+  // Workspace and view settings
   const [language, setLanguage] = useState("en");
   const [currency, setCurrency] = useState("SEK");
-  const goldRates = useGoldRates();
-  const [period, setPeriod] = useState({ start: null, end: null });
+  const [showGrid, setShowGrid] = useState(false);
+  const [viewDensity, setViewDensity] = useState("comfortable");
+  const [commandOpen, setCommandOpen] = useState(false);
+  const [newScenarioOpen, setNewScenarioOpen] = useState(false);
+  const [activeScenarioKey, setActiveScenarioKey] = useState("corporate-ma");
+  const [activeWorkspace, setActiveWorkspace] = useState("loan");
   const [activeStudioSection, setActiveStudioSection] = useState("overview");
+  const [period, setPeriod] = useState({ start: null, end: null });
+
+  // Scenario data
   const [params, setParams] = useState({
     discountRate: 0.05,
     taxRate: 0.25,
@@ -318,22 +201,18 @@ function App() {
   const [selectedLoan, setSelectedLoan] = useState(
     () => LOAN_PRESETS[0] ?? null,
   );
-
-  const [newScenarioOpen, setNewScenarioOpen] = useState(false);
-  const [notes, setNotes] = useState(() => {
-    try {
-      return localStorage.getItem(NOTES_KEY) ?? "";
-    } catch {
-      return "";
-    }
-  });
+  const [notes, setNotes] = useState(readNotes);
+  const [cashflows, setCashflows] = useState(() => [
+    { id: makeId(), t: 0, amount: -10000 },
+    { id: makeId(), t: 5, amount: 2500 },
+    { id: makeId(), t: 10, amount: 15000 },
+  ]);
+  const [editingIndex, setEditingIndex] = useState(null);
+  const [editDraft, setEditDraft] = useState({ t: "", amount: "" });
+  const [mockPayments, setMockPayments] = useState([]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(NOTES_KEY, notes);
-    } catch {
-      // Storage unavailable (private mode or quota); notes stay in memory.
-    }
+    writeNotes(notes);
   }, [notes]);
 
   useEffect(() => {
@@ -348,44 +227,10 @@ function App() {
     document.documentElement.lang = language;
   }, [language]);
 
-  const scenarioForm = useForm({
-    defaultValues: {
-      name: "",
-      currency: "SEK",
-      periodFrom: "",
-      periodTo: "",
-      notes: "",
-    },
-  });
-
-  const handleCreateScenario = (values) => {
-    const scenario = {
-      ...values,
-      name: String(values.name ?? "").trim(),
-      notes: String(values.notes ?? "").trim(),
-    };
-
-    console.log("Scenario created", scenario);
+  const handleCreateScenario = (scenario) => {
     setCurrency(scenario.currency);
     if (scenario.notes) setNotes(scenario.notes);
-    setNewScenarioOpen(false);
-    scenarioForm.reset();
   };
-
-  const scenarioValues = scenarioForm.watch();
-  const completenessFields = ["name", "periodFrom", "periodTo"];
-  const filledCount = completenessFields.filter(
-    (key) => String(scenarioValues[key] ?? "").trim() !== "",
-  ).length;
-  const completeness = Math.round(
-    (filledCount / completenessFields.length) * 100,
-  );
-
-  const [cashflows, setCashflows] = useState([
-    { id: makeId(), t: 0, amount: -10000 },
-    { id: makeId(), t: 5, amount: 2500 },
-    { id: makeId(), t: 10, amount: 15000 },
-  ]);
 
   const annualRate = Number(params.discountRate) || 0;
   const isContinuous = params.compounding === "continuous";
@@ -409,26 +254,11 @@ function App() {
     return total + amount * discountFactor;
   }, 0);
 
-  const scenarioTabs = [
-    { key: "corporate-ma", name: "Corporate M&A" },
-    { key: "personal-annuity", name: "Personal Annuity" },
-    { key: "continuous-compounding", name: "Continuous compounding" },
-  ];
-
   const isDashboardPage = pathname === "/";
   const isLoginPage = pathname === "/login";
   const isRegisterPage = pathname === "/register";
   const isForgotPasswordPage = pathname === "/forgot-password";
   const isResetPasswordPage = pathname === "/reset-password";
-
-  const aprRf = Number(params.discountRate) || 0;
-  const frequency = Number(params.frequency);
-  const ear =
-    params.compounding === "continuous"
-      ? Math.expm1(aprRf)
-      : Number.isFinite(frequency) && frequency > 0
-        ? (1 + aprRf / frequency) ** frequency - 1
-        : aprRf;
 
   const handleSaveScenario = () => {
     toast.success("Scenario saved", {
@@ -436,18 +266,12 @@ function App() {
     });
   };
 
-  const verifyOtp = () => {
-    setOtpMessage(
-      otp === "123456" ? "Code verified." : "Invalid verification code.",
-    );
-  };
-
   const handleExportJSON = () => {
     exportJSON("flowforge-scenario.json", {
       params,
       cashflows,
       notes,
-      loan: selectedLoan ?? loan,
+      loan: selectedLoan ?? DEFAULT_LOAN,
     });
   };
 
@@ -457,19 +281,6 @@ function App() {
       buildCashflowRows(cashflows, params.discountRate, language),
     );
     toast.success(language === "sv" ? "CSV exporterad" : "CSV exported");
-  };
-
-  const presence = {
-    online: { label: "Online", color: "#00ff66" },
-    inactive: { label: "Inactive", color: "#ffcc00" },
-    offline: { label: "Offline", color: "#ff3333" },
-  }[presenceStatus] ?? { label: "Offline", color: "#ff3333" };
-
-  const loan = {
-    principal: 250000,
-    annualRate: 0.055,
-    years: 20,
-    frequency: 12,
   };
 
   const handleEditCashflow = (index) => {
@@ -533,16 +344,6 @@ function App() {
   const initialInvestmentAmount = Math.abs(
     Number(cashflows.find((flow) => Number(flow.t) === 0)?.amount) || 0,
   );
-  const allocatedInvestmentAmount =
-    (initialInvestmentAmount * (sliderValue[0] || 0)) / 100;
-  const remainingInvestmentAmount =
-    initialInvestmentAmount - allocatedInvestmentAmount;
-  const formatInvestmentAmount = (amount) =>
-    new Intl.NumberFormat(undefined, {
-      style: "currency",
-      currency,
-      maximumFractionDigits: 0,
-    }).format(amount);
 
   const navigateFromCommand = (workspace, targetId) => {
     setActiveWorkspace(workspace);
@@ -563,17 +364,6 @@ function App() {
   };
 
   useEffect(() => {
-    document.documentElement.style.setProperty(
-      "--bg-color",
-      theme === "dark" ? "#000" : "#f5f5f5",
-    );
-    document.documentElement.style.setProperty(
-      "--text-color",
-      theme === "dark" ? "#00ff66" : "#003300",
-    );
-  }, [theme]);
-
-  useEffect(() => {
     if (activeWorkspace === "studio" && activeStudioSection === "overview") {
       document.getElementById("capital-studio-sections")?.scrollIntoView({
         behavior: "smooth",
@@ -581,21 +371,6 @@ function App() {
       });
     }
   }, [activeWorkspace, activeStudioSection]);
-
-  useEffect(() => {
-    const green = Math.min(255, 100 + Number(accent));
-    document.documentElement.style.setProperty(
-      "--accent-color",
-      `rgb(0, ${green}, 102)`,
-    );
-  }, [accent]);
-
-  useEffect(() => {
-    document.documentElement.style.setProperty(
-      "--title-size",
-      `${titleSize}px`,
-    );
-  }, [titleSize]);
 
   useEffect(() => {
     const onKeyDown = (event) => {
@@ -634,189 +409,6 @@ function App() {
     return <PageNotFound language={language} />;
   }
 
-  const branding = (
-    <div
-      style={{
-        display: "flex",
-        alignItems: "center",
-        flex: "0 1 auto",
-        minWidth: 0,
-        gap: "0.5rem",
-        marginLeft: 0,
-      }}
-    >
-      <Image
-        id="profile-mini"
-        src={ProfileMini}
-        alt=""
-        style={{
-          display: "block",
-          width: "15px",
-          height: "15px",
-          padding: "2px",
-          boxSizing: "content-box",
-          objectFit: "cover",
-          borderRadius: "30%",
-          outline: "1px solid #fff",
-          outlineOffset: "2px",
-        }}
-      />
-
-      <span
-        style={{
-          color: "#fff",
-          fontSize: "0.75rem",
-          fontFamily: "'Fredoka', sans-serif",
-          minWidth: 0,
-          overflow: "hidden",
-          textOverflow: "ellipsis",
-          whiteSpace: "nowrap",
-        }}
-      >
-        {language === "sv" ? "Välkommen" : "Welcome"}
-        {user ? `, ${user.name}` : ""}
-      </span>
-
-      <span
-        onMouseEnter={() => setPresenceHovered(true)}
-        onMouseLeave={() => setPresenceHovered(false)}
-        onFocus={() => setPresenceHovered(true)}
-        onBlur={() => setPresenceHovered(false)}
-        tabIndex={0}
-        style={{
-          position: "relative",
-          display: "inline-flex",
-          flex: "0 0 auto",
-          cursor: "default",
-        }}
-      >
-        <span
-          aria-label={presence.label}
-          role="img"
-          style={{
-            width: "8px",
-            height: "8px",
-            borderRadius: "50%",
-            backgroundColor: presence.color,
-          }}
-        />
-
-        {presenceHovered && (
-          <span
-            role="tooltip"
-            style={{
-              position: "absolute",
-              top: "14px",
-              left: "50%",
-              transform: "translateX(-50%)",
-              padding: "4px 8px",
-              borderRadius: "4px",
-              backgroundColor: "#222",
-              color: "#00ff66",
-              fontSize: "9px",
-              whiteSpace: "nowrap",
-              zIndex: 10,
-            }}
-          >
-            {presence.label}
-          </span>
-        )}
-      </span>
-    </div>
-  );
-
-  const menu = (
-    <Menu
-      trigger={
-        <button
-          type="button"
-          className="utility-action-button inline-flex min-h-11 min-w-11 items-center justify-center px-2.5 text-xs font-bold text-white"
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-            minWidth: "44px",
-            minHeight: "44px",
-            padding: "0 10px",
-            color: "#fff",
-            background: "transparent",
-            border: "0.5px solid rgba(245, 245, 240, 0.6)",
-            borderRadius: "4px",
-            fontSize: "0.75rem",
-            fontWeight: "bold",
-            whiteSpace: "nowrap",
-            cursor: "pointer",
-          }}
-        >
-          Menu
-        </button>
-      }
-    >
-      <MenuGroup title="Dashboard">
-        <MenuItem id="duplicate" title="Overview of all saved financial models">
-          Scenario Dashboard
-        </MenuItem>
-        <MenuItem id="edit" title="Analyze loan payoffs & comfort thresholds">
-          Loan Calculations
-        </MenuItem>
-        <MenuItem id="delete" title="Model long-term savings & lost interest">
-          Saving Projects
-        </MenuItem>
-      </MenuGroup>
-
-      <MenuDivider />
-
-      <MenuGroup
-        title="Portfolio"
-        tooltip="Summary of active financial scenarios"
-      >
-        <MenuItem id="customer" title="Live exchange rate & gold pricing">
-          Monitor Market Rates
-        </MenuItem>
-        <MenuItem
-          id="subscription"
-          title="Overlay financial models side-by-side"
-        >
-          Scenario Comparison
-        </MenuItem>
-        <MenuItem id="account" title="View previous scenarios & changes">
-          Scenario History
-        </MenuItem>
-      </MenuGroup>
-
-      <MenuDivider />
-
-      <Accordion
-        type="single"
-        collapsible
-        value={openAccordion}
-        onValueChange={setOpenAccordion}
-      >
-        <AccordionItem value="principal">
-          <AccordionTrigger>Principal</AccordionTrigger>
-          <AccordionContent>
-            Initial loan amount: ${loan.principal.toLocaleString()}.
-          </AccordionContent>
-        </AccordionItem>
-
-        <AccordionItem value="interest">
-          <AccordionTrigger>Interest</AccordionTrigger>
-          <AccordionContent>
-            Annual interest rate: {(loan.annualRate * 100).toFixed(2)}%.
-          </AccordionContent>
-        </AccordionItem>
-
-        <AccordionItem value="balance" style={{ borderBottom: 0 }}>
-          <AccordionTrigger>Remaining balance</AccordionTrigger>
-          <AccordionContent>
-            View the amortization chart below to see how the balance changes
-            over the loan term.
-          </AccordionContent>
-        </AccordionItem>
-      </Accordion>
-    </Menu>
-  );
-
   const cashflowTimeline = (
     <CashFlowTimeline
       cashflows={cashflows}
@@ -854,13 +446,12 @@ function App() {
   }
 
   return (
-    <TooltipProvider delayDuration={300}>
     <SidebarProvider
       mobile={isMobile}
       defaultOpen={!window.matchMedia("(max-width: 767px)").matches}
     >
       <ScrollToTop />
-      <Toaster theme={theme} />
+      <Toaster theme="dark" />
       <SidebarBreakpointSync mobile={isMobile} />
 
       <SidebarShell mobile={isMobile}>
@@ -1142,9 +733,9 @@ function App() {
       >
         <SidebarEdgeTrigger mobile={isMobile} />
         <UtilityRail
-          branding={branding}
-          menu={menu}
-          scenarios={scenarioTabs}
+          branding={<AppBranding language={language} user={user} />}
+          menu={<DashboardMenu loan={DEFAULT_LOAN} />}
+          scenarios={SCENARIO_TABS}
           activeKey={activeScenarioKey}
           onSelect={setActiveScenarioKey}
           language={language}
@@ -1193,9 +784,21 @@ function App() {
 
             <div className="flex shrink-0 items-center gap-3 text-[10px]">
               {[
-                ["EAR", "9.690%", "Effective annual rate: the yearly rate after compounding."],
-                ["APR", "9.240%", "Annual percentage rate: the nominal yearly rate before compounding."],
-                ["Rf", "3.800%", "Risk-free rate: the return on a risk-free investment."],
+                [
+                  "EAR",
+                  fmtPct(heroEar, 3),
+                  "Effective annual rate: the yearly rate after compounding.",
+                ],
+                [
+                  "APR",
+                  fmtPct(annualRate, 3),
+                  "Annual percentage rate: the nominal yearly rate before compounding.",
+                ],
+                [
+                  "Rf",
+                  "3.800%",
+                  "Risk-free rate: the return on a risk-free investment.",
+                ],
               ].map(([label, value, hint]) => (
                 <Tooltip key={label}>
                   <TooltipTrigger asChild>
@@ -1221,7 +824,7 @@ function App() {
         <div id="capital">
           <GoldCurrencyStrip
             gold={goldRates}
-            amount={loan.principal}
+            amount={DEFAULT_LOAN.principal}
             currencyCode={currency}
           />
           <Tabs
@@ -1234,11 +837,7 @@ function App() {
                 aria-label="Financial workspaces"
                 className="bg-transparent p-0"
               >
-                {[
-                  { value: "valuation", label: "Valuation Lab" },
-                  { value: "loan", label: "Loan Workbench" },
-                  { value: "studio", label: "Capital Studio" },
-                ].map(({ value, label }) => (
+                {WORKSPACE_TABS.map(({ value, label }) => (
                   <TabsTrigger
                     key={value}
                     value={value}
@@ -1319,91 +918,14 @@ function App() {
                   onSectionChange={setActiveStudioSection}
                   cashflows={cashflows}
                   npv={heroNpvValue}
-                  loan={selectedLoan ?? loan}
+                  loan={selectedLoan ?? DEFAULT_LOAN}
                   onOpenWorkspace={setActiveWorkspace}
                 />
 
-                <section
-                  aria-label="Investment allocation"
-                  className="my-5 w-full max-w-md space-y-3"
-                >
-                  <Card className="w-full rounded-xl border border-white/10 bg-black/40 p-4 shadow-lg">
-                    <div className="mb-3 flex items-center justify-between gap-3">
-                      <label
-                        htmlFor="investment-slider"
-                        className="text-sm font-medium text-white"
-                        style={{ fontFamily: "'Hanken Grotesk', sans-serif" }}
-                      >
-                        Investment allocation
-                      </label>
-                      <output
-                        htmlFor="investment-slider"
-                        className="rounded-md border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-1 text-sm font-semibold text-emerald-300"
-                        style={{ fontFamily: "'Fredoka', sans-serif" }}
-                      >
-                        {sliderValue[0]}%
-                      </output>
-                    </div>
-
-                    <Slider
-                      id="investment-slider"
-                      aria-label="Investment allocation"
-                      min={0}
-                      max={100}
-                      step={1}
-                      value={sliderValue}
-                      onValueChange={setSliderValue}
-                      className="py-2"
-                      trackClassName="h-2 bg-white/10"
-                      rangeClassName="bg-gradient-to-r from-emerald-500 via-green-400 to-lime-300"
-                      thumbClassName="h-5 w-5 border-2 border-emerald-300 bg-gradient-to-br from-white to-emerald-200 shadow-[0_0_12px_rgba(52,211,153,0.65)] focus-visible:ring-2 focus-visible:ring-emerald-300"
-                    />
-
-                    <div
-                      className="mt-2 flex justify-between text-[10px] text-white/50"
-                      style={{ fontFamily: "'Fredoka', sans-serif" }}
-                    >
-                      <span>0%</span>
-                      <span>100%</span>
-                    </div>
-                  </Card>
-
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <Card className="rounded-lg border border-emerald-400/30 bg-emerald-400/10">
-                      <CardContent className="p-3">
-                        <p
-                          className="text-[10px] font-medium uppercase tracking-wider text-white/60"
-                          style={{ fontFamily: "'Hanken Grotesk', sans-serif" }}
-                        >
-                          Allocated
-                        </p>
-                        <p
-                          className="mt-1 text-lg font-semibold text-emerald-300"
-                          style={{ fontFamily: "'Literaturnaya', serif" }}
-                        >
-                          {formatInvestmentAmount(allocatedInvestmentAmount)}
-                        </p>
-                      </CardContent>
-                    </Card>
-
-                    <Card className="rounded-lg border border-white/10 bg-white/5">
-                      <CardContent className="p-3">
-                        <p
-                          className="text-[10px] font-medium uppercase tracking-wider text-white/60"
-                          style={{ fontFamily: "'Hanken Grotesk', sans-serif" }}
-                        >
-                          Remaining
-                        </p>
-                        <p
-                          className="mt-1 text-lg font-semibold text-white"
-                          style={{ fontFamily: "'Literaturnaya', serif" }}
-                        >
-                          {formatInvestmentAmount(remainingInvestmentAmount)}
-                        </p>
-                      </CardContent>
-                    </Card>
-                  </div>
-                </section>
+                <InvestmentAllocation
+                  initialAmount={initialInvestmentAmount}
+                  currency={currency}
+                />
 
                 <div className="mt-4">
                   <Suspense
@@ -1411,7 +933,7 @@ function App() {
                   >
                     <CapitalStudio
                       rate={Number(params.discountRate) || 0}
-                      amount={loan.principal}
+                      amount={DEFAULT_LOAN.principal}
                       language={language}
                     />
                   </Suspense>
@@ -1452,185 +974,11 @@ function App() {
           </Tabs>
         </div>
 
-        <Dialog
+        <NewScenarioDialog
           open={newScenarioOpen}
-          onOpenChange={(open) => {
-            setNewScenarioOpen(open);
-            if (!open) scenarioForm.reset();
-          }}
-        >
-          <DialogContent size="sm">
-            <Form {...scenarioForm}>
-              <form
-                onSubmit={scenarioForm.handleSubmit(handleCreateScenario)}
-                className="new-scenario"
-              >
-                <DialogHeader>
-                  <DialogTitle>New scenario</DialogTitle>
-                  <DialogDescription>
-                    Name your scenario and choose its currency and period.
-                  </DialogDescription>
-                </DialogHeader>
-
-                <div className="new-scenario__completeness">
-                  <div className="new-scenario__completeness-label">
-                    <span>Completeness</span>
-                    <span>
-                      {filledCount}/{completenessFields.length} fields
-                    </span>
-                  </div>
-                  <Progress
-                    value={completeness}
-                    aria-label="Scenario completeness"
-                    className="new-scenario__progress"
-                  />
-                </div>
-
-                <FormField
-                  control={scenarioForm.control}
-                  name="name"
-                  rules={{
-                    validate: (value) =>
-                      String(value ?? "").trim().length > 0 ||
-                      "Enter a scenario name.",
-                  }}
-                  render={({ field }) => (
-                    <FormItem className="new-scenario__field">
-                      <FormLabel>Name</FormLabel>
-                      <FormControl>
-                        <Input
-                          {...field}
-                          placeholder="e.g. Capital Planning 2027"
-                        />
-                      </FormControl>
-                      <FormDescription>
-                        Choose a name for this scenario.
-                      </FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={scenarioForm.control}
-                  name="currency"
-                  render={({ field }) => (
-                    <FormItem className="new-scenario__field">
-                      <FormLabel>Currency</FormLabel>
-                      <FormControl>
-                        <RadioGroup
-                          value={field.value}
-                          onValueChange={field.onChange}
-                          className="new-scenario__radios"
-                          aria-label="Scenario currency"
-                        >
-                          {["SEK", "USD", "EUR"].map((code) => (
-                            <label
-                              key={code}
-                              htmlFor={`currency-${code}`}
-                              className="new-scenario__radio"
-                            >
-                              <RadioGroupItem
-                                id={`currency-${code}`}
-                                value={code}
-                                className="new-scenario__radio-item"
-                              />
-                              {code}
-                            </label>
-                          ))}
-                        </RadioGroup>
-                      </FormControl>
-                      <FormDescription>
-                        Select the scenario currency.
-                      </FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <div className="new-scenario__row">
-                  <FormField
-                    control={scenarioForm.control}
-                    name="periodFrom"
-                    render={({ field }) => (
-                      <FormItem className="new-scenario__field">
-                        <FormLabel>Period start</FormLabel>
-                        <FormControl>
-                          <Input {...field} type="date" />
-                        </FormControl>
-                        <FormDescription>Optional start date.</FormDescription>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={scenarioForm.control}
-                    name="periodTo"
-                    rules={{
-                      validate: (value) => {
-                        const from = scenarioForm.getValues("periodFrom");
-                        return (
-                          !value ||
-                          !from ||
-                          value >= from ||
-                          "End date must be on or after the start date."
-                        );
-                      },
-                    }}
-                    render={({ field }) => (
-                      <FormItem className="new-scenario__field">
-                        <FormLabel>Period end</FormLabel>
-                        <FormControl>
-                          <Input
-                            {...field}
-                            type="date"
-                            min={scenarioForm.watch("periodFrom") || undefined}
-                          />
-                        </FormControl>
-                        <FormDescription>Optional end date.</FormDescription>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-
-                <FormField
-                  control={scenarioForm.control}
-                  name="notes"
-                  render={({ field }) => (
-                    <FormItem className="new-scenario__field">
-                      <FormLabel>Notes</FormLabel>
-                      <FormControl>
-                        <Textarea
-                          {...field}
-                          rows={3}
-                          maxLength={NOTES_MAX}
-                          placeholder="Optional notes about this scenario"
-                        />
-                      </FormControl>
-                      <FormDescription>
-                        {String(field.value ?? "").length} / {NOTES_MAX}
-                      </FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <Separator className="separator" />
-
-                <DialogFooter>
-                  <DialogClose asChild>
-                    <Button type="button" variant="outline">
-                      Cancel
-                    </Button>
-                  </DialogClose>
-                  <Button type="submit">Create scenario</Button>
-                </DialogFooter>
-              </form>
-            </Form>
-          </DialogContent>
-        </Dialog>
+          onOpenChange={setNewScenarioOpen}
+          onCreate={handleCreateScenario}
+        />
 
         <Sheet open={commandOpen} onOpenChange={setCommandOpen}>
           <SheetContent side="top" className="cmd-sheet">
@@ -1672,7 +1020,6 @@ function App() {
         </Sheet>
       </SidebarInset>
     </SidebarProvider>
-    </TooltipProvider>
   );
 }
 
