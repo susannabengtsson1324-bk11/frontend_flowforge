@@ -67,6 +67,22 @@ const ContextMenuItem = React.forwardRef(
 );
 ContextMenuItem.displayName = "ContextMenuItem";
 
+const ContextMenuRadioItem = React.forwardRef(
+  ({ className, children, ...props }, ref) => (
+    <ContextMenuPrimitive.RadioItem
+      ref={ref}
+      className={cn("flowforge-context-menu__item", className)}
+      {...props}
+    >
+      <span className="flowforge-context-menu__indicator">
+        <ContextMenuPrimitive.ItemIndicator>
+          <Circle size={8} fill="currentColor" />
+        </ContextMenuPrimitive.ItemIndicator>
+      </span>
+      {children}
+    </ContextMenuPrimitive.RadioItem>
+  ),
+);
 ContextMenuRadioItem.displayName = "ContextMenuRadioItem";
 
 const ContextMenuLabel = React.forwardRef(
@@ -117,4 +133,5 @@ export {
   ContextMenuSubContent,
   ContextMenuSubTrigger,
   ContextMenuRadioGroup,
+  ContextMenuRadioItem,
 };

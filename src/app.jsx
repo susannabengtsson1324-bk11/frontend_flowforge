@@ -13,7 +13,6 @@ import { resetPassword } from "./lib/authApi.js";
 import { AspectRatio } from "./components/UI/AspectRatio.jsx";
 import { Button } from "./components/UI/button.jsx";
 import { Input } from "./components/UI/input.jsx";
-import { Label } from "./components/UI/label.jsx";
 import { Progress } from "./components/UI/progress.jsx";
 import { RadioGroup, RadioGroupItem } from "./components/UI/radiogroup.jsx";
 import { ResponsiveImage } from "./components/UI/responsive-image.jsx";
@@ -95,11 +94,6 @@ import {
 } from "./components/UI/form.jsx";
 
 import {
-  InputOTP,
-  InputOTPGroup,
-  InputOTPSlot,
-} from "./components/UI/input-otp.jsx";
-import {
   Menubar,
   MenubarCheckboxItem,
   MenubarContent,
@@ -116,11 +110,6 @@ import {
   MenubarTrigger,
 } from "./components/UI/menue-bar.jsx";
 
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "./components/UI/popover.jsx";
 import {
   ResizableHandle,
   ResizablePanel,
@@ -320,6 +309,15 @@ function App() {
     setNewScenarioOpen(false);
     scenarioForm.reset();
   };
+
+  const scenarioValues = scenarioForm.watch();
+  const completenessFields = ["name", "periodFrom", "periodTo"];
+  const filledCount = completenessFields.filter(
+    (key) => String(scenarioValues[key] ?? "").trim() !== "",
+  ).length;
+  const completeness = Math.round(
+    (filledCount / completenessFields.length) * 100,
+  );
 
   const [cashflows, setCashflows] = useState([
     { id: makeId(), t: 0, amount: -10000 },
@@ -600,10 +598,10 @@ function App() {
         marginLeft: 0,
       }}
     >
-      <img
+      <Image
         id="profile-mini"
         src={ProfileMini}
-        alt="Profile"
+        alt=""
         style={{
           display: "block",
           width: "15px",
@@ -771,6 +769,30 @@ function App() {
     </Menu>
   );
 
+  const cashflowTimeline = (
+    <CashFlowTimeline
+      cashflows={cashflows}
+      setCashflows={setCashflows}
+      rate={annualRate}
+      compounding={params.compounding}
+      maxT={Math.max(10, ...cashflows.map((flow) => Number(flow.t) || 0))}
+    />
+  );
+
+  const cashflowSpreadsheet = (
+    <SpreadsheetGrid
+      cashflows={cashflows}
+      showGrid={showGrid}
+      viewDensity={viewDensity}
+      setCashflows={setCashflows}
+      params={params}
+      marketRates={{
+        apr: annualRate,
+        compoundingPerYear: periodsPerYear,
+      }}
+    />
+  );
+
   if (isLoginPage || !signedIn) {
     return (
       <LogIn
@@ -874,11 +896,11 @@ function App() {
             }
             className="mr-auto cursor-pointer border-0 bg-transparent p-0"
           >
-            <img
+            <Image
               src={FlowForgeWordmark}
               alt="FlowForge"
-              width="240"
-              height="40"
+              width={240}
+              height={40}
               className="h-10 w-48 object-contain object-left"
             />
           </button>
@@ -985,11 +1007,11 @@ function App() {
         <SidebarFooter>
           <SidebarSeparator />
           <Breadcrumb className="sb__breadcrumb flex items-center gap-2">
-            <img
+            <Image
               src={InvestmentImage}
               alt="FlowForge"
-              width="24"
-              height="24"
+              width={24}
+              height={24}
               className="h-6 w-6 shrink-0 object-contain"
             />
             <BreadcrumbList>
@@ -1154,29 +1176,31 @@ function App() {
 
                 <div className="mt-4 space-y-4">
                   <NpvAlertStrip />
-                  <CashFlowTimeline
-                    cashflows={cashflows}
-                    setCashflows={setCashflows}
-                    rate={annualRate}
-                    compounding={params.compounding}
-                    maxT={Math.max(
-                      10,
-                      ...cashflows.map((flow) => Number(flow.t) || 0),
-                    )}
-                  />
+                  {isMobile ? (
+                    <>
+                      {cashflowTimeline}
+                      {cashflowSpreadsheet}
+                    </>
+                  ) : (
+                    <ResizablePanelGroup
+                      orientation="vertical"
+                      className="cf-split"
+                    >
+                      <ResizablePanel defaultSize="50%" minSize="25%">
+                        <div className="cf-split__pane">{cashflowTimeline}</div>
+                      </ResizablePanel>
+                      <ResizableHandle withHandle aria-label="Resize panels" />
+                      <ResizablePanel defaultSize="50%" minSize="25%">
+                        <div className="cf-split__pane">
+                          {cashflowSpreadsheet}
+                        </div>
+                      </ResizablePanel>
+                    </ResizablePanelGroup>
+                  )}
                   <ValuationMatrix
                     cashflows={cashflows}
                     params={params}
                     annuity={{ n: 20, pmt: 5000, growth: 0.02 }}
-                  />
-                  <SpreadsheetGrid
-                    cashflows={cashflows}
-                    setCashflows={setCashflows}
-                    params={params}
-                    marketRates={{
-                      apr: annualRate,
-                      compoundingPerYear: periodsPerYear,
-                    }}
                   />
                   <section className="my-6 w-full min-w-0 cf-schedule">
                     <header className="cf-schedule__header">
@@ -1289,143 +1313,6 @@ function App() {
                         </AlertDialogFooter>
                       </AlertDialogContent>
                     </AlertDialog>
-
-                    <Dialog
-                      open={newScenarioOpen}
-                      onOpenChange={(open) => {
-                        setNewScenarioOpen(open);
-                        if (!open) scenarioForm.reset();
-                      }}
-                    >
-                      <DialogContent size="sm">
-                        <Form {...scenarioForm}>
-                          <form
-                            onSubmit={scenarioForm.handleSubmit(
-                              handleCreateScenario,
-                            )}
-                            className="new-scenario"
-                          >
-                            <DialogHeader>
-                              <DialogTitle>New scenario</DialogTitle>
-                              <DialogDescription>
-                                Name your scenario and choose its currency and
-                                period.
-                              </DialogDescription>
-                            </DialogHeader>
-
-                            <FormField
-                              control={scenarioForm.control}
-                              name="name"
-                              rules={{
-                                validate: (value) =>
-                                  value.trim().length > 0 ||
-                                  "Enter a scenario name.",
-                              }}
-                              render={({ field }) => (
-                                <FormItem className="new-scenario__field">
-                                  <FormLabel>Name</FormLabel>
-                                  <FormControl>
-                                    <Input
-                                      {...field}
-                                      placeholder="e.g. Capital Planning 2027"
-                                    />
-                                  </FormControl>
-                                  <FormDescription>
-                                    Choose a name for this scenario.
-                                  </FormDescription>
-                                  <FormMessage />
-                                </FormItem>
-                              )}
-                            />
-
-                            <FormField
-                              control={scenarioForm.control}
-                              name="currency"
-                              render={({ field }) => (
-                                <FormItem className="new-scenario__field">
-                                  <FormLabel>Currency</FormLabel>
-                                  <FormControl>
-                                    <select {...field}>
-                                      <option value="SEK">SEK</option>
-                                      <option value="USD">USD</option>
-                                      <option value="EUR">EUR</option>
-                                    </select>
-                                  </FormControl>
-                                  <FormDescription>
-                                    Select the scenario currency.
-                                  </FormDescription>
-                                  <FormMessage />
-                                </FormItem>
-                              )}
-                            />
-
-                            <div className="new-scenario__row">
-                              <FormField
-                                control={scenarioForm.control}
-                                name="periodFrom"
-                                render={({ field }) => (
-                                  <FormItem className="new-scenario__field">
-                                    <FormLabel>Period start</FormLabel>
-                                    <FormControl>
-                                      <Input {...field} type="date" />
-                                    </FormControl>
-                                    <FormDescription>
-                                      Optional start date.
-                                    </FormDescription>
-                                    <FormMessage />
-                                  </FormItem>
-                                )}
-                              />
-
-                              <FormField
-                                control={scenarioForm.control}
-                                name="periodTo"
-                                rules={{
-                                  validate: (value) => {
-                                    const from =
-                                      scenarioForm.getValues("periodFrom");
-                                    return (
-                                      !value ||
-                                      !from ||
-                                      value >= from ||
-                                      "End date must be on or after the start date."
-                                    );
-                                  },
-                                }}
-                                render={({ field }) => (
-                                  <FormItem className="new-scenario__field">
-                                    <FormLabel>Period end</FormLabel>
-                                    <FormControl>
-                                      <Input
-                                        {...field}
-                                        type="date"
-                                        min={
-                                          scenarioForm.watch("periodFrom") ||
-                                          undefined
-                                        }
-                                      />
-                                    </FormControl>
-                                    <FormDescription>
-                                      Optional end date.
-                                    </FormDescription>
-                                    <FormMessage />
-                                  </FormItem>
-                                )}
-                              />
-                            </div>
-
-                            <DialogFooter>
-                              <DialogClose asChild>
-                                <Button type="button" variant="outline">
-                                  Cancel
-                                </Button>
-                              </DialogClose>
-                              <Button type="submit">Create scenario</Button>
-                            </DialogFooter>
-                          </form>
-                        </Form>
-                      </DialogContent>
-                    </Dialog>
                   </section>
                 </div>
               </TabsContent>
@@ -1689,87 +1576,159 @@ function App() {
           </Tabs>
         </div>
 
-        <Dialog open={newScenarioOpen} onOpenChange={setNewScenarioOpen}>
+        <Dialog
+          open={newScenarioOpen}
+          onOpenChange={(open) => {
+            setNewScenarioOpen(open);
+            if (!open) scenarioForm.reset();
+          }}
+        >
           <DialogContent size="sm">
-            <form onSubmit={handleCreateScenario} className="new-scenario">
-              <DialogHeader>
-                <DialogTitle>New scenario</DialogTitle>
-                <DialogDescription>
-                  Name your scenario and choose its currency and period.
-                </DialogDescription>
-              </DialogHeader>
+            <Form {...scenarioForm}>
+              <form
+                onSubmit={scenarioForm.handleSubmit(handleCreateScenario)}
+                className="new-scenario"
+              >
+                <DialogHeader>
+                  <DialogTitle>New scenario</DialogTitle>
+                  <DialogDescription>
+                    Name your scenario and choose its currency and period.
+                  </DialogDescription>
+                </DialogHeader>
 
-              <div className="new-scenario__field">
-                <Label htmlFor="scenario-name">Name</Label>
-                <Input
-                  id="scenario-name"
-                  value={newScenario.name}
-                  placeholder="e.g. Capital Planning 2027"
-                  required
-                  onChange={(event) =>
-                    setNewScenario((s) => ({ ...s, name: event.target.value }))
-                  }
-                />
-              </div>
-
-              <div className="new-scenario__field">
-                <Label htmlFor="scenario-currency">Currency</Label>
-                <select
-                  id="scenario-currency"
-                  value={newScenario.currency}
-                  onChange={(event) =>
-                    setNewScenario((s) => ({
-                      ...s,
-                      currency: event.target.value,
-                    }))
-                  }
-                >
-                  <option value="SEK">SEK</option>
-                  <option value="USD">USD</option>
-                  <option value="EUR">EUR</option>
-                </select>
-              </div>
-
-              <div className="new-scenario__field">
-                <Label htmlFor="scenario-from">Period</Label>
-                <div className="new-scenario__row">
-                  <Input
-                    id="scenario-from"
-                    type="date"
-                    aria-label="Period start"
-                    value={newScenario.periodFrom}
-                    onChange={(event) =>
-                      setNewScenario((s) => ({
-                        ...s,
-                        periodFrom: event.target.value,
-                      }))
-                    }
-                  />
-                  <Input
-                    id="scenario-to"
-                    type="date"
-                    aria-label="Period end"
-                    min={newScenario.periodFrom}
-                    value={newScenario.periodTo}
-                    onChange={(event) =>
-                      setNewScenario((s) => ({
-                        ...s,
-                        periodTo: event.target.value,
-                      }))
-                    }
+                <div className="new-scenario__completeness">
+                  <div className="new-scenario__completeness-label">
+                    <span>Completeness</span>
+                    <span>
+                      {filledCount}/{completenessFields.length} fields
+                    </span>
+                  </div>
+                  <Progress
+                    value={completeness}
+                    aria-label="Scenario completeness"
+                    className="new-scenario__progress"
                   />
                 </div>
-              </div>
 
-              <DialogFooter>
-                <DialogClose asChild>
-                  <Button type="button" variant="outline">
-                    Cancel
-                  </Button>
-                </DialogClose>
-                <Button type="submit">Create scenario</Button>
-              </DialogFooter>
-            </form>
+                <FormField
+                  control={scenarioForm.control}
+                  name="name"
+                  rules={{
+                    validate: (value) =>
+                      String(value ?? "").trim().length > 0 ||
+                      "Enter a scenario name.",
+                  }}
+                  render={({ field }) => (
+                    <FormItem className="new-scenario__field">
+                      <FormLabel>Name</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          placeholder="e.g. Capital Planning 2027"
+                        />
+                      </FormControl>
+                      <FormDescription>
+                        Choose a name for this scenario.
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={scenarioForm.control}
+                  name="currency"
+                  render={({ field }) => (
+                    <FormItem className="new-scenario__field">
+                      <FormLabel>Currency</FormLabel>
+                      <FormControl>
+                        <RadioGroup
+                          value={field.value}
+                          onValueChange={field.onChange}
+                          className="new-scenario__radios"
+                          aria-label="Scenario currency"
+                        >
+                          {["SEK", "USD", "EUR"].map((code) => (
+                            <label
+                              key={code}
+                              htmlFor={`currency-${code}`}
+                              className="new-scenario__radio"
+                            >
+                              <RadioGroupItem
+                                id={`currency-${code}`}
+                                value={code}
+                                className="new-scenario__radio-item"
+                              />
+                              {code}
+                            </label>
+                          ))}
+                        </RadioGroup>
+                      </FormControl>
+                      <FormDescription>
+                        Select the scenario currency.
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <div className="new-scenario__row">
+                  <FormField
+                    control={scenarioForm.control}
+                    name="periodFrom"
+                    render={({ field }) => (
+                      <FormItem className="new-scenario__field">
+                        <FormLabel>Period start</FormLabel>
+                        <FormControl>
+                          <Input {...field} type="date" />
+                        </FormControl>
+                        <FormDescription>Optional start date.</FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={scenarioForm.control}
+                    name="periodTo"
+                    rules={{
+                      validate: (value) => {
+                        const from = scenarioForm.getValues("periodFrom");
+                        return (
+                          !value ||
+                          !from ||
+                          value >= from ||
+                          "End date must be on or after the start date."
+                        );
+                      },
+                    }}
+                    render={({ field }) => (
+                      <FormItem className="new-scenario__field">
+                        <FormLabel>Period end</FormLabel>
+                        <FormControl>
+                          <Input
+                            {...field}
+                            type="date"
+                            min={scenarioForm.watch("periodFrom") || undefined}
+                          />
+                        </FormControl>
+                        <FormDescription>Optional end date.</FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <DialogFooter>
+                  <DialogClose asChild>
+                    <Button type="button" variant="outline">
+                      Cancel
+                    </Button>
+                  </DialogClose>
+                  <Button type="submit">Create scenario</Button>
+                </DialogFooter>
+              </form>
+            </Form>
           </DialogContent>
         </Dialog>
 

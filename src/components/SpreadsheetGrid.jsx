@@ -47,6 +47,8 @@ export default function SpreadsheetGrid({
   setCashflows,
   params = {},
   marketRates = {},
+  showGrid = false,
+  viewDensity = "comfortable",
 }) {
   const [showJSON, setShowJSON] = useState(false);
 
@@ -91,7 +93,11 @@ export default function SpreadsheetGrid({
   ];
 
   return (
-    <section className="sg">
+    <section
+      className={`sg ${showGrid ? "sg--grid" : ""} ${
+        viewDensity === "compact" ? "sg--compact" : ""
+      }`}
+    >
       <header className="sg__header">
         <div className="sg__heading">
           <span className="sg__pipe" />

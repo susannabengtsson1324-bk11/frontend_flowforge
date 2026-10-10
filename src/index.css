@@ -154,6 +154,28 @@
   }
 }
 
+
+/* ==========================================================================
+   Progress bar
+   ========================================================================== */
+
+
+.new-scenario__completeness-label {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.375rem;
+  color: rgb(255 255 255 / 70%);
+  font-size: 0.75rem;
+}
+
+.new-scenario .new-scenario__progress {
+  background: rgb(255 255 255 / 15%);
+}
+
+.new-scenario .new-scenario__progress > div {
+  background: var(--accent-color, #00ff66);
+}
+
 /* ==========================================================================
    Sidebar calendar — mobile-first
    ========================================================================== */
@@ -403,6 +425,54 @@
   display: block;
 }
 
+/* Menubar responsiveness ---------------------------------------------- */
+
+.sb__menubar-row {
+  min-width: 0;
+}
+
+.sb__menubar--top {
+  flex-wrap: wrap;
+  box-sizing: border-box;
+}
+
+.sb__menubar--top [role="menuitem"] {
+  white-space: nowrap;
+}
+
+/* Collapsed sidebar (3.5rem): stack the triggers vertically */
+[data-slot="sidebar"][data-collapsed="true"] .sb__menubar--top {
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0.25rem;
+  gap: 0.125rem;
+}
+
+[data-slot="sidebar"][data-collapsed="true"]
+  .sb__menubar--top
+  [role="menuitem"] {
+  justify-content: center;
+  padding: 0 0.125rem;
+  overflow: hidden;
+  font-size: 0.65rem;
+  text-overflow: ellipsis;
+}
+
+/* Dropdowns stay inside the viewport and scroll when space is short */
+.sb__menu-content {
+  max-width: calc(100vw - 1rem);
+  max-height: var(--radix-menubar-content-available-height, 80vh);
+  overflow-y: auto;
+}
+
+/* Larger touch targets on touch devices */
+@media (pointer: coarse) {
+  .sb__menubar--top [role="menuitem"],
+  .sb__menu-content [role^="menuitem"] {
+    min-height: 2.75rem;
+  }
+}
+
 /* Hide breadcrumb when the sidebar is collapsed */
 [data-slot="sidebar"][data-collapsed="true"] .sb__breadcrumb {
   display: none;
@@ -632,7 +702,7 @@
 }
 
 .sb .sb__field select {
-  min-height: 1.75rem;
+  min-height: 2.75rem;
   background: #111;
   color: #fff;
   border: 1px solid rgba(255, 255, 255, 0.4);
@@ -1036,40 +1106,11 @@ h3 {
    4. Utility Rail
    ========================================================================== */
 
-.utility-rail__scenarios {
-  scrollbar-width: thin;
-  scrollbar-color: #00ff66 #06140a;
-}
-
-.utility-rail__scenarios::-webkit-scrollbar {
-  height: 4px;
-}
-
-.utility-rail__scenarios::-webkit-scrollbar-track {
-  background: #06140a;
-  border-radius: 999px;
-}
-
-.utility-rail__scenarios::-webkit-scrollbar-thumb {
-  background: linear-gradient(90deg, #064d20, #00ff66);
-  border-radius: 999px;
-}
-
-.utility-rail__scenarios::-webkit-scrollbar-thumb:hover {
-  background: #66ff10;
-}
-
 .utility-rail__scenario {
   color: #66ff10;
   background: linear-gradient(100deg, #000, #06140a);
   border-color: rgb(255 255 255 / 60%);
   font-family: var(--font-heading);
-}
-
-.utility-rail__scenario:hover:not(:disabled) {
-  color: #000;
-  background: rgb(0 255 102 / 40%);
-  border-color: #66ff10;
 }
 
 .utility-rail__scenario--active {
@@ -1098,13 +1139,6 @@ h3 {
     transform 150ms ease;
 }
 
-.utility-action-button:hover:not(:disabled) {
-  color: #66ff10 !important;
-  background: rgb(0 255 102 / 18%) !important;
-  border-color: #66ff10 !important;
-  box-shadow: 0 0 8px rgb(0 255 102 / 25%);
-}
-
 .utility-action-button:focus-visible {
   outline: 2px solid #00ff66;
   outline-offset: 2px;
@@ -1112,6 +1146,25 @@ h3 {
 
 .utility-action-button:active:not(:disabled) {
   transform: scale(0.98);
+}
+
+@media (hover: hover) {
+  .utility-rail__scenarios::-webkit-scrollbar-thumb:hover {
+    background: #66ff10;
+  }
+
+  .utility-rail__scenario:hover:not(:disabled) {
+    color: #000;
+    background: rgb(0 255 102 / 40%);
+    border-color: #66ff10;
+  }
+
+  .utility-action-button:hover:not(:disabled) {
+    color: #66ff10 !important;
+    background: rgb(0 255 102 / 18%) !important;
+    border-color: #66ff10 !important;
+    box-shadow: 0 0 8px rgb(0 255 102 / 25%);
+  }
 }
 
 /* ==========================================================================
@@ -1208,104 +1261,6 @@ input::placeholder,
 textarea::placeholder {
   color: #666;
   opacity: 1;
-}
-
-/* ==========================================================================
-   5. Calendar
-   ========================================================================== */
-
-.flowforge-calendar {
-  width: fit-content;
-  padding: 0.75rem;
-  color: var(--text-color);
-  background: var(--black);
-  border: 1px solid rgb(255 255 255 / 20%);
-  border-radius: 0.5rem;
-}
-
-.flowforge-calendar__month {
-  display: grid;
-  gap: 0.75rem;
-}
-
-.flowforge-calendar__caption {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 2rem;
-}
-
-.flowforge-calendar__caption-label {
-  font-size: 0.9rem;
-  font-weight: 600;
-}
-
-.flowforge-calendar__nav {
-  display: flex;
-  gap: 0.25rem;
-}
-
-.flowforge-calendar__nav-button,
-.flowforge-calendar__day-button {
-  display: inline-grid;
-  place-items: center;
-  color: inherit;
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 0.35rem;
-}
-
-.flowforge-calendar__nav-button {
-  width: 2rem;
-  height: 2rem;
-}
-
-.flowforge-calendar__grid {
-  border-collapse: collapse;
-}
-
-.flowforge-calendar__weekday {
-  padding: 0.4rem;
-  color: rgb(255 255 255 / 60%);
-  font-size: 0.75rem;
-}
-
-.flowforge-calendar__day {
-  padding: 2px;
-  text-align: center;
-}
-
-.flowforge-calendar__day-button {
-  width: 2rem;
-  height: 2rem;
-}
-
-.flowforge-calendar__nav-button:hover,
-.flowforge-calendar__day-button:hover {
-  border-color: var(--accent-color);
-}
-
-.flowforge-calendar [aria-selected="true"] {
-  color: var(--black);
-  background: var(--accent-color);
-}
-
-.flowforge-calendar [data-today="true"]:not([aria-selected="true"]) {
-  border-color: var(--accent-color);
-}
-
-.flowforge-calendar [data-outside="true"],
-.flowforge-calendar [disabled] {
-  opacity: 0.45;
-}
-
-.calendar-trigger-wrap {
-  position: relative;
-  display: inline-flex;
-}
-
-.calendar-trigger {
-  overflow: visible;
 }
 
 /* ==========================================================================
@@ -2015,6 +1970,46 @@ textarea::placeholder {
   outline-offset: 1px;
 }
 
+/* Currency radio group */
+.new-scenario .new-scenario__radios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+.new-scenario__radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #fff;
+  font-family: "Fredoka", sans-serif;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.new-scenario .new-scenario__radio-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1rem;
+  height: 1rem;
+  padding: 0;
+  color: var(--accent-color, #00ff66);
+  background: transparent;
+  border: 1px solid rgb(255 255 255 / 65%);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.new-scenario .new-scenario__radio-item[data-state="checked"] {
+  border-color: var(--accent-color, #00ff66);
+}
+
+.new-scenario .new-scenario__radio-item:focus-visible {
+  outline: 2px solid var(--accent-color, #00ff66);
+  outline-offset: 2px;
+}
+
 /* Wider screens */
 @media (min-width: 480px) {
   .new-scenario__row {
@@ -2140,8 +2135,7 @@ textarea::placeholder {
   gap: 0.75rem;
 }
 
-.auth-card label,
-.form-section label {
+.auth-card label {
   display: block;
   margin-bottom: 0.35rem;
   color: var(--white);
@@ -2790,6 +2784,59 @@ textarea::placeholder {
 }
 
 /* ==========================================================================
+   Resizable panels (cash-flow timeline / spreadsheet)
+   Mobile first: stacked with no handle; the split only exists at 768px+.
+   ========================================================================== */
+
+.resizable-group {
+  width: 100%;
+}
+
+.resizable-panel {
+  min-width: 0;
+}
+
+.resizable-handle {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  height: 0.75rem;
+  color: rgb(255 255 255 / 60%);
+  background: rgb(255 255 255 / 12%);
+  border-radius: 4px;
+  touch-action: none;
+}
+
+.resizable-handle:hover,
+.resizable-handle[data-separator="active"],
+.resizable-handle:focus-visible {
+  color: var(--accent-color, #00ff66);
+  background: rgb(255 255 255 / 20%);
+  outline: 0;
+}
+
+.resizable-handle__grip {
+  display: inline-flex;
+}
+
+/* Stacked layout (mobile): natural height */
+.cf-split__pane {
+  height: 100%;
+}
+
+/* Wider screens: fixed-height split with scrolling panes */
+@media (min-width: 768px) {
+  .cf-split {
+    height: 44rem;
+  }
+
+  .cf-split__pane {
+    overflow: auto;
+  }
+}
+
+/* ==========================================================================
    Cashflow timeline
    ========================================================================== */
 
@@ -3427,6 +3474,21 @@ textarea::placeholder {
 
 .sg__table tbody tr:hover {
   background: rgb(var(--sg-green-rgb) / 6%);
+}
+
+/* View menu: Show grid */
+.sg--grid .sg__table th,
+.sg--grid .sg__table td {
+  border: 1px solid rgb(var(--sg-green-rgb) / 25%);
+}
+
+/* View menu: Compact density */
+.sg--compact .sg__table th {
+  padding: 0.25rem 0.5rem;
+}
+
+.sg--compact .sg__table td {
+  padding: 0.125rem 0.5rem;
 }
 
 .sg__num {

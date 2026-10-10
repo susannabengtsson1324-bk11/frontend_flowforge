@@ -16,12 +16,12 @@ export default function UtilityRail({
       aria-label="Scenario utilities"
       className="utility-rail sticky top-0 z-40 w-full overflow-x-hidden border-b border-border bg-black"
     >
-      <div className="utility-rail__row flex w-full min-w-0 flex-wrap items-center gap-2 px-2 py-2 text-mono text-[11px] sm:flex-nowrap sm:gap-3 sm:px-3">
-        <div className="order-1 flex min-w-0 flex-1 items-center sm:flex-none">
+      <div className="utility-rail__row flex w-full min-w-0 flex-wrap items-center gap-2 px-2 py-2 text-mono text-[11px] sm:gap-3 sm:px-3 md:flex-nowrap">
+        <div className="order-1 flex min-w-0 flex-1 items-center md:flex-none">
           {branding}
         </div>
 
-        <div className="order-2 ml-auto flex shrink-0 items-center gap-1.5 sm:order-4 sm:ml-0">
+        <div className="order-2 ml-auto flex shrink-0 items-center gap-1.5 md:order-4 md:ml-0">
           <button
             type="button"
             onClick={onExportJSON}
@@ -49,7 +49,7 @@ export default function UtilityRail({
           {menu}
         </div>
 
-        <div className="order-3 flex w-full min-w-0 items-center gap-2 rounded-lg border-[0.5px] border-white/20 bg-gradient-to-r from-muted/20 via-muted/10 to-muted/20 px-2 sm:order-2 sm:w-auto sm:shrink-0">
+        <div className="order-3 flex w-full min-w-0 items-center gap-2 rounded-lg border-[0.5px] border-white/20 bg-gradient-to-r from-muted/20 via-muted/10 to-muted/20 px-2 md:order-2 md:w-auto md:shrink-0">
           <span
             className="shrink-0 whitespace-nowrap text-secondary"
             style={{ fontFamily: "'Fredoka', sans-serif" }}
@@ -60,7 +60,7 @@ export default function UtilityRail({
           <div
             role="group"
             aria-label="Available scenarios"
-            className="utility-rail__scenarios flex h-11 min-w-0 flex-1 items-center gap-1 overflow-x-auto overflow-y-hidden px-1 sm:w-40 sm:flex-none"
+            className="utility-rail__scenarios flex h-11 min-w-0 flex-1 items-center gap-1 overflow-x-auto overflow-y-hidden px-1 md:w-40 md:flex-none"
           >
             {scenarios.map((scenario) => (
               <button
