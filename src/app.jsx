@@ -344,6 +344,10 @@ function App() {
     writeUser(user);
   }, [user]);
 
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
   const scenarioForm = useForm({
     defaultValues: {
       name: "",
