@@ -1,21 +1,38 @@
 import { useState } from "react";
 
-const WEEKDAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
-
 const startOfDay = (date) =>
   new Date(date.getFullYear(), date.getMonth(), date.getDate());
 
 const isSameDay = (a, b) => Boolean(a && b) && a.getTime() === b.getTime();
 
-function SidebarCalendar({ range = { start: null, end: null }, onChange }) {
+const dayKey = (date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(
+    date.getDate(),
+  ).padStart(2, "0")}`;
+
+function SidebarCalendar({
+  range = { start: null, end: null },
+  onChange,
+  locale = "en",
+}) {
   const [viewDate, setViewDate] = useState(() => startOfDay(new Date()));
+  const today = startOfDay(new Date());
 
   const year = viewDate.getFullYear();
   const month = viewDate.getMonth();
 
-  const monthLabel = viewDate.toLocaleDateString("en-US", {
+  const monthLabel = viewDate.toLocaleDateString(locale, {
     month: "long",
     year: "numeric",
+  });
+
+  // 2024-01-01 is a Monday, so these are Monday-first weekday names.
+  const weekdays = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(2024, 0, 1 + index);
+    return {
+      short: date.toLocaleDateString(locale, { weekday: "short" }).slice(0, 2),
+      long: date.toLocaleDateString(locale, { weekday: "long" }),
+    };
   });
 
   // Monday-first offset for the first day of the month
@@ -53,6 +70,20 @@ function SidebarCalendar({ range = { start: null, end: null }, onChange }) {
   const isInRange = (day) =>
     range.start && range.end && day > range.start && day < range.end;
 
+  const describeDay = (day, inRange) => {
+    const label = day.toLocaleDateString(locale, {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+    let state = "";
+    if (isSameDay(day, range.start)) state = ", start of period";
+    else if (isSameDay(day, range.end)) state = ", end of period";
+    else if (inRange) state = ", in period";
+    return `${label}${isSameDay(day, today) ? ", today" : ""}${state}`;
+  };
+
   return (
     <div className="sb-cal" role="group" aria-label="Choose a period">
       <div className="sb-cal__header">
@@ -78,9 +109,11 @@ function SidebarCalendar({ range = { start: null, end: null }, onChange }) {
       </div>
 
       <div className="sb-cal__grid">
-        {WEEKDAYS.map((weekday) => (
-          <span key={weekday} className="sb-cal__weekday">
-            {weekday}
+        {weekdays.map((weekday) => (
+          <span key={weekday.long} className="sb-cal__weekday">
+            <abbr title={weekday.long} aria-label={weekday.long}>
+              {weekday.short}
+            </abbr>
           </span>
         ))}
 
@@ -89,15 +122,18 @@ function SidebarCalendar({ range = { start: null, end: null }, onChange }) {
 
           const selected =
             isSameDay(day, range.start) || isSameDay(day, range.end);
+          const inRange = isInRange(day);
 
           return (
             <button
-              key={day.toISOString()}
+              key={dayKey(day)}
               type="button"
               className={`sb-cal__day${selected ? " sb-cal__day--selected" : ""}${
-                isInRange(day) ? " sb-cal__day--range" : ""
-              }`}
-              aria-pressed={selected}
+                inRange ? " sb-cal__day--range" : ""
+              }${isSameDay(day, today) ? " sb-cal__day--today" : ""}`}
+              aria-pressed={selected || Boolean(inRange)}
+              aria-current={isSameDay(day, today) ? "date" : undefined}
+              aria-label={describeDay(day, inRange)}
               onClick={() => handleSelect(day)}
             >
               {day.getDate()}
@@ -107,10 +143,19 @@ function SidebarCalendar({ range = { start: null, end: null }, onChange }) {
       </div>
 
       {range.start && (
-        <p className="sb-cal__summary">
-          {range.start.toLocaleDateString()}
-          {range.end ? ` – ${range.end.toLocaleDateString()}` : ""}
-        </p>
+        <div className="sb-cal__footer">
+          <p className="sb-cal__summary">
+            {range.start.toLocaleDateString(locale)}
+            {range.end ? ` – ${range.end.toLocaleDateString(locale)}` : ""}
+          </p>
+          <button
+            type="button"
+            className="sb-cal__clear"
+            onClick={() => onChange?.({ start: null, end: null })}
+          >
+            Clear
+          </button>
+        </div>
       )}
     </div>
   );

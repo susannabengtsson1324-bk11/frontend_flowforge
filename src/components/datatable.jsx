@@ -20,12 +20,39 @@ function formatAmount(amount, currency) {
   }
 }
 
-export default function DataTable({ payments = [] }) {
+const dayKey = (date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(
+    date.getDate(),
+  ).padStart(2, "0")}`;
+
+export default function DataTable({ payments = [], period, onClearPeriod }) {
+  const hasPeriod = Boolean(period?.start);
+  const from = hasPeriod ? dayKey(period.start) : null;
+  const to = hasPeriod ? dayKey(period.end ?? period.start) : null;
+
+  const visible = hasPeriod
+    ? payments.filter((payment) => payment.date >= from && payment.date <= to)
+    : payments;
+
   return (
     <section className="payments" aria-labelledby="payments-title">
       <h3 id="payments-title" className="payments__title">
         Payment requests
       </h3>
+
+      {hasPeriod && (
+        <p className="payments__filter" role="status">
+          Showing {visible.length} of {payments.length} for{" "}
+          {from === to ? from : `${from} to ${to}`}.{" "}
+          <button
+            type="button"
+            className="payments__clear"
+            onClick={onClearPeriod}
+          >
+            Clear period
+          </button>
+        </p>
+      )}
 
       <Table className="data-table">
         <TableCaption className="table-caption">
@@ -41,15 +68,17 @@ export default function DataTable({ payments = [] }) {
         </TableHeader>
 
         <TableBody>
-          {payments.length === 0 && (
+          {visible.length === 0 && (
             <TableRow>
               <TableCell colSpan={4}>
-                No requests yet. Send a mock request above.
+                {hasPeriod
+                  ? "No requests in the selected period."
+                  : "No requests yet. Send a mock request above."}
               </TableCell>
             </TableRow>
           )}
 
-          {payments.map((payment) => (
+          {visible.map((payment) => (
             <TableRow key={payment.id}>
               <TableCell>{payment.date}</TableCell>
               <TableCell className="table__right">

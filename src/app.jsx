@@ -182,7 +182,7 @@ import RequestBuilder from "./components/requestbuilder.jsx";
 import TableDemo from "./components/tabledemo.jsx";
 import TypographyDemo from "./components/typographydemo.jsx";
 import SidebarSection from "./components/SidebarSection.jsx";
-import SidebarCalendar from "./components/SidebarCalender.jsx";
+import SidebarCalendar from "./components/SidebarCalendar.jsx";
 
 import Logotype from "./assets/FlowForge-1.svg";
 import ProfileMini from "./assets/Logotype-6.svg";
@@ -967,7 +967,7 @@ function App() {
               Workspace
             </SidebarGroupLabel>
             <SidebarGroupContent>
-              <SidebarSection title="Personal Settings">
+              <SidebarSection title="Personal Settings" defaultOpen>
                 <label className="sb__field">
                   <span>Language Settings</span>
                   <Select value={language} onValueChange={setLanguage}>
@@ -1019,7 +1019,11 @@ function App() {
                 <span className="sb__field-label sb__calendar-label">
                   Calendar
                 </span>
-                <SidebarCalendar range={period} onChange={setPeriod} />
+                <SidebarCalendar
+                  range={period}
+                  onChange={setPeriod}
+                  locale={language}
+                />
 
                 <Button
                   type="button"
@@ -1592,7 +1596,13 @@ function App() {
                     <div className="mt-4">
                       <RequestBuilder onSend={handleMockPayment} />
                     </div>
-                    <DataTable payments={mockPayments} />
+                    <DataTable
+                      payments={mockPayments}
+                      period={period}
+                      onClearPeriod={() =>
+                        setPeriod({ start: null, end: null })
+                      }
+                    />
                   </div>
                 </Card>
               </TabsContent>
