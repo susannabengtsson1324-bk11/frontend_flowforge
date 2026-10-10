@@ -1,4 +1,5 @@
 const SESSION_KEY = "flowforge.signedIn";
+const USER_KEY = "flowforge.user";
 
 const defaultStorage = () =>
   typeof window === "undefined" ? null : window.sessionStorage;
@@ -9,6 +10,37 @@ export function readSignedIn(storage = defaultStorage()) {
     return storage?.getItem(SESSION_KEY) === "1";
   } catch {
     return false;
+  }
+}
+
+export function userFromEmail(email) {
+  const address = String(email ?? "").trim();
+  const local = address.split("@")[0];
+  const name = local
+    .split(/[._\-+\s]+/)
+    .filter(Boolean)
+    .map((part) => part[0].toUpperCase() + part.slice(1))
+    .join(" ");
+
+  return { email: address, name: name || address };
+}
+
+export function readUser(storage = defaultStorage()) {
+  try {
+    const user = JSON.parse(storage?.getItem(USER_KEY) ?? "null");
+
+    return typeof user?.name === "string" && user.name ? user : null;
+  } catch {
+    return null;
+  }
+}
+
+export function writeUser(user, storage = defaultStorage()) {
+  try {
+    if (user) storage?.setItem(USER_KEY, JSON.stringify(user));
+    else storage?.removeItem(USER_KEY);
+  } catch {
+    // Keeping the session is best effort only.
   }
 }
 

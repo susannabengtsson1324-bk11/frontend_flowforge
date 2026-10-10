@@ -1,3 +1,5 @@
+import { userFromEmail } from "./authSession.js";
+
 export const MIN_PASSWORD_LENGTH = 8;
 
 export async function signIn({ email, password }) {
@@ -19,7 +21,7 @@ export async function signIn({ email, password }) {
 
   await new Promise((resolve) => setTimeout(resolve, 500));
 
-  return { success: true };
+  return { success: true, user: userFromEmail(email) };
 }
 
 export async function register({ email, password }) {
@@ -41,7 +43,7 @@ export async function register({ email, password }) {
 
   await new Promise((resolve) => setTimeout(resolve, 500));
 
-  return { success: true };
+  return { success: true, user: userFromEmail(email) };
 }
 
 export async function requestPasswordReset(email) {
@@ -57,12 +59,27 @@ export async function requestPasswordReset(email) {
 
   await new Promise((resolve) => setTimeout(resolve, 700));
 
+  // Dev only: with no email service, expose the link a real email would contain.
+  if (import.meta.env.DEV) {
+    const devResetLink = "/reset-password?token=demo";
+
+    console.info(`authApi.requestPasswordReset dev link: ${devResetLink}`);
+
+    return { success: true, devResetLink };
+  }
+
   return { success: true };
 }
 
 export async function resetPassword({ resetToken, newPassword }) {
   if (!resetToken || !newPassword) {
     throw new Error("A reset token and new password are required.");
+  }
+
+  if (String(newPassword).length < MIN_PASSWORD_LENGTH) {
+    throw new Error(
+      `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`,
+    );
   }
 
   if (import.meta.env.DEV) {

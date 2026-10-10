@@ -6,7 +6,6 @@ import { Toaster } from "./components/UI/sonner.jsx";
 import { useIsMobile } from "./components/hooks/use-mobile.jsx";
 import { useGoldRates } from "./components/hooks/use-gold-rates.jsx";
 
-import { mockUser } from "./mockUser.js";
 import {
   buildCashflowRows,
   datedFilename,
@@ -14,7 +13,12 @@ import {
   exportJSON,
 } from "./lib/excelExports.js";
 import { resetPassword } from "./lib/authApi.js";
-import { readSignedIn, writeSignedIn } from "./lib/authSession.js";
+import {
+  readSignedIn,
+  readUser,
+  writeSignedIn,
+  writeUser,
+} from "./lib/authSession.js";
 import { safeReturnTo } from "./lib/authReturnTo.js";
 
 import { Button } from "./components/UI/button.jsx";
@@ -272,6 +276,7 @@ function App() {
 
   const [openAccordion, setOpenAccordion] = useState("");
   const [signedIn, setSignedIn] = useState(readSignedIn);
+  const [user, setUser] = useState(readUser);
   const [theme, setTheme] = useState("dark");
   const [accent, setAccent] = useState(70);
   const [titleSize, setTitleSize] = useState(32);
@@ -334,6 +339,10 @@ function App() {
   useEffect(() => {
     writeSignedIn(signedIn);
   }, [signedIn]);
+
+  useEffect(() => {
+    writeUser(user);
+  }, [user]);
 
   const scenarioForm = useForm({
     defaultValues: {
@@ -599,7 +608,8 @@ function App() {
   if (isRegisterPage) {
     return (
       <Register
-        onRegister={() => {
+        onRegister={(nextUser) => {
+          setUser(nextUser);
           setSignedIn(true);
           navigate(safeReturnTo(), { replace: true });
         }}
@@ -659,7 +669,8 @@ function App() {
           whiteSpace: "nowrap",
         }}
       >
-        Welcome, {mockUser.name}
+        {language === "sv" ? "Välkommen" : "Welcome"}
+        {user ? `, ${user.name}` : ""}
       </span>
 
       <span
@@ -829,7 +840,10 @@ function App() {
   if (isLoginPage || !signedIn) {
     return (
       <LogIn
-        onLogin={() => setSignedIn(true)}
+        onLogin={(nextUser) => {
+          setUser(nextUser);
+          setSignedIn(true);
+        }}
         onForgotPassword={() => navigate("/forgot-password")}
       />
     );
@@ -1087,7 +1101,17 @@ function App() {
             />
             <BreadcrumbList>
               <BreadcrumbItem>
-                <BreadcrumbLink href="/">Login</BreadcrumbLink>
+                <BreadcrumbLink
+                  href="/login"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    setUser(null);
+                    setSignedIn(false);
+                    navigate("/login", { replace: true });
+                  }}
+                >
+                  Logout
+                </BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>

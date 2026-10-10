@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { readSignedIn, writeSignedIn } from "./authSession.js";
+import {
+  readSignedIn,
+  readUser,
+  userFromEmail,
+  writeSignedIn,
+  writeUser,
+} from "./authSession.js";
 
 const makeStorage = () => {
   const data = new Map();
@@ -47,4 +53,32 @@ test("storage that throws is treated as signed out", () => {
 test("missing storage is treated as signed out", () => {
   assert.equal(readSignedIn(null), false);
   assert.doesNotThrow(() => writeSignedIn(true, null));
+});
+
+test("userFromEmail derives a display name from the email", () => {
+  assert.deepEqual(userFromEmail(" susan.bengtsson@example.com "), {
+    email: "susan.bengtsson@example.com",
+    name: "Susan Bengtsson",
+  });
+  assert.equal(userFromEmail("anna@example.com").name, "Anna");
+});
+
+test("user round-trips through storage and clears with null", () => {
+  const storage = makeStorage();
+  const user = { email: "a@b.se", name: "A" };
+
+  assert.equal(readUser(storage), null);
+  writeUser(user, storage);
+  assert.deepEqual(readUser(storage), user);
+  writeUser(null, storage);
+  assert.equal(readUser(storage), null);
+});
+
+test("corrupt or unavailable user storage reads as no user", () => {
+  const corrupt = makeStorage();
+  corrupt.setItem("flowforge.user", "{not json");
+
+  assert.equal(readUser(corrupt), null);
+  assert.equal(readUser(null), null);
+  assert.doesNotThrow(() => writeUser({ name: "A" }, null));
 });

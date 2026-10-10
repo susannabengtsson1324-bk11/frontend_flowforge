@@ -32,8 +32,8 @@ export default function Register({ onRegister, onBackToLogin }) {
     setLoading(true);
 
     try {
-      await register({ email, password });
-      onRegister?.({ email });
+      const { user } = await register({ email, password });
+      onRegister?.(user);
     } catch (caught) {
       setError(caught?.message || "We couldn't create your account.");
     } finally {

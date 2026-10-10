@@ -4,7 +4,7 @@ import { AlertTriangle, Loader2, Lock } from "lucide-react";
 import { Input } from "../components/UI/input.jsx";
 import { Label } from "../components/UI/label.jsx";
 import AuthLayout from "../components/AuthLayout.jsx";
-
+import { MIN_PASSWORD_LENGTH } from "../lib/authApi.js";
 
 export default function ResetPassword({ onResetPassword }) {
   const [searchParams] = useSearchParams();
@@ -19,6 +19,11 @@ export default function ResetPassword({ onResetPassword }) {
   async function handleSubmit(event) {
     event.preventDefault();
     setError("");
+
+    if (newPassword.length < MIN_PASSWORD_LENGTH) {
+      setError(`Password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
+      return;
+    }
 
     if (newPassword !== confirmPassword) {
       setError("Passwords do not match.");
@@ -49,7 +54,7 @@ export default function ResetPassword({ onResetPassword }) {
         title="Invalid reset link"
         subtitle="This password reset link is missing or invalid."
         footer={
-          <Link to="/" className="auth-back-link">
+          <Link to="/login" className="auth-back-link">
             Return to login
           </Link>
         }
@@ -68,7 +73,7 @@ export default function ResetPassword({ onResetPassword }) {
         title="Password updated"
         subtitle="Your password has been reset."
         footer={
-          <Link to="/" className="auth-back-link">
+          <Link to="/login" className="auth-back-link">
             Return to login
           </Link>
         }
@@ -101,9 +106,13 @@ export default function ResetPassword({ onResetPassword }) {
             autoComplete="new-password"
             value={newPassword}
             onChange={(event) => setNewPassword(event.target.value)}
-            minLength={8}
+            minLength={MIN_PASSWORD_LENGTH}
+            aria-describedby="new-password-hint"
             required
           />
+          <p id="new-password-hint" className="auth-hint">
+            At least {MIN_PASSWORD_LENGTH} characters.
+          </p>
         </div>
 
         <div>
@@ -114,7 +123,7 @@ export default function ResetPassword({ onResetPassword }) {
             autoComplete="new-password"
             value={confirmPassword}
             onChange={(event) => setConfirmPassword(event.target.value)}
-            minLength={8}
+            minLength={MIN_PASSWORD_LENGTH}
             required
           />
         </div>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { ArrowLeft, Loader2, Mail } from "lucide-react";
 import AuthLayout from "../components/AuthLayout.jsx";
 import { requestPasswordReset } from "../lib/authApi.js";
@@ -7,6 +8,7 @@ export default function ForgotPassword({ onBackToLogin }) {
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
+  const [devLink, setDevLink] = useState("");
   const [error, setError] = useState("");
   const sentRef = useRef(null);
 
@@ -20,7 +22,8 @@ export default function ForgotPassword({ onBackToLogin }) {
     setError("");
 
     try {
-      await requestPasswordReset(email);
+      const result = await requestPasswordReset(email);
+      setDevLink(result?.devResetLink ?? "");
       setSent(true);
     } catch {
       setError("We couldn't send the reset link. Please try again.");
@@ -56,6 +59,14 @@ export default function ForgotPassword({ onBackToLogin }) {
             If an account exists for <strong>{email}</strong>, you will receive
             a password reset link shortly.
           </p>
+          {devLink && (
+            <p className="auth-hint">
+              Demo only: no email is sent.{" "}
+              <Link to={devLink} className="auth-back-link">
+                Open the reset link
+              </Link>
+            </p>
+          )}
           <button
             type="button"
             className="auth-back-link"

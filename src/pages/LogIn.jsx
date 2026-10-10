@@ -24,8 +24,8 @@ export default function LogIn({ onLogin, onForgotPassword }) {
     setError("");
 
     try {
-      await signIn({ email, password });
-      onLogin?.();
+      const { user } = await signIn({ email, password });
+      onLogin?.(user);
       navigate(returnTo, { replace: true });
     } catch (caught) {
       setError(caught?.message || "We couldn't log you in. Please try again.");
