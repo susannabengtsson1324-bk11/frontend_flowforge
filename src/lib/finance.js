@@ -18,6 +18,39 @@ export function futureValue(amount, rate, years) {
   );
 }
 
+export function earFromAPR(apr, periods) {
+  const rate = toFiniteNumber(apr);
+  return (1 + rate / periods) ** periods - 1;
+}
+
+export function aprFromEAR(ear, periods) {
+  const rate = toFiniteNumber(ear);
+
+  if (rate <= -1) return NaN;
+
+  return periods * ((1 + rate) ** (1 / periods) - 1);
+}
+
+export function afterTaxRate(rate, taxRate) {
+  return toFiniteNumber(rate) * (1 - toFiniteNumber(taxRate));
+}
+
+// A cash flow without a usable t falls back to its row position.
+export function calculateNpv(rate, cashflows) {
+  const discountRate = toFiniteNumber(rate);
+
+  if (discountRate <= -1) return NaN;
+
+  return cashflows.reduce((total, cashflow, index) => {
+    const time = Number.isFinite(Number(cashflow.t))
+      ? Math.max(0, Number(cashflow.t))
+      : index;
+    const amount = toFiniteNumber(cashflow.amount);
+
+    return total + amount / (1 + discountRate) ** time;
+  }, 0);
+}
+
 export function withdrawalOpportunityCost(amount, rate, years) {
   const initialAmount = toFiniteNumber(amount);
   const fvLeft = futureValue(initialAmount, rate, years);

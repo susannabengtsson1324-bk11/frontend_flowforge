@@ -1,5 +1,13 @@
 import { useState } from "react";
-import { fmtCurrency, fmtPct } from "../lib/finance.js";
+import { toast } from "sonner";
+import {
+  afterTaxRate,
+  aprFromEAR,
+  calculateNpv,
+  earFromAPR,
+  fmtCurrency,
+  fmtPct,
+} from "../lib/finance.js";
 import { ScrollArea } from "./UI/scrollarea.jsx";
 
 const toFiniteNumber = (value, fallback = 0) => {
@@ -13,34 +21,30 @@ function getCompoundingPeriods(marketRates) {
   return Number.isFinite(periods) && periods > 0 ? periods : 1;
 }
 
-function earFromAPR(apr, periods) {
-  const rate = toFiniteNumber(apr);
-  return (1 + rate / periods) ** periods - 1;
-}
+// Keeps the raw text while typing so "-", "2." or an empty box isn't rewritten.
+function NumberCell({ id, value, onChange, min, step, className }) {
+  const [draft, setDraft] = useState(null);
 
-function aprFromEAR(ear, periods) {
-  const rate = toFiniteNumber(ear);
-
-  if (rate <= -1) return NaN;
-
-  return periods * ((1 + rate) ** (1 / periods) - 1);
-}
-
-function afterTaxRate(rate, taxRate) {
-  return toFiniteNumber(rate) * (1 - toFiniteNumber(taxRate));
-}
-
-function calculateNpv(rate, cashflows) {
-  const discountRate = toFiniteNumber(rate);
-
-  if (discountRate <= -1) return NaN;
-
-  return cashflows.reduce((total, cashflow) => {
-    const time = Math.max(0, toFiniteNumber(cashflow.t));
-    const amount = toFiniteNumber(cashflow.amount);
-
-    return total + amount / (1 + discountRate) ** time;
-  }, 0);
+  return (
+    <input
+      id={id}
+      type="number"
+      inputMode="decimal"
+      min={min}
+      step={step}
+      value={draft ?? value}
+      onChange={(event) => {
+        const raw = event.target.value;
+        setDraft(raw);
+        if (raw !== "" && Number.isFinite(Number(raw))) onChange(Number(raw));
+      }}
+      onBlur={() => {
+        if (draft === "") onChange(0);
+        setDraft(null);
+      }}
+      className={className}
+    />
+  );
 }
 
 export default function SpreadsheetGrid({
@@ -82,6 +86,15 @@ export default function SpreadsheetGrid({
     cashflows,
   };
 
+  const copyJson = async () => {
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(payload, null, 2));
+      toast.success("JSON copied.");
+    } catch {
+      toast.error("Couldn't copy to the clipboard.");
+    }
+  };
+
   const stats = [
     { label: "EAR", value: fmtPct(ear, 4), tone: "in" },
     { label: "APR", value: fmtPct(apr, 4), tone: "neutral" },
@@ -105,14 +118,21 @@ export default function SpreadsheetGrid({
           <h2 className="sg__title">Spreadsheet &amp; After-Tax Engine</h2>
         </div>
 
-        <button
-          type="button"
-          aria-expanded={showJSON}
-          onClick={() => setShowJSON((visible) => !visible)}
-          className={`sg__button ${showJSON ? "sg__button--open" : ""}`}
-        >
-          {showJSON ? "HIDE JSON" : "SHOW JSON"}
-        </button>
+        <div className="sg__actions">
+          {showJSON && (
+            <button type="button" className="sg__button" onClick={copyJson}>
+              COPY JSON
+            </button>
+          )}
+          <button
+            type="button"
+            aria-expanded={showJSON}
+            onClick={() => setShowJSON((visible) => !visible)}
+            className={`sg__button ${showJSON ? "sg__button--open" : ""}`}
+          >
+            {showJSON ? "HIDE JSON" : "SHOW JSON"}
+          </button>
+        </div>
       </header>
 
       <dl className="sg__stats">
@@ -160,19 +180,12 @@ export default function SpreadsheetGrid({
                     >
                       Year for cash flow {index + 1}
                     </label>
-                    <input
+                    <NumberCell
                       id={`cashflow-time-${index}`}
-                      type="number"
                       min="0"
                       step="0.5"
                       value={cashflow.t ?? 0}
-                      onChange={(event) =>
-                        updateCell(
-                          index,
-                          "t",
-                          toFiniteNumber(event.target.value),
-                        )
-                      }
+                      onChange={(next) => updateCell(index, "t", next)}
                       className="sg__input sg__input--year"
                     />
                   </td>
@@ -203,18 +216,11 @@ export default function SpreadsheetGrid({
                     >
                       Amount for cash flow {index + 1}
                     </label>
-                    <input
+                    <NumberCell
                       id={`cashflow-amount-${index}`}
-                      type="number"
                       step="any"
                       value={cashflow.amount ?? 0}
-                      onChange={(event) =>
-                        updateCell(
-                          index,
-                          "amount",
-                          toFiniteNumber(event.target.value),
-                        )
-                      }
+                      onChange={(next) => updateCell(index, "amount", next)}
                       className={`sg__input sg__input--amount ${
                         amount < 0 ? "sg__value--out" : "sg__value--in"
                       }`}

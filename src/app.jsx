@@ -179,8 +179,6 @@ import DataTable from "./components/datatable.jsx";
 import GoldCurrencyStrip from "./components/GoldCurrencyStrip.jsx";
 import HeroHeader from "./components/HeroHeader.jsx";
 import RequestBuilder from "./components/requestbuilder.jsx";
-import TableDemo from "./components/tabledemo.jsx";
-import TypographyDemo from "./components/typographydemo.jsx";
 import SidebarSection from "./components/SidebarSection.jsx";
 import SidebarCalendar from "./components/SidebarCalendar.jsx";
 

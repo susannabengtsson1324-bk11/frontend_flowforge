@@ -5176,8 +5176,14 @@ textarea::placeholder {
   text-transform: uppercase;
 }
 
+.sg__actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
 .sg__button {
-  padding: 0.25rem 0.625rem;
+  min-height: 2rem;
+  padding: 0.25rem 0.75rem;
   border: 1px solid rgb(var(--sg-green-rgb) / 30%);
   border-radius: 0.5rem;
   background: linear-gradient(135deg, #000 0%, #0b2a0f 100%);

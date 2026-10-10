@@ -1,19 +1,6 @@
 import { useState } from "react";
 import { ChevronRight } from "lucide-react";
-import { fmtCurrency, fmtPct } from "../lib/finance.js";
-
-function calculateNpv(rate, cashflows) {
-  if (rate <= -1) return NaN;
-
-  return cashflows.reduce((total, cashflow, index) => {
-    const time = Number.isFinite(Number(cashflow.t))
-      ? Math.max(0, Number(cashflow.t))
-      : index;
-    const amount = Number(cashflow.amount) || 0;
-
-    return total + amount / (1 + rate) ** time;
-  }, 0);
-}
+import { calculateNpv, fmtCurrency, fmtPct } from "../lib/finance.js";
 
 function calculateIrr(cashflows) {
   const flows = cashflows.map((cashflow, index) => ({
