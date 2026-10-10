@@ -1079,6 +1079,115 @@
   background: linear-gradient(135deg, #000 0%, #06140a 100%);
 }
 
+.pc {
+  display: flex;
+  flex-direction: column;
+}
+
+.pc__header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid rgb(255 255 255 / 20%);
+}
+
+.pc__bar {
+  width: 0.25rem;
+  height: 0.75rem;
+  border-radius: 999px;
+  background: linear-gradient(to bottom, #66ff10, #ff6610);
+}
+
+.pc__title {
+  margin: 0;
+  color: var(--white);
+  font-family: var(--font-heading, "Fredoka", sans-serif);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.pc__body {
+  padding: 1rem;
+}
+
+.pc__slider {
+  margin-bottom: 1.25rem;
+}
+
+.pc__slider-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.375rem;
+}
+
+.pc__label {
+  padding: 0;
+  color: var(--muted-color);
+  font-family: var(--font-heading, "Fredoka", sans-serif);
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.pc__value {
+  margin-left: auto;
+  font-family: "Literata", serif;
+  font-size: 0.875rem;
+}
+
+.pc__fieldset {
+  min-width: 0;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.pc__fieldset .pc__label {
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.pc__derived {
+  display: grid;
+  gap: 0.25rem;
+  margin: 1.5rem 0 0;
+  padding: 1rem 0.75rem 0;
+  border-top: 1px solid rgb(255 255 255 / 40%);
+}
+
+.pc__derived-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.25rem 0;
+}
+
+.pc__derived-row dt {
+  display: flex;
+  flex-direction: column;
+  color: var(--white);
+  font-family: var(--font-heading, "Fredoka", sans-serif);
+  font-size: 0.75rem;
+}
+
+.pc__derived-detail {
+  color: var(--muted-color);
+  font-family: monospace;
+  font-size: 0.6875rem;
+}
+
+.pc__derived-row dd {
+  margin: 0;
+  color: var(--muted-color);
+  font-family: "Literata", serif;
+  font-size: 0.8125rem;
+}
+
 .pc__hint {
   display: inline-flex;
   align-items: center;
@@ -2243,6 +2352,98 @@ h3 {
 
 .hero__value--ear {
   font-size: clamp(1.25rem, 6vw, 1.75rem);
+}
+
+.rb {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 0.75rem;
+  background: rgb(255 255 255 / 4%);
+}
+
+.rb__title {
+  margin: 0;
+  color: var(--white);
+  font-family: var(--font-heading, "Fredoka", sans-serif);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.rb__endpoint {
+  margin: 0;
+  color: var(--muted-color);
+  font-size: 0.8125rem;
+}
+
+.rb__fields {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+}
+
+.rb__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.rb__label {
+  color: var(--muted-color);
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.rb__field input,
+.rb__field select {
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  color: var(--white);
+  background: rgb(0 0 0 / 60%);
+  border: 1px solid rgb(255 255 255 / 40%);
+  border-radius: 0.5rem;
+  font: inherit;
+}
+
+.rb__field input:focus-visible,
+.rb__field select:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 1px;
+}
+
+.rb__field input[aria-invalid="true"] {
+  border-color: #ff6b6b;
+}
+
+.rb__error {
+  color: #ff6b6b;
+  font-size: 0.75rem;
+}
+
+.rb__submit {
+  justify-self: start;
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  color: #000;
+  background: var(--accent-color);
+  border: 0;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rb__submit:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: 2px;
+}
+
+@media (min-width: 640px) {
+  .rb__fields {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .npv-strip {
@@ -5780,6 +5981,12 @@ textarea::placeholder {
 }
 
 /* Results ------------------------------------------------------------------ */
+
+.cs__note {
+  margin: 0.5rem 0 0;
+  color: var(--muted-color);
+  font-size: 0.75rem;
+}
 
 .cs__results {
   display: flex;

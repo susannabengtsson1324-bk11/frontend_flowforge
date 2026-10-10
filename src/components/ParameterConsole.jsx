@@ -9,11 +9,6 @@ const FREQUENCY_OPTIONS = [
   { label: "Continuous", value: Infinity },
 ];
 
-const FREDOKA = { fontFamily: "'Fredoka', sans-serif" };
-const HANKEN = { fontFamily: "'Hanken Grotesk', sans-serif" };
-const LITERATA = { fontFamily: "'Literata', serif" };
-const MUTED = "var(--muted-color, rgb(255 255 255 / 70%))";
-
 function Slider({
   id,
   label,
@@ -27,13 +22,9 @@ function Slider({
   color = "#ff6610",
 }) {
   return (
-    <div className="mb-5">
-      <div className="mb-1.5 flex items-baseline justify-between gap-2">
-        <label
-          htmlFor={id}
-          className="text-[10px] uppercase tracking-wider"
-          style={{ ...FREDOKA, color: MUTED }}
-        >
+    <div className="pc__slider">
+      <div className="pc__slider-head">
+        <label htmlFor={id} className="pc__label">
           {label}
         </label>
         {hint && (
@@ -50,10 +41,7 @@ function Slider({
             <TooltipContent>{hint}</TooltipContent>
           </Tooltip>
         )}
-        <span
-          className="font-mono-data ml-auto text-sm"
-          style={{ ...LITERATA, color }}
-        >
+        <span className="pc__value" style={{ color }}>
           {format(value)}
         </span>
       </div>
@@ -65,6 +53,7 @@ function Slider({
         max={max}
         step={step}
         value={value}
+        aria-valuetext={format(value)}
         onChange={(event) => onChange(Number(event.target.value))}
         className="thin-range w-full cursor-pointer appearance-none bg-transparent"
         style={{ "--range-color": color }}
@@ -78,91 +67,101 @@ export default function ParameterConsole({ params, setParams }) {
     setParams((current) => ({ ...current, ...patch }));
   };
 
+  const derived = [
+    {
+      key: "real",
+      label: "Real rate",
+      detail: "(1 + r) / (1 + inflation) − 1",
+      value: (1 + params.discountRate) / (1 + params.inflation) - 1,
+    },
+    {
+      key: "after-tax",
+      label: "After-tax rate",
+      detail: "r × (1 − t)",
+      value: params.discountRate * (1 - params.taxRate),
+    },
+    {
+      key: "with-premium",
+      label: "Rate plus risk premium",
+      detail: "r + premium; use only if r excludes risk",
+      value: params.discountRate + params.riskPremium,
+    },
+  ];
+
   return (
-    <section className="flex flex-col">
-      <header className="px-4 py-3 border-b border-border flex items-center gap-2">
-        <span
-          className="w-1 h-3 rounded-full"
-          style={{ background: "linear-gradient(to bottom, #66ff10, #ff6610)" }}
-        />
-        <h2
-          className="text-[11px] uppercase tracking-wider text-foreground"
-          style={FREDOKA}
-        >
+    <section className="pc" aria-labelledby="pc-title">
+      <header className="pc__header">
+        <span className="pc__bar" aria-hidden="true" />
+        <h2 id="pc-title" className="pc__title">
           Parameter Console
         </h2>
       </header>
 
-      <div className="px-4 py-4">
+      <div className="pc__body">
         <div className="pc__sliders">
-        <Slider
-          id="discount-rate"
-          label="Discount Rate (r)"
-          hint="The yearly rate used to discount future cash flows to today's value."
-          value={params.discountRate}
-          min={0}
-          max={0.25}
-          step={0.001}
-          onChange={(value) => updateParams({ discountRate: value })}
-          format={fmtPct}
-          color="#ff6610"
-        />
+          <Slider
+            id="discount-rate"
+            label="Discount Rate (r)"
+            hint="The yearly rate used to discount future cash flows to today's value."
+            value={params.discountRate}
+            min={0}
+            max={0.25}
+            step={0.001}
+            onChange={(value) => updateParams({ discountRate: value })}
+            format={fmtPct}
+            color="#ff6610"
+          />
 
-        <Slider
-          id="tax-rate"
-          label="Tax Rate (t)"
-          hint="The share of returns paid in tax, used for the after-tax rate."
-          value={params.taxRate}
-          min={0}
-          max={0.5}
-          step={0.005}
-          onChange={(value) => updateParams({ taxRate: value })}
-          format={fmtPct}
-          color="#66ff10"
-        />
+          <Slider
+            id="tax-rate"
+            label="Tax Rate (t)"
+            hint="The share of returns paid in tax, used for the after-tax rate."
+            value={params.taxRate}
+            min={0}
+            max={0.5}
+            step={0.005}
+            onChange={(value) => updateParams({ taxRate: value })}
+            format={fmtPct}
+            color="#66ff10"
+          />
 
-        <Slider
-          id="inflation-adjustment"
-          label="Inflation Adjustment"
-          hint="Expected yearly price growth, used to work out the real rate."
-          value={params.inflation}
-          min={0}
-          max={0.1}
-          step={0.001}
-          onChange={(value) => updateParams({ inflation: value })}
-          format={fmtPct}
-          color="#ffffff"
-        />
+          <Slider
+            id="inflation-adjustment"
+            label="Inflation Adjustment"
+            hint="Expected yearly price growth, used to work out the real rate."
+            value={params.inflation}
+            min={0}
+            max={0.1}
+            step={0.001}
+            onChange={(value) => updateParams({ inflation: value })}
+            format={fmtPct}
+            color="#ffffff"
+          />
 
-        <Slider
-          id="risk-premium"
-          label="Risk Premium"
-          hint="Extra return demanded above the risk-free rate for taking on risk."
-          value={params.riskPremium}
-          min={0}
-          max={0.1}
-          step={0.001}
-          onChange={(value) => updateParams({ riskPremium: value })}
-          format={fmtPct}
-          color="#ff6610"
-        />
+          <Slider
+            id="risk-premium"
+            label="Risk Premium"
+            hint="Extra return demanded above the risk-free rate for taking on risk."
+            value={params.riskPremium}
+            min={0}
+            max={0.1}
+            step={0.001}
+            onChange={(value) => updateParams({ riskPremium: value })}
+            format={fmtPct}
+            color="#ff6610"
+          />
         </div>
 
-        <fieldset className="mt-6">
-          <legend
-            id="frequency-label"
-            className="block mb-2 text-[10px] uppercase tracking-wider"
-            style={{ ...HANKEN, color: MUTED }}
-          >
-            Non-Annual Frequency
-          </legend>
+        <fieldset className="pc__fieldset">
+          <legend className="pc__label">Non-Annual Frequency</legend>
 
           <ToggleGroup
             variant="outline"
-            aria-labelledby="frequency-label"
+            aria-label="Compounding frequency"
             className="pc__frequency"
             value={String(params.frequency)}
             onValueChange={(next) => {
+              if (!next) return;
               const frequency = Number(next);
               updateParams({
                 frequency,
@@ -176,7 +175,6 @@ export default function ParameterConsole({ params, setParams }) {
                 key={option.label}
                 value={String(option.value)}
                 className="utility-rail__scenario"
-                style={FREDOKA}
               >
                 {option.label.toUpperCase()}
               </ToggleGroupItem>
@@ -184,25 +182,17 @@ export default function ParameterConsole({ params, setParams }) {
           </ToggleGroup>
         </fieldset>
 
-        <div
-          className="mt-6 rounded-t-lg border-t px-3 pt-4 text-[10px] leading-relaxed space-y-1"
-          style={{ borderTopColor: MUTED }}
-        >
-          {[
-            ["Real rate (r − infl)", params.discountRate - params.inflation],
-            ["After-tax rate", params.discountRate * (1 - params.taxRate)],
-            ["Opp. cost (Rf+rp)", params.discountRate + params.riskPremium],
-          ].map(([text, number]) => (
-            <div key={text} className="flex justify-between gap-3 py-1">
-              <span className="text-white" style={FREDOKA}>
-                {text}
-              </span>
-              <span style={{ ...LITERATA, color: MUTED }}>
-                {fmtPct(number, 3)}
-              </span>
+        <dl className="pc__derived">
+          {derived.map((row) => (
+            <div key={row.key} className="pc__derived-row">
+              <dt>
+                {row.label}
+                <span className="pc__derived-detail">{row.detail}</span>
+              </dt>
+              <dd>{fmtPct(row.value, 3)}</dd>
             </div>
           ))}
-        </div>
+        </dl>
       </div>
     </section>
   );
