@@ -3,6 +3,7 @@ import AuthLayout from "../components/AuthLayout.jsx";
 import { Button } from "../components/UI/button.jsx";
 import { Input } from "../components/UI/input.jsx";
 import { Label } from "../components/UI/label.jsx";
+import { MIN_PASSWORD_LENGTH, register } from "../lib/authApi.js";
 import FlowForgeLogo from "../assets/FlowForge-1.svg";
 
 export default function Register({ onRegister, onBackToLogin }) {
@@ -10,13 +11,16 @@ export default function Register({ onRegister, onBackToLogin }) {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
+    if (loading) return;
+
     setError("");
 
-    if (password.length < 8) {
-      setError("Password must be at least 8 characters.");
+    if (password.length < MIN_PASSWORD_LENGTH) {
+      setError(`Password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
       return;
     }
 
@@ -25,7 +29,16 @@ export default function Register({ onRegister, onBackToLogin }) {
       return;
     }
 
-    onRegister?.({ email });
+    setLoading(true);
+
+    try {
+      await register({ email, password });
+      onRegister?.({ email });
+    } catch (caught) {
+      setError(caught?.message || "We couldn't create your account.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -73,9 +86,14 @@ export default function Register({ onRegister, onBackToLogin }) {
             type="password"
             autoComplete="new-password"
             required
+            minLength={MIN_PASSWORD_LENGTH}
+            aria-describedby="register-password-hint"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
           />
+          <p id="register-password-hint" className="auth-hint">
+            At least {MIN_PASSWORD_LENGTH} characters.
+          </p>
         </div>
 
         <div>
@@ -90,8 +108,8 @@ export default function Register({ onRegister, onBackToLogin }) {
           />
         </div>
 
-        <Button type="submit" className="auth-submit">
-          Create account
+        <Button type="submit" className="auth-submit" disabled={loading}>
+          {loading ? "Creating account..." : "Create account"}
         </Button>
       </form>
     </AuthLayout>

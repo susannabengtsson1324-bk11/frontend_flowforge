@@ -22,6 +22,28 @@ export async function signIn({ email, password }) {
   return { success: true };
 }
 
+export async function register({ email, password }) {
+  if (!String(email ?? "").trim() || !password) {
+    throw new Error("Enter your email and password.");
+  }
+
+  if (String(password).length < MIN_PASSWORD_LENGTH) {
+    throw new Error(
+      `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`,
+    );
+  }
+
+  if (import.meta.env.DEV) {
+    console.warn(
+      "authApi.register is a mock: no account was created.",
+    );
+  }
+
+  await new Promise((resolve) => setTimeout(resolve, 500));
+
+  return { success: true };
+}
+
 export async function requestPasswordReset(email) {
   if (!String(email ?? "").trim()) {
     throw new Error("An email address is required.");

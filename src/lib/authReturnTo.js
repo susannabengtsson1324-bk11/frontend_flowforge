@@ -2,7 +2,6 @@
 // Keep redirect validation here.
 
 // Query params that must not be carried into the redirect target.
-// from_url is still added by the OAuth consent page.
 const STRIPPED_PARAMS = ["access_token", "from_url"];
 
 export function safeReturnTo(location = window.location) {

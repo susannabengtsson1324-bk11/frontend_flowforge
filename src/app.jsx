@@ -15,6 +15,7 @@ import {
 } from "./lib/excelExports.js";
 import { resetPassword } from "./lib/authApi.js";
 import { readSignedIn, writeSignedIn } from "./lib/authSession.js";
+import { safeReturnTo } from "./lib/authReturnTo.js";
 
 import { Button } from "./components/UI/button.jsx";
 import { Input } from "./components/UI/input.jsx";
@@ -150,7 +151,6 @@ import Register from "./pages/Register.jsx";
 import ResetPassword from "./pages/ResetPassword.jsx";
 import ForgotPassword from "./pages/ForgotPassword.jsx";
 import LogIn from "./pages/LogIn.jsx";
-import OAuthConsent from "./pages/OAuthConsent.jsx";
 import CashFlowTimeline from "./components/CashFlowTimeline.jsx";
 import DataTable from "./components/datatable.jsx";
 import GoldCurrencyStrip from "./components/GoldCurrencyStrip.jsx";
@@ -407,8 +407,6 @@ function App() {
   const isRegisterPage = pathname === "/register";
   const isForgotPasswordPage = pathname === "/forgot-password";
   const isResetPasswordPage = pathname === "/reset-password";
-  const isOAuthConsent =
-    pathname === "/oauth-consent" || pathname === "/oauth/consent";
 
   const aprRf = Number(params.discountRate) || 0;
   const frequency = Number(params.frequency);
@@ -603,7 +601,7 @@ function App() {
       <Register
         onRegister={() => {
           setSignedIn(true);
-          navigate("/", { replace: true });
+          navigate(safeReturnTo(), { replace: true });
         }}
         onBackToLogin={() => navigate("/login", { replace: true })}
       />

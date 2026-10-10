@@ -2099,6 +2099,12 @@ h3 {
   color: #fff;
 }
 
+.auth-hint {
+  margin: 0.25rem 0 0;
+  font-size: 0.8rem;
+  color: var(--muted-color);
+}
+
 .register-page input {
   color: #fff;
   font-family: Arial, sans-serif;
@@ -4314,63 +4320,6 @@ textarea::placeholder {
   to {
     transform: rotate(360deg);
   }
-}
-
-/* ==========================================================================
-   14. OAuth page
-   ========================================================================== */
-
-.auth-loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 1.5rem 0;
-  color: var(--muted-color);
-}
-
-.oauth-intro {
-  margin-bottom: 0.75rem;
-  color: var(--white);
-}
-
-.oauth-tools {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  margin: 0 0 1.5rem;
-  padding: 0;
-  list-style: none;
-}
-
-.oauth-tools li {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  padding: 0.75rem;
-  border: 1px solid var(--border-color);
-  border-radius: 4px;
-}
-
-.oauth-tools span {
-  color: var(--muted-color);
-  font-size: 0.85rem;
-}
-
-.oauth-tools li > span:first-child {
-  color: var(--white);
-  font-weight: 500;
-}
-
-.oauth-actions {
-  display: flex;
-  gap: 0.75rem;
-}
-
-.oauth-actions button {
-  flex: 1;
-  gap: 0.5rem;
-  min-height: 3rem;
 }
 
 /* ==========================================================================
