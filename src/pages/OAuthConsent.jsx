@@ -143,8 +143,8 @@ export default function OAuthConsent() {
   if (checking) {
     return (
       <AuthLayout icon={ShieldCheck} title="Authorize access">
-        <div className="flex items-center justify-center gap-2 py-6 text-muted-foreground">
-          <Loader2 size={20} className="animate-spin" aria-hidden="true" />
+        <div className="auth-loading">
+          <Loader2 size={20} className="auth-spinner" aria-hidden="true" />
           Loading…
         </div>
       </AuthLayout>
@@ -167,7 +167,7 @@ export default function OAuthConsent() {
   if (reconnect) {
     return (
       <AuthLayout icon={ShieldCheck} title="Reconnect required">
-        <div className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+        <div className="auth-error" role="alert">
           {reconnect}
         </div>
       </AuthLayout>
@@ -177,7 +177,7 @@ export default function OAuthConsent() {
   if (error && !info) {
     return (
       <AuthLayout icon={ShieldCheck} title="Authorize access">
-        <div className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+        <div className="auth-error" role="alert">
           {error}
         </div>
       </AuthLayout>
@@ -193,38 +193,32 @@ export default function OAuthConsent() {
       subtitle={`${client} wants to access ${appName} on your behalf`}
     >
       {error && (
-        <div className="mb-4 rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+        <div className="auth-error" role="alert">
           {error}
         </div>
       )}
 
-      <p className="mb-2 text-sm font-medium text-foreground">
+      <p className="oauth-intro">
         {tools.length
           ? `It will be able to use these tools in ${appName}:`
           : "No tools requested."}
       </p>
 
       {tools.length > 0 && (
-        <ul className="mb-6 space-y-2 text-sm">
+        <ul className="oauth-tools">
           {tools.map((tool) => (
-            <li key={tool.name} className="flex flex-col">
-              <span className="font-medium text-foreground">
-                {tool.title || tool.name}
-              </span>
-              {tool.description && (
-                <span className="text-muted-foreground">
-                  {tool.description}
-                </span>
-              )}
+            <li key={tool.name}>
+              <span>{tool.title || tool.name}</span>
+              {tool.description && <span>{tool.description}</span>}
             </li>
           ))}
         </ul>
       )}
 
-      <div className="flex gap-3">
+      <div className="oauth-actions">
         <button
           type="button"
-          className="auth-google h-12 flex-1 font-medium"
+          className="auth-google"
           disabled={submitting}
           onClick={() => respond("deny")}
         >
@@ -233,12 +227,12 @@ export default function OAuthConsent() {
 
         <button
           type="button"
-          className="auth-submit flex h-12 flex-1 items-center justify-center gap-2 font-medium"
+          className="auth-submit"
           disabled={submitting}
           onClick={() => respond("approve")}
         >
           {submitting && (
-            <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+            <Loader2 size={16} className="auth-spinner" aria-hidden="true" />
           )}
           Approve
         </button>

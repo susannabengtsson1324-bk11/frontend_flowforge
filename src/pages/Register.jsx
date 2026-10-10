@@ -1,4 +1,5 @@
 import { useState } from "react";
+import AuthLayout from "../components/AuthLayout.jsx";
 import { Button } from "../components/UI/button.jsx";
 import { Input } from "../components/UI/input.jsx";
 import { Label } from "../components/UI/label.jsx";
@@ -28,26 +29,32 @@ export default function Register({ onRegister, onBackToLogin }) {
   }
 
   return (
-    <main className="register-page mx-auto w-full max-w-md space-y-6 p-6">
-      <header className="register-header">
-        <img src={FlowForgeLogo} alt="FlowForge" className="register-logo" />
-        <h1 className="text-2xl font-semibold">Create your account</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Sign up to get started.
-        </p>
-      </header>
-
+    <AuthLayout
+      className="register-page"
+      logo={FlowForgeLogo}
+      title="Create your account"
+      subtitle="Sign up to get started."
+      footer={
+        <span>
+          Already have an account?{" "}
+          <button
+            type="button"
+            onClick={onBackToLogin}
+            className="auth-back-link"
+          >
+            Log in
+          </button>
+        </span>
+      }
+    >
       {error && (
-        <p
-          role="alert"
-          className="rounded-md bg-destructive/10 p-3 text-sm text-destructive"
-        >
+        <p role="alert" className="auth-error">
           {error}
         </p>
       )}
 
       <form onSubmit={handleSubmit} className="register-form">
-        <div className="space-y-2">
+        <div>
           <Label htmlFor="register-email">Email</Label>
           <Input
             id="register-email"
@@ -59,7 +66,7 @@ export default function Register({ onRegister, onBackToLogin }) {
           />
         </div>
 
-        <div className="space-y-2">
+        <div>
           <Label htmlFor="register-password">Password</Label>
           <Input
             id="register-password"
@@ -71,7 +78,7 @@ export default function Register({ onRegister, onBackToLogin }) {
           />
         </div>
 
-        <div className="space-y-2">
+        <div>
           <Label htmlFor="register-confirm-password">Confirm password</Label>
           <Input
             id="register-confirm-password"
@@ -87,17 +94,6 @@ export default function Register({ onRegister, onBackToLogin }) {
           Create account
         </Button>
       </form>
-
-      <p className="text-center text-sm">
-        Already have an account?{" "}
-        <button
-          type="button"
-          onClick={onBackToLogin}
-          className="font-medium text-primary hover:underline"
-        >
-          Log in
-        </button>
-      </p>
-    </main>
+    </AuthLayout>
   );
 }

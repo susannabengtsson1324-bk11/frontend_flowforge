@@ -1,4 +1,6 @@
 import { fmtPct } from "../lib/finance.js";
+import { ToggleGroup, ToggleGroupItem } from "./UI/togglegroup.jsx";
+import { Tooltip, TooltipContent, TooltipTrigger } from "./UI/tooltip.jsx";
 
 const FREQUENCY_OPTIONS = [
   { label: "Monthly", value: 12 },
@@ -15,6 +17,7 @@ const MUTED = "var(--muted-color, rgb(255 255 255 / 70%))";
 function Slider({
   id,
   label,
+  hint,
   value,
   min,
   max,
@@ -33,7 +36,24 @@ function Slider({
         >
           {label}
         </label>
-        <span className="font-mono-data text-sm" style={{ ...LITERATA, color }}>
+        {hint && (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                aria-label={`About ${label}`}
+                className="pc__hint"
+              >
+                ?
+              </button>
+            </TooltipTrigger>
+            <TooltipContent>{hint}</TooltipContent>
+          </Tooltip>
+        )}
+        <span
+          className="font-mono-data ml-auto text-sm"
+          style={{ ...LITERATA, color }}
+        >
           {format(value)}
         </span>
       </div>
@@ -74,9 +94,11 @@ export default function ParameterConsole({ params, setParams }) {
       </header>
 
       <div className="px-4 py-4">
+        <div className="pc__sliders">
         <Slider
           id="discount-rate"
           label="Discount Rate (r)"
+          hint="The yearly rate used to discount future cash flows to today's value."
           value={params.discountRate}
           min={0}
           max={0.25}
@@ -89,6 +111,7 @@ export default function ParameterConsole({ params, setParams }) {
         <Slider
           id="tax-rate"
           label="Tax Rate (t)"
+          hint="The share of returns paid in tax, used for the after-tax rate."
           value={params.taxRate}
           min={0}
           max={0.5}
@@ -101,6 +124,7 @@ export default function ParameterConsole({ params, setParams }) {
         <Slider
           id="inflation-adjustment"
           label="Inflation Adjustment"
+          hint="Expected yearly price growth, used to work out the real rate."
           value={params.inflation}
           min={0}
           max={0.1}
@@ -113,6 +137,7 @@ export default function ParameterConsole({ params, setParams }) {
         <Slider
           id="risk-premium"
           label="Risk Premium"
+          hint="Extra return demanded above the risk-free rate for taking on risk."
           value={params.riskPremium}
           min={0}
           max={0.1}
@@ -121,41 +146,42 @@ export default function ParameterConsole({ params, setParams }) {
           format={fmtPct}
           color="#ff6610"
         />
+        </div>
 
         <fieldset className="mt-6">
           <legend
+            id="frequency-label"
             className="block mb-2 text-[10px] uppercase tracking-wider"
             style={{ ...HANKEN, color: MUTED }}
           >
             Non-Annual Frequency
           </legend>
 
-          <div className="grid grid-cols-2 gap-1.5">
-            {FREQUENCY_OPTIONS.map((option) => {
-              const active = params.frequency === option.value;
-
-              return (
-                <button
-                  key={option.label}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() =>
-                    updateParams({
-                      frequency: option.value,
-                      compounding:
-                        option.value === Infinity ? "continuous" : "discrete",
-                    })
-                  }
-                  className={`utility-rail__scenario rounded border px-2 py-2 text-[10px] transition-all ${
-                    active ? "utility-rail__scenario--active" : ""
-                  }`}
-                  style={FREDOKA}
-                >
-                  {option.label.toUpperCase()}
-                </button>
-              );
-            })}
-          </div>
+          <ToggleGroup
+            variant="outline"
+            aria-labelledby="frequency-label"
+            className="pc__frequency"
+            value={String(params.frequency)}
+            onValueChange={(next) => {
+              const frequency = Number(next);
+              updateParams({
+                frequency,
+                compounding:
+                  frequency === Infinity ? "continuous" : "discrete",
+              });
+            }}
+          >
+            {FREQUENCY_OPTIONS.map((option) => (
+              <ToggleGroupItem
+                key={option.label}
+                value={String(option.value)}
+                className="utility-rail__scenario"
+                style={FREDOKA}
+              >
+                {option.label.toUpperCase()}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
         </fieldset>
 
         <div

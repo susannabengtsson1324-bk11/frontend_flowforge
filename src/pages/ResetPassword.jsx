@@ -1,10 +1,8 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { AlertTriangle, Loader2, Lock } from "lucide-react";
-import { Button } from "../components/UI/button.jsx";
 import { Input } from "../components/UI/input.jsx";
 import { Label } from "../components/UI/label.jsx";
-import { createPageUrl } from "../components/utils";
 import AuthLayout from "../components/AuthLayout.jsx";
 
 
@@ -51,12 +49,12 @@ export default function ResetPassword({ onResetPassword }) {
         title="Invalid reset link"
         subtitle="This password reset link is missing or invalid."
         footer={
-          <Link to="/" className="font-medium text-primary hover:underline">
+          <Link to="/" className="auth-back-link">
             Return to login
           </Link>
         }
       >
-        <p className="text-center text-sm">
+        <p className="auth-text">
           The link is incomplete. Return to login to request a new reset link.
         </p>
       </AuthLayout>
@@ -70,12 +68,12 @@ export default function ResetPassword({ onResetPassword }) {
         title="Password updated"
         subtitle="Your password has been reset."
         footer={
-          <Link to="/" className="font-medium text-primary hover:underline">
+          <Link to="/" className="auth-back-link">
             Return to login
           </Link>
         }
       >
-        <p className="text-center text-sm">
+        <p className="auth-text">
           You can now log in with your new password.
         </p>
       </AuthLayout>
@@ -89,13 +87,13 @@ export default function ResetPassword({ onResetPassword }) {
       subtitle="Enter and confirm your new password."
     >
       {error && (
-        <p className="mb-4 text-sm text-destructive" role="alert">
+        <p className="auth-error" role="alert">
           {error}
         </p>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="space-y-2">
+      <form onSubmit={handleSubmit}>
+        <div>
           <Label htmlFor="new-password">New password</Label>
           <Input
             id="new-password"
@@ -108,7 +106,7 @@ export default function ResetPassword({ onResetPassword }) {
           />
         </div>
 
-        <div className="space-y-2">
+        <div>
           <Label htmlFor="confirm-password">Confirm password</Label>
           <Input
             id="confirm-password"
@@ -121,16 +119,16 @@ export default function ResetPassword({ onResetPassword }) {
           />
         </div>
 
-        <Button type="submit" className="w-full" disabled={loading}>
+        <button type="submit" className="auth-submit" disabled={loading}>
           {loading ? (
             <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              <Loader2 size={16} className="auth-spinner" aria-hidden="true" />
               Resetting…
             </>
           ) : (
             "Reset password"
           )}
-        </Button>
+        </button>
       </form>
     </AuthLayout>
   );

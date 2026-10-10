@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { useSize } from "./use-size.jsx";
+import { useSize } from "../hooks/use-size.jsx";
 
 export function ExamplePanel() {
   const panelRef = useRef(null);

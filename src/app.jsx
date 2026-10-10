@@ -4,7 +4,6 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { toast } from "sonner";
 import { Toaster } from "./components/UI/sonner.jsx";
-import { Badge } from "./components/UI/badge.jsx";
 import { useIsMobile } from "./components/hooks/use-mobile.jsx";
 
 import { mockUser } from "./mockUser.js";
@@ -20,6 +19,13 @@ import { Image } from "./components/UI/Image.jsx";
 import { Separator } from "./components/UI/seperator.jsx";
 import { Slider } from "./components/UI/slider.jsx";
 import { Switch } from "./components/UI/switch.jsx";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "./components/UI/tooltip.jsx";
+import { ToggleGroup, ToggleGroupItem } from "./components/UI/togglegroup.jsx";
 import { Textarea } from "./components/UI/textarea.jsx";
 import { LOAN_SCENARIOS } from "./lib/mockData.js";
 
@@ -198,6 +204,9 @@ const ValuationMatrix = lazy(() => import("./components/ValuationMatrix.jsx"));
 const LoanWorkbench = lazy(() => import("./components/LoanWorkbench.jsx"));
 const CapitalStudio = lazy(() => import("./components/CapitalStudio.jsx"));
 
+const NOTES_KEY = "flowforge-scenario-notes";
+const NOTES_MAX = 500;
+
 function SectionFallback({ label, height = "16rem" }) {
   return (
     <div role="status" aria-busy="true" className="section-fallback">
@@ -249,40 +258,38 @@ function SidebarEdgeTrigger({ mobile }) {
       : "calc(3.5rem - 1px)";
 
   return (
-    <SidebarTrigger
-      className={`group fixed top-1/2 z-50 -translate-y-1/2 overflow-visible rounded-l-none rounded-r-full border border-l-0 border-[#ff6610]/80 bg-black/90 p-0 shadow-[0_0_12px_rgba(255,102,16,0.35)] hover:bg-[#ff6610]/15 ${mobile ? "h-12 w-8" : "h-8 w-4"}`}
-      style={{ left }}
-    >
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 18 24"
-        className="h-6 w-4"
-        fill="none"
-      >
-        <path
-          d="M6 3 A9 9 0 0 1 6 21"
-          fill="rgb(255 102 16 / 15%)"
-          stroke="#ff6610"
-          strokeWidth="2"
-        />
-        <path
-          d={open ? "M12 9 9 12l3 3" : "M9 9l3 3-3 3"}
-          stroke="#ff6610"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-
-      <Badge
-        variant="outline"
-        aria-hidden="true"
-        className="pointer-events-none absolute left-full ml-2 whitespace-nowrap border-[#ff6610]/70 bg-black text-[#ff6610] opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
-        style={{ fontFamily: "'Fredoka', sans-serif" }}
-      >
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <SidebarTrigger
+          className={`group fixed top-1/2 z-50 -translate-y-1/2 overflow-visible rounded-l-none rounded-r-full border border-l-0 border-[#ff6610]/80 bg-black/90 p-0 shadow-[0_0_12px_rgba(255,102,16,0.35)] hover:bg-[#ff6610]/15 ${mobile ? "h-12 w-8" : "h-8 w-4"}`}
+          style={{ left }}
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 18 24"
+            className="h-6 w-4"
+            fill="none"
+          >
+            <path
+              d="M6 3 A9 9 0 0 1 6 21"
+              fill="rgb(255 102 16 / 15%)"
+              stroke="#ff6610"
+              strokeWidth="2"
+            />
+            <path
+              d={open ? "M12 9 9 12l3 3" : "M9 9l3 3-3 3"}
+              stroke="#ff6610"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </SidebarTrigger>
+      </TooltipTrigger>
+      <TooltipContent side="right">
         {open ? "Close sidebar" : "Open sidebar"}
-      </Badge>
-    </SidebarTrigger>
+      </TooltipContent>
+    </Tooltip>
   );
 }
 
@@ -335,12 +342,29 @@ function App() {
   );
 
   const [newScenarioOpen, setNewScenarioOpen] = useState(false);
+  const [notes, setNotes] = useState(() => {
+    try {
+      return localStorage.getItem(NOTES_KEY) ?? "";
+    } catch {
+      return "";
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(NOTES_KEY, notes);
+    } catch {
+      // Storage unavailable (private mode or quota); notes stay in memory.
+    }
+  }, [notes]);
+
   const scenarioForm = useForm({
     defaultValues: {
       name: "",
       currency: "SEK",
       periodFrom: "",
       periodTo: "",
+      notes: "",
     },
   });
 
@@ -348,10 +372,12 @@ function App() {
     const scenario = {
       ...values,
       name: String(values.name ?? "").trim(),
+      notes: String(values.notes ?? "").trim(),
     };
 
     console.log("Scenario created", scenario);
     setCurrency(scenario.currency);
+    if (scenario.notes) setNotes(scenario.notes);
     setNewScenarioOpen(false);
     scenarioForm.reset();
   };
@@ -432,6 +458,7 @@ function App() {
     exportJSON("flowforge-scenario.json", {
       params,
       cashflows,
+      notes,
       loan: selectedLoan ?? loan,
     });
   };
@@ -849,6 +876,7 @@ function App() {
   }
 
   return (
+    <TooltipProvider delayDuration={300}>
     <SidebarProvider
       mobile={isMobile}
       defaultOpen={!window.matchMedia("(max-width: 767px)").matches}
@@ -938,22 +966,27 @@ function App() {
         </div>
 
         <SidebarHeader className="flex-row items-center justify-start px-2">
-          <button
-            type="button"
-            aria-label="Scroll to top"
-            onClick={() =>
-              window.scrollTo({ top: 0, left: 0, behavior: "smooth" })
-            }
-            className="mr-auto cursor-pointer border-0 bg-transparent p-0"
-          >
-            <Image
-              src={FlowForgeWordmark}
-              alt="FlowForge"
-              width={240}
-              height={40}
-              className="h-10 w-48 object-contain object-left"
-            />
-          </button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                aria-label="Scroll to top"
+                onClick={() =>
+                  window.scrollTo({ top: 0, left: 0, behavior: "smooth" })
+                }
+                className="mr-auto cursor-pointer border-0 bg-transparent p-0"
+              >
+                <Image
+                  src={FlowForgeWordmark}
+                  alt="FlowForge"
+                  width={240}
+                  height={40}
+                  className="h-10 w-48 object-contain object-left"
+                />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom">Scroll to top</TooltipContent>
+          </Tooltip>
         </SidebarHeader>
 
         <SidebarContent className="sb">
@@ -995,15 +1028,21 @@ function App() {
                   <Switch checked={showGrid} onCheckedChange={setShowGrid} />
                 </label>
 
-                <label className="sb__switch-row">
-                  <span>Compact density</span>
-                  <Switch
-                    checked={viewDensity === "compact"}
-                    onCheckedChange={(on) =>
-                      setViewDensity(on ? "compact" : "comfortable")
-                    }
-                  />
-                </label>
+                <div className="sb__field">
+                  <span id="density-label">Density</span>
+                  <ToggleGroup
+                    variant="outline"
+                    size="sm"
+                    aria-labelledby="density-label"
+                    value={viewDensity}
+                    onValueChange={setViewDensity}
+                  >
+                    <ToggleGroupItem value="comfortable">
+                      Comfortable
+                    </ToggleGroupItem>
+                    <ToggleGroupItem value="compact">Compact</ToggleGroupItem>
+                  </ToggleGroup>
+                </div>
 
                 <span className="sb__field-label sb__calendar-label">
                   Calendar
@@ -1048,27 +1087,26 @@ function App() {
             </SidebarGroupContent>
           </SidebarGroup>
 
-          {activeWorkspace === "valuation" && (
-            <SidebarGroup>
-              <SidebarGroupLabel>Valuation Lab</SidebarGroupLabel>
-              <SidebarGroupContent>
-                <ParameterConsole params={params} setParams={setParams} />
-              </SidebarGroupContent>
-            </SidebarGroup>
-          )}
-
           <SidebarGroup>
             <SidebarGroupLabel className="sb__workspace">
               Scenario notes
             </SidebarGroupLabel>
             <SidebarGroupContent>
-              <Textarea
-                id="sidebar-scenario-notes"
-                aria-label="Scenario notes"
-                placeholder="Add notes..."
-                rows={3}
-                className="sb__notes mx-2 w-[calc(100%-1rem)]"
-              />
+              <div className="sb__notes-wrap">
+                <Textarea
+                  id="sidebar-scenario-notes"
+                  aria-label="Scenario notes"
+                  placeholder="Add notes..."
+                  rows={3}
+                  maxLength={NOTES_MAX}
+                  value={notes}
+                  onChange={(event) => setNotes(event.target.value)}
+                  className="sb__notes"
+                />
+                <span className="sb__notes-count" aria-live="polite">
+                  {notes.length} / {NOTES_MAX}
+                </span>
+              </div>
             </SidebarGroupContent>
           </SidebarGroup>
         </SidebarContent>
@@ -1144,54 +1182,51 @@ function App() {
             className="flex min-w-0 items-center gap-3 overflow-x-auto whitespace-nowrap"
             style={{ fontFamily: "'Fredoka', sans-serif" }}
           >
-            <div
-              role="group"
+            <ToggleGroup
+              variant="outline"
               aria-label="Compounding mode"
-              className="flex shrink-0 items-center gap-1"
+              className="shrink-0"
+              value={params.compounding}
+              onValueChange={(mode) =>
+                setParams((current) => ({
+                  ...current,
+                  compounding: mode,
+                  frequency:
+                    mode === "continuous"
+                      ? Infinity
+                      : current.frequency === Infinity
+                        ? 1
+                        : current.frequency,
+                }))
+              }
             >
-              {["discrete", "continuous"].map((mode) => {
-                const selected = params.compounding === mode;
-
-                return (
-                  <button
-                    key={mode}
-                    type="button"
-                    aria-pressed={selected}
-                    onClick={() =>
-                      setParams((current) => ({
-                        ...current,
-                        compounding: mode,
-                        frequency:
-                          mode === "continuous"
-                            ? Infinity
-                            : current.frequency === Infinity
-                              ? 1
-                              : current.frequency,
-                      }))
-                    }
-                    className={`utility-rail__scenario h-9 shrink-0 rounded border px-3 text-[10px] font-medium transition-colors ${
-                      selected ? "utility-rail__scenario--active" : ""
-                    }`}
-                  >
-                    {mode === "discrete" ? "Discrete" : "Continuous"}
-                  </button>
-                );
-              })}
-            </div>
+              <ToggleGroupItem value="discrete" className="utility-rail__scenario">
+                Discrete
+              </ToggleGroupItem>
+              <ToggleGroupItem
+                value="continuous"
+                className="utility-rail__scenario"
+              >
+                Continuous
+              </ToggleGroupItem>
+            </ToggleGroup>
 
             <div className="flex shrink-0 items-center gap-3 text-[10px]">
-              <span>
-                <span className="rate-metric-label">EAR</span>{" "}
-                <strong className="rate-metric-value">9.690%</strong>
-              </span>
-              <span>
-                <span className="rate-metric-label">APR</span>{" "}
-                <strong className="rate-metric-value">9.240%</strong>
-              </span>
-              <span>
-                <span className="rate-metric-label">Rf</span>{" "}
-                <strong className="rate-metric-value">3.800%</strong>
-              </span>
+              {[
+                ["EAR", "9.690%", "Effective annual rate: the yearly rate after compounding."],
+                ["APR", "9.240%", "Annual percentage rate: the nominal yearly rate before compounding."],
+                ["Rf", "3.800%", "Risk-free rate: the return on a risk-free investment."],
+              ].map(([label, value, hint]) => (
+                <Tooltip key={label}>
+                  <TooltipTrigger asChild>
+                    <span tabIndex={0} className="cursor-help">
+                      <span className="rate-metric-label">{label}</span>{" "}
+                      <strong className="rate-metric-value">{value}</strong>
+                    </span>
+                  </TooltipTrigger>
+                  <TooltipContent>{hint}</TooltipContent>
+                </Tooltip>
+              ))}
             </div>
           </div>
         </section>
@@ -1240,6 +1275,9 @@ function App() {
                 />
 
                 <div className="mt-4 space-y-4">
+                  <div className="valuation-console">
+                    <ParameterConsole params={params} setParams={setParams} />
+                  </div>
                   <NpvAlertStrip />
                   {isMobile ? (
                     <>
@@ -1814,6 +1852,28 @@ function App() {
                   />
                 </div>
 
+                <FormField
+                  control={scenarioForm.control}
+                  name="notes"
+                  render={({ field }) => (
+                    <FormItem className="new-scenario__field">
+                      <FormLabel>Notes</FormLabel>
+                      <FormControl>
+                        <Textarea
+                          {...field}
+                          rows={3}
+                          maxLength={NOTES_MAX}
+                          placeholder="Optional notes about this scenario"
+                        />
+                      </FormControl>
+                      <FormDescription>
+                        {String(field.value ?? "").length} / {NOTES_MAX}
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
                 <Separator className="separator" />
 
                 <DialogFooter>
@@ -1869,6 +1929,7 @@ function App() {
         </Sheet>
       </SidebarInset>
     </SidebarProvider>
+    </TooltipProvider>
   );
 }
 
