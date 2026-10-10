@@ -1,7 +1,6 @@
-﻿import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { toast } from "sonner";
 import { Toaster } from "./components/UI/sonner.jsx";
 import { useIsMobile } from "./components/hooks/use-mobile.jsx";
@@ -11,7 +10,6 @@ import { mockUser } from "./mockUser.js";
 import { exportCSV, exportJSON } from "./lib/excelExports.js";
 import { resetPassword } from "./lib/authApi.js";
 
-import { AspectRatio } from "./components/UI/AspectRatio.jsx";
 import { Button } from "./components/UI/button.jsx";
 import { Input } from "./components/UI/input.jsx";
 import { Progress } from "./components/UI/progress.jsx";
@@ -28,7 +26,7 @@ import {
 } from "./components/UI/tooltip.jsx";
 import { ToggleGroup, ToggleGroupItem } from "./components/UI/togglegroup.jsx";
 import { Textarea } from "./components/UI/textarea.jsx";
-import { LOAN_SCENARIOS } from "./lib/mockData.js";
+import { VISIBLE_LOAN_SCENARIOS } from "./lib/mockData.js";
 
 import {
   Accordion,
@@ -68,11 +66,6 @@ import {
   ContextMenuSeparator,
   ContextMenuTrigger,
 } from "./components/UI/context-menue.jsx";
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-} from "./components/UI/chart.jsx";
 import {
   Command,
   CommandInput,
@@ -185,8 +178,6 @@ import CashFlowTimeline from "./components/CashFlowTimeline.jsx";
 import DataTable from "./components/datatable.jsx";
 import GoldCurrencyStrip from "./components/GoldCurrencyStrip.jsx";
 import HeroHeader from "./components/HeroHeader.jsx";
-import LanguageSwitcher from "./components/languageswitcher.jsx";
-import LoanAmortizationChart from "./components/LoanAmortizationChart.jsx";
 import RequestBuilder from "./components/requestbuilder.jsx";
 import TableDemo from "./components/tabledemo.jsx";
 import TypographyDemo from "./components/typographydemo.jsx";
@@ -205,6 +196,11 @@ const LoanWorkbench = lazy(() => import("./components/LoanWorkbench.jsx"));
 const CapitalStudio = lazy(() => import("./components/CapitalStudio.jsx"));
 
 const NOTES_KEY = "flowforge-scenario-notes";
+
+const HERO_SCENARIO = {
+  subtitle: "Evaluate investment decisions",
+  description: "Explore how timing and compounding affect capital.",
+};
 const NOTES_MAX = 500;
 
 function SectionFallback({ label, height = "16rem" }) {
@@ -339,7 +335,7 @@ function App() {
     compounding: "discrete",
   });
   const [selectedLoan, setSelectedLoan] = useState(
-    () => LOAN_SCENARIOS[0] ?? null,
+    () => VISIBLE_LOAN_SCENARIOS[0] ?? null,
   );
 
   const [newScenarioOpen, setNewScenarioOpen] = useState(false);
@@ -487,21 +483,6 @@ function App() {
     years: 20,
     frequency: 12,
   };
-
-  const activeLoan = selectedLoan ?? loan;
-
-  const chartData = Array.from({ length: activeLoan.years + 1 }, (_, year) => {
-    const r = activeLoan.annualRate / activeLoan.frequency;
-    const n = activeLoan.years * activeLoan.frequency;
-    const k = year * activeLoan.frequency;
-    const balance =
-      r === 0
-        ? activeLoan.principal * (1 - k / n)
-        : (activeLoan.principal * ((1 + r) ** n - (1 + r) ** k)) /
-          ((1 + r) ** n - 1);
-
-    return { year, balance: Math.max(0, Math.round(balance)) };
-  });
 
   const handleEditCashflow = (index) => {
     setEditDraft({
@@ -1223,10 +1204,7 @@ function App() {
         </section>
 
         <HeroHeader
-          scenario={{
-            subtitle: "Evaluate investment decisions",
-            description: "Explore how timing and compounding affect capital.",
-          }}
+          scenario={HERO_SCENARIO}
           npvValue={heroNpvValue}
           ear={heroEar}
           compounding={isContinuous ? Infinity : periodsPerYear}
@@ -1450,75 +1428,6 @@ function App() {
                     />
                   </Suspense>
                 </div>
-
-                <Card
-                  id="loan-chart"
-                  aria-label="Loan balance over time"
-                  className="lb mt-4"
-                >
-                  <header className="lb__header">
-                    <span className="lb__pipe" aria-hidden="true" />
-                    <h3 className="lb__title">Loan balance</h3>
-                    <span className="lb__subtitle">
-                      {activeLoan.years} years ·{" "}
-                      {(activeLoan.annualRate * 100).toFixed(2)}%
-                    </span>
-                  </header>
-
-                  <div className="lb__body">
-                    <AspectRatio ratio={16 / 9} className="w-full">
-                      <ChartContainer
-                        config={{
-                          balance: { label: "Balance", color: "#66ff10" },
-                        }}
-                        className="h-full w-full"
-                      >
-                        <AreaChart data={chartData} accessibilityLayer>
-                          <CartesianGrid
-                            strokeDasharray="3 3"
-                            vertical={false}
-                          />
-                          <XAxis
-                            dataKey="year"
-                            tickFormatter={(year) => `${year}y`}
-                            tickLine={false}
-                            axisLine={false}
-                          />
-                          <YAxis
-                            tickFormatter={(value) =>
-                              formatInvestmentAmount(value)
-                            }
-                            tickLine={false}
-                            axisLine={false}
-                            width={72}
-                          />
-                          <ChartTooltip
-                            content={
-                              <ChartTooltipContent
-                                formatter={(value) => (
-                                  <>
-                                    <span>Balance</span>
-                                    <strong>
-                                      {formatInvestmentAmount(value)}
-                                    </strong>
-                                  </>
-                                )}
-                              />
-                            }
-                          />
-                          <Area
-                            dataKey="balance"
-                            type="monotone"
-                            stroke="var(--color-balance)"
-                            strokeWidth={2}
-                            fill="var(--color-balance)"
-                            fillOpacity={0.18}
-                          />
-                        </AreaChart>
-                      </ChartContainer>
-                    </AspectRatio>
-                  </div>
-                </Card>
               </TabsContent>
 
               <TabsContent value="studio" className="mt-4">

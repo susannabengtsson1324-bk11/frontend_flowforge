@@ -1,4 +1,5 @@
-import { AlertTriangle } from "lucide-react";
+import { useState } from "react";
+import { Info } from "lucide-react";
 
 const EVENTS = [
   {
@@ -9,7 +10,7 @@ const EVENTS = [
   {
     key: "timing",
     label: "Timing of cashflows",
-    impact: "Later cashflows discount harder — moving a flow changes PV.",
+    impact: "Later cashflows discount harder, so moving a flow changes PV.",
   },
   {
     key: "rate",
@@ -19,12 +20,12 @@ const EVENTS = [
   {
     key: "cf0",
     label: "Initial investment (CF₀)",
-    impact: "Upfront cost is never discounted — added at face value.",
+    impact: "Upfront cost is never discounted, so it is added at face value.",
   },
   {
     key: "risk",
     label: "Risk profile",
-    impact: "Higher risk → higher r → lower NPV.",
+    impact: "Higher risk means a higher r and a lower NPV.",
   },
   {
     key: "growth",
@@ -43,50 +44,35 @@ const EVENTS = [
   },
 ];
 
-export default function NpvAlertStrip() {
-  return (
-    <section
-      className="rounded-xl border border-warning/40 bg-warning/10 px-4 py-3 shadow-soft"
-      aria-labelledby="npv-sensitivity-title"
-    >
-      <div className="mb-2 flex items-center gap-2">
-        <AlertTriangle
-          className="h-3.5 w-3.5 text-[#ff6610]"
-          aria-hidden="true"
-        />
-        <h2
-          id="npv-sensitivity-title"
-          className="text-mono text-[11px] uppercase tracking-wider text-[#ff6610]"
-        >
-          NPV Sensitivity — events that move NPV
-        </h2>
-      </div>
+const isDesktop = () =>
+  typeof window !== "undefined" &&
+  window.matchMedia("(min-width: 768px)").matches;
 
-      <ul className="grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-2 lg:grid-cols-4">
+export default function NpvAlertStrip() {
+  const [open, setOpen] = useState(isDesktop);
+
+  return (
+    <details
+      className="npv-strip"
+      open={open}
+      onToggle={(event) => setOpen(event.currentTarget.open)}
+    >
+      <summary className="npv-strip__summary">
+        <Info className="npv-strip__icon" aria-hidden="true" />
+        <span className="npv-strip__title">What moves NPV</span>
+        <span className="npv-strip__hint" aria-hidden="true">
+          {open ? "Hide" : "Show"}
+        </span>
+      </summary>
+
+      <ul className="npv-strip__list">
         {EVENTS.map((event) => (
-          <li key={event.key} className="flex items-start gap-1.5">
-            <span
-              className="mt-[5.5px] h-1 w-1 shrink-0 rounded-full"
-              style={{ backgroundColor: "var(--muted-color)" }}
-              aria-hidden="true"
-            />
-            <div>
-              <span
-                className="block text-mono text-[10px] leading-[15px]"
-                style={{ color: "var(--text-color)" }}
-              >
-                {event.label}
-              </span>
-              <span
-                className="block text-mono text-[9px] leading-tight"
-                style={{ color: "var(--muted-color)" }}
-              >
-                {event.impact}
-              </span>
-            </div>
+          <li key={event.key} className="npv-strip__item">
+            <span className="npv-strip__label">{event.label}</span>
+            <span className="npv-strip__impact">{event.impact}</span>
           </li>
         ))}
       </ul>
-    </section>
+    </details>
   );
 }

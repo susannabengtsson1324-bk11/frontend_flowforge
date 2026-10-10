@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { loanSchedule, fmtCurrency, fmtPct } from "../lib/finance.js";
 
 const GRID_STEPS = [1, 0.75, 0.5, 0.25, 0];
@@ -7,20 +7,25 @@ const GRID_STEPS = [1, 0.75, 0.5, 0.25, 0];
 export default function LoanAmortizationChart({ loan }) {
   const [hoveredYear, setHoveredYear] = useState(null);
   const [pinnedYear, setPinnedYear] = useState(null);
+  const [focusYear, setFocusYear] = useState(1);
+  const barsRef = useRef(null);
+
+  const frequency = Math.max(1, Math.round(Number(loan.frequency) || 12));
+  const years = Math.max(0, Math.floor(Number(loan.years) || 0));
 
   const yearly = useMemo(() => {
     const { rows } = loanSchedule(
       loan.principal,
       loan.annualRate,
-      loan.years,
-      loan.frequency,
+      years,
+      frequency,
     );
 
     let balance = loan.principal;
     const out = [];
 
-    for (let y = 1; y <= loan.years; y++) {
-      const slice = rows.slice((y - 1) * loan.frequency, y * loan.frequency);
+    for (let y = 1; y <= years; y++) {
+      const slice = rows.slice((y - 1) * frequency, y * frequency);
       const principal = slice.reduce((s, r) => s + r.principal, 0);
       const interest = slice.reduce((s, r) => s + r.interest, 0);
 
@@ -36,7 +41,7 @@ export default function LoanAmortizationChart({ loan }) {
     }
 
     return out;
-  }, [loan]);
+  }, [loan.principal, loan.annualRate, years, frequency]);
 
   const maxPay = Math.max(...yearly.map((d) => d.payment), 1);
 
@@ -45,10 +50,8 @@ export default function LoanAmortizationChart({ loan }) {
 
   if (!yearly.length) {
     return (
-      <div className="rounded-xl border border-border glass p-4">
-        <p className="text-sm text-muted-foreground">
-          No amortization data available.
-        </p>
+      <div className="lac">
+        <p className="lac__empty">No amortization data available.</p>
       </div>
     );
   }
@@ -61,9 +64,35 @@ export default function LoanAmortizationChart({ loan }) {
   const showYearLabel = (y) =>
     y === 1 || y === yearly.length || y % labelStep === 0;
 
+  const tabStop = yearly.some((d) => d.y === focusYear) ? focusYear : 1;
+
+  const moveFocus = (year) => {
+    const next = Math.min(Math.max(year, 1), yearly.length);
+    setFocusYear(next);
+    barsRef.current?.querySelector(`[data-year="${next}"]`)?.focus();
+  };
+
+  const handleBarKeyDown = (event, d, isPinned) => {
+    const targets = {
+      ArrowRight: d.y + 1,
+      ArrowLeft: d.y - 1,
+      Home: 1,
+      End: yearly.length,
+    };
+
+    if (event.key in targets) {
+      event.preventDefault();
+      moveFocus(targets[event.key]);
+    } else if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      setPinnedYear(isPinned ? null : d.y);
+    }
+  };
+
   return (
     <div
-      className="min-w-0 rounded-xl border border-border glass shadow-soft"
+      id="loan-chart"
+      className="lac"
       onKeyDown={(event) => {
         if (event.key === "Escape") {
           setPinnedYear(null);
@@ -71,57 +100,50 @@ export default function LoanAmortizationChart({ loan }) {
         }
       }}
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-2.5">
-        <div className="flex items-center gap-2">
-          <span className="h-3 w-1 rounded-full gradient-bar" />
-          <h3 className="text-mono text-[11px] uppercase tracking-wider text-foreground">
-            Loan Timeline · You vs Bank
-          </h3>
+      <div className="lac__header">
+        <div className="lac__heading">
+          <span className="lac__pipe" aria-hidden="true" />
+          <h3 className="lac__title">Loan Timeline · You vs Bank</h3>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 text-mono text-[10px]">
-          <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-sm bg-success" /> You — equity
-            (principal)
+        <div className="lac__legend">
+          <span className="lac__legend-item">
+            <span className="lac__swatch lac__swatch--principal" />
+            You — equity (principal)
           </span>
-          <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-sm bg-primary" /> Bank — interest
-            income
+          <span className="lac__legend-item">
+            <span className="lac__swatch lac__swatch--interest" />
+            Bank — interest income
           </span>
         </div>
       </div>
 
-      <div className="relative">
+      <div className="lac__plot">
         {active && (
           <div
             role="status"
             aria-live="polite"
-            className="pointer-events-none absolute top-2 z-10 w-48 -translate-x-1/2 rounded-md border border-border px-3 py-2 text-mono text-[10px] shadow-soft"
-            style={{
-              left: `${tipLeft}%`,
-              backgroundColor: "rgba(5, 5, 5, 0.96)",
-            }}
+            className="lac__tip"
+            style={{ left: `${tipLeft}%` }}
           >
-            <div className="mb-1 text-[11px] font-semibold text-foreground">
-              Year {active.y}
-            </div>
-            <div className="flex justify-between text-muted-foreground">
+            <div className="lac__tip-title">Year {active.y}</div>
+            <div className="lac__tip-row">
               <span>Payment</span>
               <span>{fmtCurrency(active.payment, 0)}</span>
             </div>
-            <div className="flex justify-between text-success">
+            <div className="lac__tip-row lac__tip-row--principal">
               <span>Principal</span>
               <span>{fmtCurrency(active.principal, 0)}</span>
             </div>
-            <div className="flex justify-between text-primary">
+            <div className="lac__tip-row lac__tip-row--interest">
               <span>Interest</span>
               <span>{fmtCurrency(active.interest, 0)}</span>
             </div>
-            <div className="flex justify-between text-foreground">
+            <div className="lac__tip-row lac__tip-row--strong">
               <span>Balance left</span>
               <span>{fmtCurrency(active.balance, 0)}</span>
             </div>
-            <div className="flex justify-between text-muted-foreground">
+            <div className="lac__tip-row">
               <span>Interest share</span>
               <span>
                 {fmtPct(
@@ -133,32 +155,25 @@ export default function LoanAmortizationChart({ loan }) {
           </div>
         )}
 
-        <div className="flex gap-2 px-4 py-4">
-          {/* Y-axis labels */}
-          <div
-            className="flex h-44 shrink-0 flex-col justify-between pb-[18px] text-right text-mono text-[8px] text-muted-foreground"
-            aria-hidden="true"
-          >
+        <div className="lac__body">
+          <div className="lac__axis" aria-hidden="true">
             {GRID_STEPS.map((step) => (
               <span key={step}>{fmtCurrency(maxPay * step, 0)}</span>
             ))}
           </div>
 
-          <div className="relative min-w-0 flex-1">
-            {/* Gridlines */}
-            <div
-              className="pointer-events-none absolute inset-x-0 top-0 flex h-44 flex-col justify-between pb-[18px]"
-              aria-hidden="true"
-            >
+          <div className="lac__chart">
+            <div className="lac__grid" aria-hidden="true">
               {GRID_STEPS.map((step) => (
-                <div key={step} className="h-px w-full bg-border/60" />
+                <div key={step} className="lac__gridline" />
               ))}
             </div>
 
             <div
-              className="scrollbar-thin relative flex h-44 items-stretch gap-[3px] overflow-x-auto"
+              ref={barsRef}
+              className="lac__bars"
               role="group"
-              aria-label="Yearly loan amortization bar chart. Focus a year for details."
+              aria-label="Yearly loan amortization bar chart. Use arrow keys to move between years, Enter to pin one."
             >
               {yearly.map((d) => {
                 const totalH = (d.payment / maxPay) * 100;
@@ -174,51 +189,38 @@ export default function LoanAmortizationChart({ loan }) {
                   <div
                     key={d.y}
                     role="button"
-                    tabIndex={0}
+                    data-year={d.y}
+                    tabIndex={d.y === tabStop ? 0 : -1}
                     aria-label={label}
                     aria-pressed={isPinned}
-                    className={`group flex h-full min-w-[18px] flex-1 cursor-pointer flex-col rounded-sm outline-none focus-visible:ring-1 focus-visible:ring-primary ${
-                      isActive ? "bg-foreground/5" : ""
-                    }`}
+                    className={`lac__bar${isActive ? " is-active" : ""}`}
                     onMouseEnter={() => setHoveredYear(d.y)}
                     onMouseLeave={() => setHoveredYear(null)}
-                    onFocus={() => setHoveredYear(d.y)}
+                    onFocus={() => {
+                      setHoveredYear(d.y);
+                      setFocusYear(d.y);
+                    }}
                     onBlur={() => setHoveredYear(null)}
                     onClick={() => setPinnedYear(isPinned ? null : d.y)}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter" || event.key === " ") {
-                        event.preventDefault();
-                        setPinnedYear(isPinned ? null : d.y);
-                      }
-                    }}
+                    onKeyDown={(event) => handleBarKeyDown(event, d, isPinned)}
                   >
-                    <div className="flex w-full flex-1 flex-col justify-end">
+                    <div className="lac__stack">
                       <div
-                        className={`w-full rounded-t-sm transition-colors group-hover:bg-primary ${
-                          isActive ? "bg-primary" : "bg-primary/70"
-                        }`}
+                        className="lac__segment lac__segment--interest"
                         style={{
                           height: `${interestH}%`,
                           minHeight: d.interest > 0 ? "2px" : 0,
                         }}
-                        title={`Y${d.y} interest ${fmtCurrency(d.interest, 0)} · balance left ${fmtCurrency(d.balance, 0)}`}
                       />
                       <div
-                        className={`w-full transition-colors group-hover:bg-success ${
-                          isActive ? "bg-success" : "bg-success/70"
-                        }`}
+                        className="lac__segment lac__segment--principal"
                         style={{
                           height: `${principalH}%`,
                           minHeight: d.principal > 0 ? "2px" : 0,
                         }}
-                        title={`Y${d.y} principal ${fmtCurrency(d.principal, 0)} · balance left ${fmtCurrency(d.balance, 0)}`}
                       />
                     </div>
-                    <span
-                      className={`mt-1 h-3 text-center text-mono text-[8px] ${
-                        isActive ? "text-foreground" : "text-muted-foreground"
-                      }`}
-                    >
+                    <span className="lac__year">
                       {showYearLabel(d.y) || isActive ? d.y : ""}
                     </span>
                   </div>

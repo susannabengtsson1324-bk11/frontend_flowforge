@@ -7,12 +7,10 @@ import {
   fmtCurrency,
   fmtPct,
 } from "../lib/finance.js";
-import { LOAN_SCENARIOS } from "../lib/mockData.js";
+import { VISIBLE_LOAN_SCENARIOS } from "../lib/mockData.js";
 import LoanAmortizationChart from "./LoanAmortizationChart.jsx";
 
-const VISIBLE_SCENARIOS = LOAN_SCENARIOS.filter(
-  (scenario) => scenario.name.trim().toLowerCase() !== "home",
-);
+const VISIBLE_SCENARIOS = VISIBLE_LOAN_SCENARIOS;
 
 function Stat({ label, value, tone = "in" }) {
   return (
@@ -77,14 +75,17 @@ export default function LoanWorkbench({ loan: loanProp, onLoanChange }) {
   const incomeBurden = monthlyIncome > 0 ? monthly / monthlyIncome : 0;
   const bandTone = comfort.color === "success" ? "in" : "out";
 
-  const payoffDate = new Date(
-    Date.now() + loan.years * 365.25 * 24 * 60 * 60 * 1000,
-  ).toLocaleDateString("sv-SE", {
+  const payoff = new Date();
+  payoff.setMonth(payoff.getMonth() + Math.round(loan.years * 12));
+  const payoffDate = payoff.toLocaleDateString("sv-SE", {
     year: "numeric",
     month: "short",
     day: "numeric",
   });
 
+  const comfortPercent = Number.isFinite(comfort.ratio)
+    ? Math.max(0, Math.min(comfort.ratio * 100, 50))
+    : 0;
   const comfortWidth = Number.isFinite(comfort.ratio)
     ? Math.max(0, Math.min((comfort.ratio / 0.5) * 100, 100))
     : 0;
@@ -191,11 +192,8 @@ export default function LoanWorkbench({ loan: loanProp, onLoanChange }) {
             aria-label="Payment comfort ratio"
             aria-valuemin={0}
             aria-valuemax={50}
-            aria-valuenow={
-              Number.isFinite(comfort.ratio)
-                ? Math.max(0, Math.min(comfort.ratio * 100, 50))
-                : 0
-            }
+            aria-valuenow={comfortPercent}
+            aria-valuetext={`${comfortPercent.toFixed(1)}% of income, ${comfort.band}`}
           >
             <div className="lw__fill" style={{ width: `${comfortWidth}%` }} />
           </div>

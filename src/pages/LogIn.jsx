@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Lock, LogIn as LogInIcon, Mail, Loader2 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 import { safeReturnTo } from "../lib/authReturnTo.js";
 import { Input } from "../components/UI/input.jsx";
 import AuthLayout from "../components/AuthLayout.jsx";
@@ -100,7 +101,11 @@ export default function LogIn({ onLogin, onForgotPassword }) {
         <span>or</span>
       </div>
 
-      <button type="button" className="auth-google">
+      <button
+        type="button"
+        className="auth-google"
+        onClick={() => toast.info("Google sign-in isn't available yet.")}
+      >
         <GoogleIcon />
         <span>Continue with Google</span>
       </button>

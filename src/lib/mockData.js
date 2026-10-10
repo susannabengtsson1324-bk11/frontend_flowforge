@@ -176,6 +176,10 @@ export const LOAN_SCENARIOS = [
   },
 ];
 
+export const VISIBLE_LOAN_SCENARIOS = LOAN_SCENARIOS.filter(
+  (scenario) => scenario.name.trim().toLowerCase() !== "home",
+);
+
 export function fetchLoanScenario(id) {
   return new Promise((resolve) => {
     setTimeout(
