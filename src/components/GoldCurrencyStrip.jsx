@@ -17,59 +17,41 @@ export default function GoldCurrencyStrip({
     timeStyle: "short",
   });
 
-  const mutedStyle = { color: "rgb(148, 163, 184)" };
-  const numberStyle = { fontFamily: "'Literuynaya', serif" };
-
   return (
-    <section
-      className="w-full min-w-0 rounded-xl border border-border glass px-4 py-3 shadow-soft"
-      style={{ fontFamily: "'Fredoka', sans-serif" }}
-    >
-      <div className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-2 text-[11px]">
-        <div className="flex items-center gap-2">
-          <span
-            aria-hidden="true"
-            className="h-3 w-1 shrink-0 rounded-full gradient-bar"
-            style={{
-              backgroundImage: "linear-gradient(to bottom, #00ff66, #000000)",
-            }}
-          />
-          <span className="uppercase tracking-wider" style={mutedStyle}>
-            Gold Standard
-          </span>
-        </div>
-
-        <div className="flex items-center gap-1.5">
-          <span style={mutedStyle}>Spot</span>
-          <span className="text-secondary" style={numberStyle}>
-            {fmtCurrency(gold.spotUSD, 2)}/oz
-          </span>
-        </div>
-
-        <div className="flex items-center gap-1.5">
-          <span style={mutedStyle}>
-            {active.flag} {active.code}/oz
-          </span>
-          <span style={numberStyle}>{active.perOz.toLocaleString()}</span>
-        </div>
-
-        <div className="flex items-center gap-1.5">
-          <span style={mutedStyle}>
-            {amount.toLocaleString()} {active.code} ≈
-          </span>
-          <span className="text-primary" style={numberStyle}>
-            {fmtNum(value.grams, 3)} g Au
-          </span>
-        </div>
-
-        <time
-          dateTime={gold.asOf}
-          className="ml-auto text-right text-muted-foreground"
-          style={mutedStyle}
-        >
-          as of {asOf}
-        </time>
+    <section className="gold-strip" role="group" aria-label="Gold price">
+      <div className="gold-strip__item">
+        <span aria-hidden="true" className="gold-strip__bar" />
+        <span className="gold-strip__label gold-strip__label--caps">
+          Gold Standard
+        </span>
       </div>
+
+      <div className="gold-strip__item">
+        <span className="gold-strip__label">Spot</span>
+        <span className="gold-strip__num gold-strip__num--spot">
+          {fmtCurrency(gold.spotUSD, 2)}/oz
+        </span>
+      </div>
+
+      <div className="gold-strip__item">
+        <span className="gold-strip__label">
+          <span aria-hidden="true">{active.flag}</span> {active.code}/oz
+        </span>
+        <span className="gold-strip__num">{active.perOz.toLocaleString()}</span>
+      </div>
+
+      <div className="gold-strip__item">
+        <span className="gold-strip__label">
+          {amount.toLocaleString()} {active.code} ≈
+        </span>
+        <span className="gold-strip__num gold-strip__num--grams">
+          {fmtNum(value.grams, 3)} g Au
+        </span>
+      </div>
+
+      <time dateTime={gold.asOf} className="gold-strip__time">
+        {gold.live ? "Live rates" : "Sample rates"}, as of {asOf}
+      </time>
     </section>
   );
 }

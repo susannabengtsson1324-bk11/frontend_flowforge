@@ -3498,6 +3498,69 @@ textarea::placeholder {
   color: #ff6b6b;
 }
 
+.gold-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0.75rem 1rem;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 0.75rem;
+  background: rgb(255 255 255 / 0.04);
+  font-family: "Fredoka", sans-serif;
+  font-size: 11px;
+}
+
+.gold-strip__item {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.gold-strip__bar {
+  width: 0.25rem;
+  height: 0.75rem;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background: linear-gradient(to bottom, #00ff66, #000);
+}
+
+.gold-strip__label {
+  color: rgb(148 163 184);
+}
+
+.gold-strip__label--caps {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.gold-strip__num {
+  color: #fff;
+  font-family: "Literuynaya", serif;
+}
+
+.gold-strip__num--spot {
+  color: #ffd166;
+}
+
+.gold-strip__num--grams {
+  color: #66ff10;
+}
+
+.gold-strip__time {
+  color: rgb(148 163 184);
+}
+
+@media (min-width: 768px) {
+  .gold-strip__time {
+    margin-left: auto;
+    text-align: right;
+  }
+}
+
 /* ==========================================================================
    Parameter console
    ========================================================================== */

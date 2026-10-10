@@ -5,6 +5,7 @@ import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { toast } from "sonner";
 import { Toaster } from "./components/UI/sonner.jsx";
 import { useIsMobile } from "./components/hooks/use-mobile.jsx";
+import { useGoldRates } from "./components/hooks/use-gold-rates.jsx";
 
 import { mockUser } from "./mockUser.js";
 import { exportCSV, exportJSON } from "./lib/excelExports.js";
@@ -182,7 +183,6 @@ import LogIn from "./pages/LogIn.jsx";
 import OAuthConsent from "./pages/OAuthConsent.jsx";
 import CashFlowTimeline from "./components/CashFlowTimeline.jsx";
 import DataTable from "./components/datatable.jsx";
-import EmptyState from "./components/emptystate.jsx";
 import GoldCurrencyStrip from "./components/GoldCurrencyStrip.jsx";
 import HeroHeader from "./components/HeroHeader.jsx";
 import LanguageSwitcher from "./components/languageswitcher.jsx";
@@ -327,6 +327,7 @@ function App() {
   const [activeWorkspace, setActiveWorkspace] = useState("loan");
   const [language, setLanguage] = useState("en");
   const [currency, setCurrency] = useState("SEK");
+  const goldRates = useGoldRates();
   const [period, setPeriod] = useState({ start: null, end: null });
   const [activeStudioSection, setActiveStudioSection] = useState("overview");
   const [params, setParams] = useState({
@@ -501,16 +502,6 @@ function App() {
 
     return { year, balance: Math.max(0, Math.round(balance)) };
   });
-
-  const gold = {
-    spotUSD: 2650.75,
-    asOf: new Date().toISOString(),
-    currencies: [
-      { code: "SEK", flag: "🇸🇪", perOz: 28500 },
-      { code: "USD", flag: "🇺🇸", perOz: 2650.75 },
-      { code: "EUR", flag: "🇪🇺", perOz: 2450.2 },
-    ],
-  };
 
   const handleEditCashflow = (index) => {
     setEditDraft({
@@ -1242,6 +1233,11 @@ function App() {
         />
 
         <div id="capital">
+          <GoldCurrencyStrip
+            gold={goldRates}
+            amount={loan.principal}
+            currencyCode={currency}
+          />
           <Tabs
             value={activeWorkspace}
             onValueChange={setActiveWorkspace}
@@ -1268,13 +1264,7 @@ function App() {
               </TabsList>
 
               <TabsContent value="valuation" className="mt-4">
-                <GoldCurrencyStrip
-                  gold={gold}
-                  amount={10000}
-                  currencyCode="SEK"
-                />
-
-                <div className="mt-4 space-y-4">
+                <div className="space-y-4">
                   <div className="valuation-console">
                     <ParameterConsole params={params} setParams={setParams} />
                   </div>
@@ -1450,13 +1440,7 @@ function App() {
               </TabsContent>
 
               <TabsContent value="loan" className="mt-4">
-                <GoldCurrencyStrip
-                  gold={gold}
-                  amount={10000}
-                  currencyCode="SEK"
-                />
-
-                <div className="mt-4">
+                <div>
                   <Suspense
                     fallback={<SectionFallback label="Loading loan workbench" />}
                   >
@@ -1538,17 +1522,11 @@ function App() {
               </TabsContent>
 
               <TabsContent value="studio" className="mt-4">
-                <GoldCurrencyStrip
-                  gold={gold}
-                  amount={10000}
-                  currencyCode="SEK"
-                />
-
                 <Tabs
                   id="capital-studio-sections"
                   value={activeStudioSection}
                   onValueChange={setActiveStudioSection}
-                  className="my-4 w-full min-w-0"
+                  className="mb-4 w-full min-w-0"
                   style={{ scrollMarginTop: "1rem" }}
                 >
                   <div className="w-full min-w-0 rounded-xl border border-border glass p-3 shadow-soft">
