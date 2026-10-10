@@ -31,7 +31,7 @@ import {
 } from "./components/UI/tooltip.jsx";
 import { ToggleGroup, ToggleGroupItem } from "./components/UI/togglegroup.jsx";
 import { Textarea } from "./components/UI/textarea.jsx";
-import { VISIBLE_LOAN_SCENARIOS } from "./lib/mockData.js";
+import { LOAN_PRESETS } from "./lib/loanPresets.js";
 
 import {
   Accordion,
@@ -163,7 +163,7 @@ import ProfileMini from "./assets/Logotype-6.svg";
 import InvestmentImage from "./assets/Logotype-3.svg";
 import FlowForgeWordmark from "./assets/FlowForgeWordmark.svg";
 import TechnologyGreenLinesBackground from "./assets/technology-green-lines-background.jpg";
-import PageNotFound from "./lib/PageNotFound.jsx";
+import PageNotFound from "./pages/PageNotFound.jsx";
 import CashflowSchedule from "./components/CashflowSchedule.jsx";
 import ScenarioSummary from "./components/ScenarioSummary.jsx";
 
@@ -310,7 +310,7 @@ function App() {
     compounding: "discrete",
   });
   const [selectedLoan, setSelectedLoan] = useState(
-    () => VISIBLE_LOAN_SCENARIOS[0] ?? null,
+    () => LOAN_PRESETS[0] ?? null,
   );
 
   const [newScenarioOpen, setNewScenarioOpen] = useState(false);
@@ -614,7 +614,7 @@ function App() {
   }
 
   if (!isDashboardPage && !isLoginPage) {
-    return <PageNotFound />;
+    return <PageNotFound language={language} />;
   }
 
   const branding = (
@@ -1273,6 +1273,7 @@ function App() {
                   >
                     <LoanWorkbench
                       loan={selectedLoan}
+                      language={language}
                       onLoanChange={setSelectedLoan}
                     />
                   </Suspense>

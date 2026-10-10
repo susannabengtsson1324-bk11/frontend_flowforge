@@ -7,10 +7,8 @@ import {
   fmtCurrency,
   fmtPct,
 } from "../lib/finance.js";
-import { VISIBLE_LOAN_SCENARIOS } from "../lib/mockData.js";
+import { LOAN_PRESETS, loanText } from "../lib/loanPresets.js";
 import LoanAmortizationChart from "./LoanAmortizationChart.jsx";
-
-const VISIBLE_SCENARIOS = VISIBLE_LOAN_SCENARIOS;
 
 function Stat({ label, value, tone = "in" }) {
   return (
@@ -32,12 +30,17 @@ function Field({ label, value, tone }) {
   );
 }
 
-export default function LoanWorkbench({ loan: loanProp, onLoanChange }) {
+export default function LoanWorkbench({
+  loan: loanProp,
+  language = "en",
+  onLoanChange,
+}) {
   const [internalLoan, setInternalLoan] = useState(
-    () => VISIBLE_SCENARIOS[0] ?? null,
+    () => LOAN_PRESETS[0] ?? null,
   );
 
   const loan = loanProp ?? internalLoan;
+  const copy = loanText(loan, language);
 
   const setLoan = (next) => {
     setInternalLoan(next);
@@ -101,7 +104,7 @@ export default function LoanWorkbench({ loan: loanProp, onLoanChange }) {
         <h2 className="lw__title">Loan Workbench</h2>
 
         <div className="lw__scenarios">
-          {VISIBLE_SCENARIOS.map((scenario) => (
+          {LOAN_PRESETS.map((scenario) => (
             <button
               key={scenario.id}
               type="button"
@@ -109,7 +112,7 @@ export default function LoanWorkbench({ loan: loanProp, onLoanChange }) {
               onClick={() => setLoan(scenario)}
               className="lw__button"
             >
-              {scenario.name}
+              {loanText(scenario, language).name}
             </button>
           ))}
         </div>
@@ -134,11 +137,11 @@ export default function LoanWorkbench({ loan: loanProp, onLoanChange }) {
         <section className="lw__card">
           <h3 className="lw__card-title">Purchase &amp; Categorization</h3>
           <dl className="lw__list">
-            <Field label="Purchase" value={loan.purchase} />
-            <Field label="Use" value={loan.use} />
+            <Field label="Purchase"             value={copy.purchase} />
+                        <Field label="Use" value={copy.use} />
             <Field
               label="Asset category"
-              value={loan.assetCategory}
+                          value={copy.assetCategory}
               tone="in"
             />
             <Field
@@ -215,7 +218,7 @@ export default function LoanWorkbench({ loan: loanProp, onLoanChange }) {
                 {fmtPct(risk, 1)}
               </span>
             </div>
-            <p className="lw__note">{loan.riskNote}</p>
+            <p className="lw__note">{copy.riskNote}</p>
           </div>
         </section>
       </div>

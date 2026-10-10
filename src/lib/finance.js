@@ -20,15 +20,20 @@ export function futureValue(amount, rate, years) {
 
 export function earFromAPR(apr, periods) {
   const rate = toFiniteNumber(apr);
-  return (1 + rate / periods) ** periods - 1;
+  const n = toFiniteNumber(periods);
+
+  if (n <= 0) return NaN;
+
+  return (1 + rate / n) ** n - 1;
 }
 
 export function aprFromEAR(ear, periods) {
   const rate = toFiniteNumber(ear);
+  const n = toFiniteNumber(periods);
 
-  if (rate <= -1) return NaN;
+  if (rate <= -1 || n <= 0) return NaN;
 
-  return periods * ((1 + rate) ** (1 / periods) - 1);
+  return n * ((1 + rate) ** (1 / n) - 1);
 }
 
 export function afterTaxRate(rate, taxRate) {
@@ -36,15 +41,16 @@ export function afterTaxRate(rate, taxRate) {
 }
 
 // A cash flow without a usable t falls back to its row position.
+const cashflowTime = (cashflow, index) =>
+  Number.isFinite(Number(cashflow.t)) ? Math.max(0, Number(cashflow.t)) : index;
+
 export function calculateNpv(rate, cashflows) {
   const discountRate = toFiniteNumber(rate);
 
   if (discountRate <= -1) return NaN;
 
   return cashflows.reduce((total, cashflow, index) => {
-    const time = Number.isFinite(Number(cashflow.t))
-      ? Math.max(0, Number(cashflow.t))
-      : index;
+    const time = cashflowTime(cashflow, index);
     const amount = toFiniteNumber(cashflow.amount);
 
     return total + amount / (1 + discountRate) ** time;
@@ -53,9 +59,7 @@ export function calculateNpv(rate, cashflows) {
 
 export function calculateIrr(cashflows) {
   const flows = cashflows.map((cashflow, index) => ({
-    t: Number.isFinite(Number(cashflow.t))
-      ? Math.max(0, Number(cashflow.t))
-      : index,
+    t: cashflowTime(cashflow, index),
     amount: toFiniteNumber(cashflow.amount),
   }));
 
@@ -108,30 +112,42 @@ export function calculateIrr(cashflows) {
 }
 
 export function annuityPresentValue(rate, periods, payment) {
-  if (periods <= 0 || rate <= -1) return NaN;
-  if (rate === 0) return payment * periods;
+  const r = toFiniteNumber(rate);
+  const n = toFiniteNumber(periods);
+  const pmt = toFiniteNumber(payment);
 
-  return (payment * (1 - (1 + rate) ** -periods)) / rate;
+  if (n <= 0 || r <= -1) return NaN;
+  if (r === 0) return pmt * n;
+
+  return (pmt * (1 - (1 + r) ** -n)) / r;
 }
 
 export function growingAnnuityPresentValue(rate, growth, periods, payment) {
-  if (periods <= 0 || rate <= -1 || growth <= -1) return NaN;
+  const r = toFiniteNumber(rate);
+  const g = toFiniteNumber(growth);
+  const n = toFiniteNumber(periods);
+  const pmt = toFiniteNumber(payment);
 
-  if (rate === growth) {
-    return (payment * periods) / (1 + rate);
+  if (n <= 0 || r <= -1 || g <= -1) return NaN;
+
+  if (r === g) {
+    return (pmt * n) / (1 + r);
   }
 
-  return (
-    (payment * (1 - ((1 + growth) / (1 + rate)) ** periods)) / (rate - growth)
-  );
+  return (pmt * (1 - ((1 + g) / (1 + r)) ** n)) / (r - g);
 }
 
 export function perpetuityPresentValue(rate, payment) {
-  return rate > 0 ? payment / rate : NaN;
+  const r = toFiniteNumber(rate);
+
+  return r > 0 ? toFiniteNumber(payment) / r : NaN;
 }
 
 export function growingPerpetuityPresentValue(rate, growth, payment) {
-  return rate > growth ? payment / (rate - growth) : NaN;
+  const r = toFiniteNumber(rate);
+  const g = toFiniteNumber(growth);
+
+  return r > g ? toFiniteNumber(payment) / (r - g) : NaN;
 }
 
 export function withdrawalOpportunityCost(amount, rate, years) {
