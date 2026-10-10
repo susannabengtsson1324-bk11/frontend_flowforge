@@ -1705,6 +1705,7 @@ function App() {
                     <div className="mt-4">
                       <RequestBuilder onSend={handleMockPayment} />
                     </div>
+                    <DataTable payments={mockPayments} />
                   </div>
                 </Card>
               </TabsContent>

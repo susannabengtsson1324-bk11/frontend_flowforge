@@ -1,4 +1,4 @@
-import { mockPayments } from "../lib/mockPayments"
+import { mockPayments } from "../lib/mockpayments.js"
 
 export default function requestbuilder({ onSend }) {
   function sendMock() {
