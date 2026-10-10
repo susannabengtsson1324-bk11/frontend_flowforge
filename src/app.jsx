@@ -7,7 +7,12 @@ import { useIsMobile } from "./components/hooks/use-mobile.jsx";
 import { useGoldRates } from "./components/hooks/use-gold-rates.jsx";
 
 import { mockUser } from "./mockUser.js";
-import { exportCSV, exportJSON } from "./lib/excelExports.js";
+import {
+  buildCashflowRows,
+  datedFilename,
+  exportCSV,
+  exportJSON,
+} from "./lib/excelExports.js";
 import { resetPassword } from "./lib/authApi.js";
 
 import { Button } from "./components/UI/button.jsx";
@@ -431,14 +436,11 @@ function App() {
   };
 
   const handleExportExcel = () => {
-    exportCSV("flowforge-cashflows.csv", [
-      ["Year", "Label", "Cash Flow"],
-      ...cashflows.map((cashflow) => [
-        cashflow.t,
-        cashflow.label ?? "",
-        cashflow.amount,
-      ]),
-    ]);
+    exportCSV(
+      datedFilename("flowforge-cashflows", "csv"),
+      buildCashflowRows(cashflows, params.discountRate, language),
+    );
+    toast.success(language === "sv" ? "CSV exporterad" : "CSV exported");
   };
 
   const presence = {

@@ -1,24 +1,20 @@
-// Shared by auth pages (Login, Register, and pages that resume a flow after
-// sign-in, such as the MCP OAuth consent page). Keep redirect validation here.
+// Shared by the login page and any page that resumes a flow after sign-in.
+// Keep redirect validation here.
 
-export function safeReturnTo() {
-  const raw = new URLSearchParams(window.location.search).get("returnTo");
+// Query params that must not be carried into the redirect target.
+// from_url is still added by the OAuth consent page.
+const STRIPPED_PARAMS = ["access_token", "from_url"];
+
+export function safeReturnTo(location = window.location) {
+  const raw = new URLSearchParams(location.search).get("returnTo");
   if (!raw) return "/";
 
   try {
-    const url = new URL(raw, window.location.origin);
+    const url = new URL(raw, location.origin);
 
-    if (url.origin !== window.location.origin) return "/";
+    if (url.origin !== location.origin) return "/";
 
-    // Strip bootstrap parameters that app-params.js may read from the URL.
-    for (const param of [
-      "access_token",
-      "clear_access_token",
-      "app_id",
-      "app_base_url",
-      "functions_version",
-      "from_url",
-    ]) {
+    for (const param of STRIPPED_PARAMS) {
       url.searchParams.delete(param);
     }
 

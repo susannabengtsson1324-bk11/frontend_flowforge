@@ -8,14 +8,14 @@ const LABELS = {
     scenario: "Scenario",
     scenarios: "Available scenarios",
     json: "Export JSON payload",
-    excel: "Export Excel (CSV)",
+    excel: "Export CSV",
   },
   sv: {
     nav: "Scenariofunktioner",
     scenario: "Scenario",
     scenarios: "Tillgängliga scenarier",
     json: "Exportera JSON",
-    excel: "Exportera Excel (CSV)",
+    excel: "Exportera CSV",
   },
 };
 
@@ -86,7 +86,7 @@ export default function UtilityRail({
             className="utility-action-button ur__action ur__action--primary"
           >
             <Download size={16} aria-hidden="true" />
-            <span className="ur__action-label">EXCEL</span>
+            <span className="ur__action-label">CSV</span>
           </button>
 
           {menu}
