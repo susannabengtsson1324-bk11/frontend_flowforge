@@ -39,17 +39,6 @@ import {
   MenuItem,
 } from "./components/UI/Menu";
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "./components/UI/alertbox.jsx";
-
-import {
   Breadcrumb,
   BreadcrumbItem,
   BreadcrumbLink,
@@ -58,14 +47,6 @@ import {
   BreadcrumbSeparator,
 } from "./components/UI/breadcrumbs.jsx";
 import { Card, CardContent } from "./components/UI/card.jsx";
-import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuLabel,
-  ContextMenuSeparator,
-  ContextMenuTrigger,
-} from "./components/UI/context-menue.jsx";
 import {
   Command,
   CommandInput,
@@ -133,16 +114,6 @@ import {
   SheetTrigger,
 } from "./components/UI/sheet.jsx";
 import {
-  Table,
-  TableBody,
-  TableCaption,
-  TableCell,
-  TableFooter,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "./components/UI/table.jsx";
-import {
   Tabs,
   TabsContent,
   TabsList,
@@ -188,6 +159,8 @@ import InvestmentImage from "./assets/Logotype-3.svg";
 import FlowForgeWordmark from "./assets/FlowForgeWordmark.svg";
 import TechnologyGreenLinesBackground from "./assets/technology-green-lines-background.jpg";
 import PageNotFound from "./lib/PageNotFound.jsx";
+import CashflowSchedule from "./components/CashflowSchedule.jsx";
+import ScenarioSummary from "./components/ScenarioSummary.jsx";
 
 const ValuationMatrix = lazy(() => import("./components/ValuationMatrix.jsx"));
 const LoanWorkbench = lazy(() => import("./components/LoanWorkbench.jsx"));
@@ -313,7 +286,6 @@ function App() {
   const [showNpvAlerts, setShowNpvAlerts] = useState(true);
   const [editingIndex, setEditingIndex] = useState(null);
   const [editDraft, setEditDraft] = useState({ t: "", amount: "" });
-  const [deleteIndex, setDeleteIndex] = useState(null);
   const makeId = () => crypto.randomUUID();
   const [mockPayments, setMockPayments] = useState([]);
   const isMobile = useIsMobile();
@@ -503,6 +475,19 @@ function App() {
     );
     setEditingIndex(null);
     toast.success("Cash flow updated");
+  };
+
+  const handleAddCashflow = () => {
+    const taken = new Set(cashflows.map((row) => row.t));
+    let t = 0;
+    while (taken.has(t)) t += 1;
+
+    const sorted = [...cashflows, { id: makeId(), t, amount: 0 }].sort(
+      (a, b) => a.t - b.t,
+    );
+    setCashflows(sorted);
+    setEditDraft({ t: String(t), amount: "0" });
+    setEditingIndex(sorted.findIndex((row) => row.t === t));
   };
 
   const handleDuplicateCashflow = (index) => {
@@ -1268,143 +1253,14 @@ function App() {
                       annuity={{ n: 20, pmt: 5000, growth: 0.02 }}
                     />
                   </Suspense>
-                  <section className="my-6 w-full min-w-0 cf-schedule">
-                    <header className="cf-schedule__header">
-                      <span className="cf-schedule__pipe" aria-hidden="true" />
-                      <div>
-                        <h2 className="cf-heading">Cash-flow schedule</h2>
-                        <p className="cf-schedule__description">
-                          Projected cash flows by year. Right-click a row for
-                          actions.
-                        </p>
-                      </div>
-                    </header>
-
-                    <div className="cf-schedule__table-wrap">
-                      <Table className="cf-table">
-                        <TableHeader>
-                          <TableRow>
-                            <TableHead>Year</TableHead>
-                            <TableHead>Type</TableHead>
-                            <TableHead className="table__right">
-                              Amount
-                            </TableHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {cashflows.map((cashflow, index) => (
-                            <ContextMenu key={cashflow.id}>
-                              <ContextMenuTrigger asChild>
-                                <TableRow className="cf-row" tabIndex={0}>
-                                  <TableCell>{cashflow.t}</TableCell>
-                                  <TableCell>
-                                    {cashflow.t === 0
-                                      ? "Initial investment"
-                                      : "Projected"}
-                                  </TableCell>
-                                  <TableCell
-                                    className={`table__right ${
-                                      cashflow.amount < 0
-                                        ? "cf-amount--out"
-                                        : "cf-amount--in"
-                                    }`}
-                                  >
-                                    {cashflow.amount.toLocaleString("en-US", {
-                                      style: "currency",
-                                      currency: "USD",
-                                    })}
-                                  </TableCell>
-                                </TableRow>
-                              </ContextMenuTrigger>
-
-                              <ContextMenuContent>
-                                <ContextMenuLabel>
-                                  Year {cashflow.t}
-                                </ContextMenuLabel>
-                                <ContextMenuSeparator />
-                                <ContextMenuItem
-                                  onSelect={() =>
-                                    setTimeout(
-                                      () => handleEditCashflow(index),
-                                      0,
-                                    )
-                                  }
-                                >
-                                  Edit
-                                </ContextMenuItem>
-                                <ContextMenuItem
-                                  onSelect={() =>
-                                    handleDuplicateCashflow(index)
-                                  }
-                                >
-                                  Duplicate
-                                </ContextMenuItem>
-                                <ContextMenuItem
-                                  disabled={cashflows.length <= 1}
-                                  onSelect={() =>
-                                    setTimeout(() => setDeleteIndex(index), 0)
-                                  }
-                                >
-                                  Delete
-                                </ContextMenuItem>
-                              </ContextMenuContent>
-                            </ContextMenu>
-                          ))}
-                        </TableBody>
-                        <TableFooter>
-                          <TableRow>
-                            <TableCell colSpan={2}>Net cash flow</TableCell>
-                            <TableCell
-                              className={`table__right ${
-                                cashflows.reduce((sum, c) => sum + c.amount, 0) <
-                                0
-                                  ? "cf-amount--out"
-                                  : "cf-amount--in"
-                              }`}
-                            >
-                              {cashflows
-                                .reduce((sum, c) => sum + c.amount, 0)
-                                .toLocaleString("en-US", {
-                                  style: "currency",
-                                  currency: "USD",
-                                })}
-                            </TableCell>
-                          </TableRow>
-                        </TableFooter>
-                        <TableCaption>
-                          Net cash flow is the undiscounted sum of all years.
-                        </TableCaption>
-                      </Table>
-                    </div>
-
-                    <AlertDialog
-                      open={deleteIndex !== null}
-                      onOpenChange={(open) => !open && setDeleteIndex(null)}
-                    >
-                      <AlertDialogContent>
-                        <AlertDialogHeader>
-                          <AlertDialogTitle>
-                            Delete year {cashflows[deleteIndex]?.t}?
-                          </AlertDialogTitle>
-                          <AlertDialogDescription>
-                            This removes the cash flow and updates the NPV,
-                            timeline, and spreadsheet.
-                          </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                          <AlertDialogCancel>Cancel</AlertDialogCancel>
-                          <AlertDialogAction
-                            onClick={() => {
-                              handleDeleteCashflow(deleteIndex);
-                              setDeleteIndex(null);
-                            }}
-                          >
-                            Delete
-                          </AlertDialogAction>
-                        </AlertDialogFooter>
-                      </AlertDialogContent>
-                    </AlertDialog>
-                  </section>
+                  <CashflowSchedule
+                    cashflows={cashflows}
+                    language={language}
+                    onAdd={handleAddCashflow}
+                    onEdit={handleEditCashflow}
+                    onDuplicate={handleDuplicateCashflow}
+                    onDelete={handleDeleteCashflow}
+                  />
                 </div>
               </TabsContent>
 
@@ -1422,52 +1278,16 @@ function App() {
               </TabsContent>
 
               <TabsContent value="studio" className="mt-4">
-                <Tabs
+                <ScenarioSummary
                   id="capital-studio-sections"
-                  value={activeStudioSection}
-                  onValueChange={setActiveStudioSection}
-                  className="mb-4 w-full min-w-0"
-                  style={{ scrollMarginTop: "1rem" }}
-                >
-                  <div className="w-full min-w-0 rounded-xl border border-border glass p-3 shadow-soft">
-                    <TabsList aria-label="Scenario sections">
-                      {[
-                        { value: "overview", label: "Overview" },
-                        { value: "cash-flow", label: "Cash flow" },
-                        { value: "loan", label: "Loan" },
-                      ].map(({ value, label }) => (
-                        <TabsTrigger
-                          key={value}
-                          value={value}
-                          className="utility-rail__scenario"
-                        >
-                          {label}
-                        </TabsTrigger>
-                      ))}
-                    </TabsList>
-
-                    <TabsContent
-                      value="overview"
-                      className="mt-4 text-xs text-muted-foreground"
-                    >
-                      Review your scenario assumptions and investment
-                      allocation.
-                    </TabsContent>
-                    <TabsContent
-                      value="cash-flow"
-                      className="mt-4 text-xs text-muted-foreground"
-                    >
-                      {cashflows.length} cash-flow entries in this scenario.
-                    </TabsContent>
-                    <TabsContent
-                      value="loan"
-                      className="mt-4 text-xs text-muted-foreground"
-                    >
-                      Loan principal: ${loan.principal.toLocaleString()} at{" "}
-                      {(loan.annualRate * 100).toFixed(2)}% annual interest.
-                    </TabsContent>
-                  </div>
-                </Tabs>
+                  language={language}
+                  section={activeStudioSection}
+                  onSectionChange={setActiveStudioSection}
+                  cashflows={cashflows}
+                  npv={heroNpvValue}
+                  loan={selectedLoan ?? loan}
+                  onOpenWorkspace={setActiveWorkspace}
+                />
 
                 <section
                   aria-label="Investment allocation"

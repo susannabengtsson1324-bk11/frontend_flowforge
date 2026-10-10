@@ -3539,96 +3539,12 @@ textarea::placeholder {
   background: linear-gradient(to bottom, var(--cf-green), #ff6610);
 }
 
-.cf-schedule .cf-table {
-  width: 100%;
-  margin: 0;
-  table-layout: fixed;
-  overflow: hidden;
-  border: 0;
-  border-spacing: 0;
-  border-collapse: separate;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  color: #fff;
-  font-family: "Fredoka", sans-serif;
-  font-size: 0.8rem;
-}
-
 .cf-schedule .cf-table caption {
   padding: 0.5rem 0.75rem;
   color: var(--muted-color);
   font-family: "Fredoka", sans-serif;
   font-size: 10px;
   text-align: left;
-}
-
-.cf-schedule .cf-table th {
-  padding: 0.5rem 0.75rem;
-  color: var(--muted-color);
-  background: linear-gradient(135deg, #000 0%, #0b2a0f 100%);
-  border-bottom: 1px solid rgb(102 255 16 / 20%);
-  font-family: "Fredoka", sans-serif;
-  font-size: 9px;
-  font-weight: 400;
-  letter-spacing: 0.08em;
-  text-align: left;
-  text-transform: uppercase;
-}
-
-.cf-schedule .cf-table td {
-  position: relative;
-  padding: 0.5rem 0.75rem;
-  border-bottom: 1px solid rgb(102 255 16 / 12%);
-  font-family: "Literaturnaya", serif;
-  font-size: 0.85rem;
-}
-
-.cf-schedule .cf-table tbody tr:last-child td {
-  border-bottom: 0;
-}
-
-.cf-schedule .cf-row {
-  cursor: context-menu;
-  transition:
-    background 0.2s ease,
-    box-shadow 0.2s ease;
-}
-
-.cf-schedule .cf-row:hover,
-.cf-schedule .cf-row[data-state="open"] {
-  background: linear-gradient(90deg, rgb(102 255 16 / 8%), transparent);
-  box-shadow: inset 3px 0 0 #66ff10;
-}
-
-.cf-schedule .cf-row td:nth-child(2)::after {
-  position: absolute;
-  top: 50%;
-  right: 0.5rem;
-  padding: 1px 6px;
-  border: 1px solid rgb(255 255 255 / 18%);
-  border-radius: 999px;
-  background: #000;
-  color: var(--muted-color);
-  content: "Right-click for actions";
-  font-family: "Fredoka", sans-serif;
-  font-size: 8px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(-50%);
-}
-
-.cf-schedule .cf-row:hover td:nth-child(2)::after {
-  opacity: 1;
-}
-
-@media (hover: none) {
-  .cf-schedule .cf-row td:nth-child(2)::after {
-    display: none;
-  }
 }
 
 .cf-schedule__description {
@@ -3645,7 +3561,7 @@ textarea::placeholder {
 
 .cf-schedule .cf-table {
   width: 100%;
-  min-width: 30rem;
+  min-width: 38rem;
   margin: 0;
   table-layout: fixed;
   border: 0;
@@ -3685,7 +3601,6 @@ textarea::placeholder {
 }
 
 .cf-schedule .cf-row {
-  cursor: context-menu;
   transition:
     background 0.2s ease,
     box-shadow 0.2s ease;
@@ -3701,34 +3616,171 @@ textarea::placeholder {
   box-shadow: inset 3px 0 0 var(--cf-green);
 }
 
-.cf-schedule .cf-row td:nth-child(2)::after {
-  position: absolute;
-  top: 50%;
-  right: 0.5rem;
-  padding: 1px 6px;
-  border: 1px solid rgb(255 255 255 / 18%);
-  border-radius: 999px;
-  background: #000;
-  color: var(--muted-color);
-  content: "Right-click for actions";
+.cf-schedule__add {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.25rem;
+  margin-left: auto;
+  padding: 0 0.75rem;
+  border: 1px solid rgb(var(--cf-green-rgb) / 40%);
+  border-radius: 0.5rem;
+  background: rgb(var(--cf-green-rgb) / 15%);
+  color: var(--cf-green);
   font-family: "Fredoka", sans-serif;
-  font-size: 8px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 11px;
   white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(-50%);
-  transition: opacity 0.15s ease;
+  cursor: pointer;
 }
 
-.cf-schedule .cf-row:hover td:nth-child(2)::after {
-  opacity: 1;
+.cf-schedule__add:hover {
+  background: rgb(var(--cf-green-rgb) / 28%);
 }
 
-@media (hover: none) {
-  .cf-schedule .cf-row td:nth-child(2)::after {
-    display: none;
+.cf-schedule__add:focus-visible,
+.cf-actions__button:focus-visible {
+  outline: 2px solid var(--cf-green);
+  outline-offset: 2px;
+}
+
+.cf-actions {
+  display: inline-flex;
+  gap: 0.25rem;
+}
+
+.cf-actions__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 0.375rem;
+  background: transparent;
+  color: var(--muted-color);
+  cursor: pointer;
+}
+
+.cf-actions__button:hover:not(:disabled) {
+  color: var(--cf-green);
+  border-color: var(--cf-green);
+}
+
+.cf-actions__button--danger:hover:not(:disabled) {
+  color: #ff6b6b;
+  border-color: #ff6b6b;
+}
+
+.cf-actions__button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.ss {
+  width: 100%;
+  min-width: 0;
+  margin-bottom: 1rem;
+  padding: 0.75rem;
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 0.75rem;
+  background: rgb(0 0 0 / 45%);
+  scroll-margin-top: 1rem;
+}
+
+.ss__panel {
+  margin-top: 0.75rem;
+}
+
+.ss__intro {
+  margin: 0 0 0.5rem;
+  color: var(--muted-color);
+  font-size: 0.75rem;
+}
+
+.ss__stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.ss__stat {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid rgb(102 255 16 / 20%);
+  border-radius: 0.5rem;
+  background: #000;
+}
+
+.ss__label {
+  color: var(--muted-color);
+  font-family: var(--font-heading);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ss__value {
+  margin: 0.125rem 0 0;
+  font-family: "Literata", serif;
+  font-size: 1rem;
+}
+
+.ss__value--in {
+  color: #66ff10;
+}
+
+.ss__value--out {
+  color: #ff6610;
+}
+
+.ss__value--neutral {
+  color: #fff;
+}
+
+.ss__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  margin-top: 0.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid rgb(102 255 16 / 40%);
+  border-radius: 0.5rem;
+  background: rgb(102 255 16 / 15%);
+  color: #66ff10;
+  font-family: var(--font-heading);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.ss__link:hover {
+  background: rgb(102 255 16 / 28%);
+}
+
+.ss__link:focus-visible {
+  outline: 2px solid #00ff66;
+  outline-offset: 2px;
+}
+
+.cf-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (pointer: coarse) {
+  .cf-actions__button {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
+
+@media (max-width: 40rem) {
+  .cf-schedule__header {
+    flex-wrap: wrap;
   }
 }
 /* ==========================================================================
