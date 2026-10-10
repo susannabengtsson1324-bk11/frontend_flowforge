@@ -2,6 +2,22 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+   FlowForge styles — table of contents (search for the section title)
+   Tokens/base:  Fonts and theme tokens · Base styles and reset · Typography
+   Sidebar:      Progress bar · Sidebar calendar · Sidebar menubar · Popover ·
+                 Sidebar Section · Breadcrumbs · Utility rail · NPV alerts
+   Pages:        Register page · Hero header · Authentication
+   Overlays:     Command menu · Context menu · Dialogs · Alert dialog / Alert box ·
+                 Tooltip
+   Components:   Shared controls and forms · Card · Buttons · Sidebar accordion
+                 and data tables · Resizable panels
+   Finance UI:   Cash-flow schedule rows · Parameter console · Cashflow timeline ·
+                 Valuation Matrix · Spreadsheet grid · Loan balance chart
+                 overrides · Loan workbench · Shared chart styles · Capital Studio
+   Last:         Responsive layout (overrides; keep near the end)
+*/
+
 @media (hover: hover) {
   :where(
     section,
@@ -77,7 +93,7 @@
 }
 
 /* ==========================================================================
-   1. Fonts and theme tokens
+   Fonts and theme tokens
    ========================================================================== */
 
 @font-face {
@@ -307,6 +323,8 @@
 
 .sb__menubar--top {
   display: flex;
+  flex-wrap: wrap;
+  box-sizing: border-box;
   width: 100%;
   height: auto;
   margin: 0 0 1rem;
@@ -327,6 +345,7 @@
   border-radius: 4px;
   font-family: "Hanken Grotesk", sans-serif;
   font-size: 0.85rem;
+  white-space: nowrap;
   transition:
     background-color 0.15s ease,
     color 0.15s ease;
@@ -350,9 +369,13 @@
   outline: 0;
 }
 
+/* Dropdowns stay inside the viewport and scroll when space is short */
 .sb__menu-content {
   z-index: 200;
   min-width: 12rem;
+  max-width: calc(100vw - 1rem);
+  max-height: var(--radix-menubar-content-available-height, 80vh);
+  overflow-y: auto;
   color: #fff;
   background: linear-gradient(160deg, #000 0%, #000 45%, rgb(0 90 45) 100%);
   border: 1px solid rgb(255 255 255 / 60%);
@@ -360,14 +383,6 @@
   outline: 0;
   box-shadow: none;
   font-family: "Hanken Grotesk", sans-serif;
-}
-
-.sb__menubar-action {
-  display: inline-flex;
-  align-items: center;
-  background: transparent;
-  border: 0;
-  cursor: pointer;
 }
 
 /* Reserve space for checkbox and radio indicators */
@@ -460,15 +475,6 @@
   min-width: 0;
 }
 
-.sb__menubar--top {
-  flex-wrap: wrap;
-  box-sizing: border-box;
-}
-
-.sb__menubar--top [role="menuitem"] {
-  white-space: nowrap;
-}
-
 /* Collapsed sidebar (3.5rem): stack the triggers vertically */
 [data-slot="sidebar"][data-collapsed="true"] .sb__menubar--top {
   flex-direction: column;
@@ -487,13 +493,6 @@
   text-overflow: ellipsis;
 }
 
-/* Dropdowns stay inside the viewport and scroll when space is short */
-.sb__menu-content {
-  max-width: calc(100vw - 1rem);
-  max-height: var(--radix-menubar-content-available-height, 80vh);
-  overflow-y: auto;
-}
-
 /* Larger touch targets on touch devices */
 @media (pointer: coarse) {
   .sb__menubar--top [role="menuitem"],
@@ -508,8 +507,7 @@
 }
 
 /* Command dialog */
-[role="dialog"]:has([cmdk-root]),
-.cmd-dialog {
+[role="dialog"]:has([cmdk-root]) {
   color: #fff;
   background: linear-gradient(160deg, #000 0%, #000 45%, rgb(0 90 45) 100%);
   border: 1px solid rgb(255 255 255 / 60%);
@@ -736,6 +734,10 @@
 }
 
 .sb .sb__content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.25rem 0.5rem 0.5rem;
   overflow: hidden;
 }
 
@@ -775,13 +777,6 @@
   .sb .sb__content[data-state] {
     animation: none;
   }
-}
-
-.sb .sb__content {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  padding: 0.25rem 0.5rem 0.5rem;
 }
 
 .sb .sb__link {
@@ -1432,11 +1427,15 @@
 }
 
 .sheet__content--top {
+  --sheet-in: sheet-in-top;
+  --sheet-out: sheet-out-top;
   inset: 0 0 auto 0;
   border-bottom: 1px solid rgba(255, 255, 255, 0.3);
 }
 
 .sheet__content--bottom {
+  --sheet-in: sheet-in-bottom;
+  --sheet-out: sheet-out-bottom;
   inset: auto 0 0 0;
   border-top: 1px solid rgba(255, 255, 255, 0.3);
 }
@@ -1450,11 +1449,15 @@
 }
 
 .sheet__content--left {
+  --sheet-in: sheet-in-left;
+  --sheet-out: sheet-out-left;
   left: 0;
   border-right: 1px solid rgba(255, 255, 255, 0.3);
 }
 
 .sheet__content--right {
+  --sheet-in: sheet-in-right;
+  --sheet-out: sheet-out-right;
   right: 0;
   border-left: 1px solid rgba(255, 255, 255, 0.3);
 }
@@ -1465,26 +1468,6 @@
 
 .sheet__content[data-state="closed"] {
   animation: var(--sheet-out) 0.2s ease-in;
-}
-
-.sheet__content--top {
-  --sheet-in: sheet-in-top;
-  --sheet-out: sheet-out-top;
-}
-
-.sheet__content--bottom {
-  --sheet-in: sheet-in-bottom;
-  --sheet-out: sheet-out-bottom;
-}
-
-.sheet__content--left {
-  --sheet-in: sheet-in-left;
-  --sheet-out: sheet-out-left;
-}
-
-.sheet__content--right {
-  --sheet-in: sheet-in-right;
-  --sheet-out: sheet-out-right;
 }
 
 .sheet__close {
@@ -1739,7 +1722,6 @@
   background: rgba(255, 255, 255, 0.2);
 }
 
-.sb .sb__notes-label,
 .sb .sb__field-label {
   font-family: "Hanken Grotesk", sans-serif;
   font-size: 0.7rem;
@@ -1795,8 +1777,6 @@
   outline: 2px solid var(--accent-color, #00ff66);
   outline-offset: 2px;
 }
-
-/* Fredoka for everything inside the sidebar content */
 
 /* ==========================================================================
    Breadcrumbs
@@ -1856,15 +1836,10 @@
   color: #aaa;
 }
 
-/* Sidebar breadcrumb */
+/* Sidebar breadcrumb (hidden when the sidebar is collapsed, see Sidebar menubar) */
 .sb__breadcrumb {
   padding: 0.25rem 0.5rem;
   font-family: "Fredoka", sans-serif;
-}
-
-/* Hide breadcrumbs when the sidebar is collapsed */
-[data-collapsible="icon"] .sb__breadcrumb {
-  display: none;
 }
 
 /* Anchor scrolling */
@@ -1892,7 +1867,7 @@
 }
 
 /* ==========================================================================
-   2. Base styles and reset
+   Base styles and reset
    ========================================================================== */
 
 *,
@@ -1983,7 +1958,7 @@ select:focus {
 }
 
 /* ==========================================================================
-   3. Typography
+   Typography
    ========================================================================== */
 
 h1 {
@@ -1993,27 +1968,15 @@ h1 {
   line-height: 1.15;
 }
 
-h1.title-main {
-  overflow-wrap: anywhere;
-  font-size: clamp(1.75rem, 7vw, 2.5rem);
-}
-
-/* Other headings and title utility classes use Fredoka Light. */
+/* Other headings use Fredoka Light. */
 h2,
 h3,
 h4,
 h5,
-h6,
-.title-main,
-.title-line {
+h6 {
   font-family: var(--font-heading);
   font-weight: 300;
   line-height: 1.25;
-}
-
-h1.title-main {
-  font-family: var(--font-h1);
-  font-weight: 700;
 }
 
 h2 {
@@ -2022,63 +1985,6 @@ h2 {
 
 h3 {
   font-size: clamp(1.15rem, 4vw, 1.5rem);
-}
-
-/* Apply Limelight only to explicitly marked titles. */
-.title-limelight {
-  font-family: var(--font-display);
-  font-weight: 400;
-}
-
-.title-line {
-  display: block;
-}
-
-.title-line-upper {
-  font-size: clamp(1.35rem, 7vw, 1.8rem);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.title-line-mid {
-  font-size: clamp(1.15rem, 5vw, 1.4rem);
-}
-
-.title-line-low {
-  font-size: clamp(1rem, 4vw, 1.2rem);
-}
-
-.title-line + .title-line {
-  margin-top: 0.25rem;
-}
-
-.subtitle {
-  margin: 0.5rem 0.25rem 0.25rem;
-}
-
-.subtitle-large {
-  font-size: 1.1rem;
-}
-
-.subtitle-semibold {
-  font-weight: 400;
-}
-
-.semititle {
-  margin: 0.25rem;
-}
-
-.semititle-cursive {
-  font-style: italic;
-}
-
-.body-text {
-  margin: 0.5rem 0.25rem 0.75rem;
-  font-size: 0.95rem;
-}
-
-.half-tab {
-  padding-left: 0.5rem;
 }
 
 /* ==========================================================================
@@ -2118,7 +2024,7 @@ h3 {
 }
 
 /* ==========================================================================
-   4. Utility Rail
+   Utility rail
    ========================================================================== */
 
 .ur {
@@ -2397,13 +2303,11 @@ h3 {
   }
 }
 
-.utility-rail-menu,
 .utility-rail-menu-content {
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
 
-.utility-rail-menu::-webkit-scrollbar,
 .utility-rail-menu-content::-webkit-scrollbar {
   display: none;
 }
@@ -2446,32 +2350,8 @@ h3 {
 }
 
 /* ==========================================================================
-   4. NPV alerts
+   NPV alerts
    ========================================================================== */
-
-.npv-alert-toggle {
-  min-height: 2.25rem;
-  flex-shrink: 0;
-  padding: 0 0.75rem;
-  color: #fff;
-  background: linear-gradient(100deg, #000, #06140a);
-  border: 1px solid rgb(255 255 255 / 60%);
-  border-radius: 0.5rem;
-  transition:
-    background 150ms ease,
-    border-color 150ms ease;
-}
-
-.npv-alert-toggle:hover {
-  background: rgb(0 255 102 / 40%);
-  border-color: #66ff10;
-}
-
-.npv-alert-toggle--active {
-  color: #fff;
-  background: linear-gradient(100deg, #000, #064d20);
-  border-color: #00ff66;
-}
 
 #npv-alerts .rate-metric-label {
   color: var(--muted-color);
@@ -2479,10 +2359,6 @@ h3 {
 
 #npv-alerts .rate-metric-value {
   color: #00ff66;
-}
-
-.npv-impact {
-  color: #ff6610;
 }
 
 /* ==========================================================================
@@ -3102,27 +2978,8 @@ h3 {
 }
 
 /* ==========================================================================
-   4. Shared controls and forms
+   Shared controls and forms
    ========================================================================== */
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 2.25rem;
-  padding: 0.5rem 0.75rem;
-  color: var(--black);
-  background: var(--accent-color);
-  border: 1px solid var(--accent-color);
-  border-radius: 4px;
-  font-weight: 400;
-  letter-spacing: 0.05em;
-}
-
-.btn:hover:not(:disabled) {
-  background: var(--white);
-  border-color: var(--white);
-}
 
 input,
 textarea,
@@ -3150,7 +3007,7 @@ textarea::placeholder {
 }
 
 /* ==========================================================================
-   6. Command menu
+   Command menu
    ========================================================================== */
 
 .flowforge-command {
@@ -3261,7 +3118,7 @@ textarea::placeholder {
 }
 
 /* ==========================================================================
-   7. Context menu
+   Context menu
    ========================================================================== */
 
 .flowforge-context-menu__content {
@@ -3367,115 +3224,11 @@ textarea::placeholder {
 }
 
 /* ==========================================================================
-   Clickable table rows (context-menu triggers)
+   Cash-flow schedule rows (context-menu triggers)
    ========================================================================== */
 
-.cf-table {
-  overflow: hidden;
-  border-spacing: 0;
-  border-collapse: separate;
-  background: linear-gradient(160deg, #000 0%, #07140a 100%);
-  border: 1px solid rgb(255 255 255 / 25%);
-  border-radius: 0.75rem;
-  box-shadow:
-    0 0 0 1px rgb(0 0 0 / 60%),
-    0 0 24px rgb(102 255 16 / 8%);
-}
-
-.cf-table caption {
-  padding: 0.5rem;
-  color: var(--muted-color);
-  font-family: "Fredoka", sans-serif;
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.cf-table th {
-  padding: 0.6rem 0.75rem;
-  color: var(--muted-color);
-  border-bottom: 1px solid rgb(255 255 255 / 25%);
-  font-size: 10px;
-  font-weight: 400;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.cf-table td {
-  padding: 0.5rem 0.75rem;
-  border-bottom: 1px solid rgb(255 255 255 / 10%);
-  font-family: "Literata", serif;
-  font-size: 0.85rem;
-}
-
-.cf-table tbody tr:last-child td {
-  border-bottom: 0;
-}
-
-.cf-row {
-  cursor: context-menu;
-  transition:
-    background 0.2s ease,
-    box-shadow 0.2s ease;
-}
-
-.cf-row:hover,
-.cf-row[data-state="open"] {
-  background: linear-gradient(90deg, rgb(102 255 16 / 10%), transparent);
-  box-shadow: inset 3px 0 0 #66ff10;
-}
-
 /* "Right-click" hint on the hovered row, in the Type cell */
-.cf-row td:nth-child(2) {
-  position: relative;
-}
-
 .cf-row:hover td:nth-child(2)::after {
-  content: "Right-click for actions";
-  position: absolute;
-  top: 50%;
-  right: 0.5rem;
-  padding: 1px 6px;
-  color: var(--muted-color);
-  background: #000;
-  border: 1px solid rgb(255 255 255 / 18%);
-  border-radius: 999px;
-  font-family: "Fredoka", sans-serif;
-  font-size: 8px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  transform: translateY(-50%);
-  pointer-events: none;
-}
-
-/* No right-click on touch devices */
-@media (hover: none) {
-  .cf-row:hover td:nth-child(2)::after {
-    display: none;
-  }
-}
-
-[data-slot="cashflow-row"],
-.cf-row {
-  cursor: context-menu;
-  transition:
-    background 0.2s ease,
-    box-shadow 0.2s ease;
-}
-
-.cf-row:hover,
-.cf-row[data-state="open"] {
-  background: linear-gradient(90deg, rgb(102 255 16 / 8%), transparent);
-  box-shadow: inset 3px 0 0 #66ff10;
-}
-
-/* "Right-click" hint shown on the hovered row */
-.cf-row td:last-child {
-  position: relative;
-}
-
-.cf-row:hover td:last-child::after {
   content: "Right-click for actions";
   position: absolute;
   top: 50%;
@@ -3496,7 +3249,7 @@ textarea::placeholder {
 
 /* No right-click on touch devices, so hide the hint there */
 @media (hover: none) {
-  .cf-row:hover td:last-child::after {
+  .cf-row:hover td:nth-child(2)::after {
     display: none;
   }
 }
@@ -3550,7 +3303,9 @@ textarea::placeholder {
   color: var(--muted-color);
   font-family: "Fredoka", sans-serif;
   font-size: 10px;
+  letter-spacing: 0.06em;
   text-align: left;
+  text-transform: uppercase;
 }
 
 .cf-schedule__description {
@@ -3607,6 +3362,7 @@ textarea::placeholder {
 }
 
 .cf-schedule .cf-row {
+  cursor: context-menu;
   transition:
     background 0.2s ease,
     box-shadow 0.2s ease;
@@ -3790,7 +3546,7 @@ textarea::placeholder {
   }
 }
 /* ==========================================================================
-   8. Dialogs
+   Dialogs
    ========================================================================== */
 
 /* Dialog shell */
@@ -3956,7 +3712,7 @@ textarea::placeholder {
 }
 
 /* ==========================================================================
-   9. Card.jsx
+   Card
    ========================================================================== */
 
 .flowforge-card {
@@ -4012,7 +3768,7 @@ textarea::placeholder {
 }
 
 /* ==========================================================================
-   13. Authentication
+   Authentication
    ========================================================================== */
 
 .auth-layout {
@@ -4077,9 +3833,6 @@ textarea::placeholder {
   display: block;
   margin-bottom: 0.35rem;
   color: var(--white);
-}
-
-.auth-card label {
   font-family: var(--font-heading);
 }
 
@@ -4323,24 +4076,8 @@ textarea::placeholder {
 }
 
 /* ==========================================================================
-   15. Modules, accordion, and tables (New update Menue)
+   Sidebar accordion and data tables
    ========================================================================== */
-
-.module {
-  width: 100%;
-  margin: 0.75rem 0;
-  padding: 0.75rem 0.5rem 1rem;
-  overflow: hidden;
-  background: rgb(0 0 0 / 90%);
-  border: 1px solid var(--white);
-  border-radius: 4px;
-}
-
-.accordion {
-  width: 100%;
-  margin: 1rem 0;
-  border-top: 1px solid var(--border-color);
-}
 
 .Dropdown-accordion {
   width: 100%;
@@ -4373,108 +4110,30 @@ textarea::placeholder {
   color: #66ff10 !important;
 }
 
-.Dropdown-accordion button:focus-visible {
-  outline: 2px solid #00ff66;
-  outline-offset: 2px;
-}
-
-.accordion-item {
-  border-bottom: 1px solid var(--border-color);
-}
-
-.accordion-trigger {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  padding: 1rem 0;
-  color: var(--white);
-  background: transparent;
-  border: 0;
-  text-align: left;
-}
-
-.accordion-trigger:hover {
-  color: var(--accent-color);
-}
-
-.accordion-content {
-  padding-bottom: 1rem;
-  color: var(--muted-color);
-  font-size: 0.9rem;
-}
-
-.data-table,
-.demo-table {
-  width: 100%;
-  margin: 0.75rem 0;
-  table-layout: fixed;
-  font-size: 0.8rem;
-}
-
-.data-table {
-  border-spacing: 0;
-  border-collapse: collapse;
-}
-
-.demo-table {
-  border-spacing: 2px;
-  border-collapse: separate;
-}
-
-.data-table th,
-.data-table td,
-.demo-table th,
-.demo-table td {
-  max-width: 0;
-  padding: 0.35rem;
-  overflow-wrap: anywhere;
-  text-align: left;
-  border: 1px solid var(--white);
-}
-
-.table-caption {
-  caption-side: top;
-  margin-bottom: 0.25rem;
-  font-size: 0.85rem;
-}
-
-.table-caption-bottom {
-  caption-side: bottom;
-  margin-top: 0.25rem;
-}
-
-[role="menuitem"]:focus-visible,
+.Dropdown-accordion button:focus-visible,
 .Dropdown-accordion__trigger:focus-visible {
   outline: 2px solid #00ff66;
   outline-offset: 2px;
 }
 
-.data-table,
-.demo-table,
-.cf-table {
+[role="menuitem"]:focus-visible {
+  outline: 2px solid #00ff66;
+  outline-offset: 2px;
+}
+
+.data-table {
   width: 100%;
   margin: 0.75rem 0;
   table-layout: fixed;
+  border-spacing: 0;
+  border-collapse: collapse;
   color: #fff;
   font-family: "Fredoka", sans-serif;
   font-size: 0.8rem;
 }
 
-.data-table {
-  border-spacing: 0;
-  border-collapse: collapse;
-}
-
-.demo-table {
-  border-spacing: 2px;
-  border-collapse: separate;
-}
-
 .data-table th,
-.data-table td,
-.demo-table th,
-.demo-table td {
+.data-table td {
   max-width: 0;
   padding: 0.35rem;
   overflow-wrap: anywhere;
@@ -4482,8 +4141,7 @@ textarea::placeholder {
   border: 1px solid rgb(255 255 255 / 25%);
 }
 
-.data-table th,
-.demo-table th {
+.data-table th {
   color: var(--muted-color);
   background: linear-gradient(135deg, #000 0%, #0b2a0f 100%);
   font-size: 10px;
@@ -4492,8 +4150,7 @@ textarea::placeholder {
   text-transform: uppercase;
 }
 
-.data-table td,
-.demo-table td {
+.data-table td {
   font-family: "Literata", serif;
   font-size: 0.8rem;
 }
@@ -4507,11 +4164,6 @@ textarea::placeholder {
   margin-bottom: 0.25rem;
   color: var(--muted-color);
   font-size: 0.85rem;
-}
-
-.table-caption-bottom {
-  caption-side: bottom;
-  margin-top: 0.25rem;
 }
 
 .payments__filter {
@@ -4610,7 +4262,7 @@ textarea::placeholder {
 
 .gold-strip__num {
   color: #fff;
-  font-family: "Literuynaya", serif;
+  font-family: "Literaturnaya", serif;
 }
 
 .gold-strip__num--spot {
@@ -4672,7 +4324,7 @@ textarea::placeholder {
 }
 
 /* ==========================================================================
-   16. Button component
+   Buttons
    ========================================================================== */
 
 .ui-button {
@@ -4784,18 +4436,8 @@ textarea::placeholder {
 }
 
 /* ==========================================================================
-   17. Utility graphics
+   Tooltip
    ========================================================================== */
-
-.sprite {
-  width: 32px;
-  height: 32px;
-  background: url("/sprite.png") no-repeat;
-}
-
-.sprite-empty {
-  background-position: 0 0;
-}
 
 .tooltip {
   position: fixed;
@@ -4808,25 +4450,6 @@ textarea::placeholder {
   pointer-events: none;
   opacity: 0;
   transition: opacity 150ms ease-out;
-}
-
-.spotlight-line {
-  position: fixed;
-  z-index: 9;
-  width: 2px;
-  height: 0;
-  background: var(--accent-color);
-  opacity: 0;
-}
-
-/* ==========================================================================
-   Data table chart image
-   ========================================================================== */
-
-.datatable__chart {
-  display: block;
-  width: 100%;
-  max-width: 100%;
 }
 
 /* ==========================================================================
@@ -5843,7 +5466,7 @@ textarea::placeholder {
 }
 
 .lw__button:hover,
-.lw__button--active {
+.lw__button[aria-pressed="true"] {
   border-color: var(--lw-green);
   background: linear-gradient(135deg, #000 0%, #14451a 100%);
   box-shadow: inset 0 0 14px rgb(var(--lw-green-rgb) / 18%);
@@ -6003,34 +5626,10 @@ textarea::placeholder {
   box-shadow: 0 0 8px rgb(var(--lw-orange-rgb) / 50%);
 }
 
-/* Color utilities used by the workbench ------------------------------------ */
+/* Tailwind-style color helpers used by the shared UI components --------- */
 
 .bg-primary {
   background-color: #ff6610;
-}
-
-.bg-primary\/70 {
-  background-color: rgb(255 102 16 / 70%);
-}
-
-.bg-success {
-  background-color: #66ff10;
-}
-
-.bg-success\/70 {
-  background-color: rgb(102 255 16 / 70%);
-}
-
-.bg-border\/60 {
-  background-color: rgb(255 255 255 / 15%);
-}
-
-.bg-foreground\/5 {
-  background-color: rgb(255 255 255 / 5%);
-}
-
-.text-success {
-  color: #66ff10;
 }
 
 .text-primary {
@@ -6045,14 +5644,8 @@ textarea::placeholder {
   color: rgb(255 255 255 / 70%);
 }
 
-@media (min-width: 1024px) {
-  .lw__stats {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-
 /* ==========================================================================
-   11. Shared chart styles
+   Shared chart styles
    ========================================================================== */
 
 .flowforge-chart {
@@ -6424,7 +6017,7 @@ textarea::placeholder {
 }
 
 /* ==========================================================================
-   18. Responsive layout
+   Responsive layout
    ========================================================================== */
 
 @media (min-width: 480px) {
@@ -6440,37 +6033,14 @@ textarea::placeholder {
     padding: 2rem;
   }
 
-  .data-table,
-  .demo-table {
+  .data-table {
     font-size: 0.9rem;
-  }
-}
-
-@media (min-width: 640px) {
-  .ff-alert-footer {
-    flex-direction: row;
-    justify-content: flex-end;
   }
 }
 
 @media (min-width: 768px) {
   main {
     padding: 1.5rem;
-  }
-
-  .module {
-    margin: 0.75rem 1rem;
-    padding-inline: 0.75rem;
-  }
-
-  .subtitle,
-  .semititle,
-  .body-text {
-    margin-inline: 1rem;
-  }
-
-  .title-line-upper {
-    letter-spacing: 0.12em;
   }
 }
 
@@ -6562,13 +6132,8 @@ textarea::placeholder {
 
 @media (min-width: 640px) {
   .ff-alert-footer {
-    flex-direction: row;
     justify-content: flex-end;
   }
-}
-
-.ff-alert-footer .ui-button {
-  width: auto;
 }
 
 /* 404 page */
