@@ -4,6 +4,9 @@ import { toast } from "sonner";
 import { Toaster } from "./components/UI/sonner.jsx";
 import { useIsMobile } from "./components/hooks/use-mobile.jsx";
 import { useGoldRates } from "./components/hooks/use-gold-rates.jsx";
+import LocationDialog, {
+  GEO_ANSWERED_KEY,
+} from "./components/LocationDialog.jsx";
 
 import {
   buildCashflowRows,
@@ -139,6 +142,7 @@ import TechnologyGreenLinesBackground from "./assets/technology-green-lines-back
 
 const ValuationMatrix = lazy(() => import("./components/ValuationMatrix.jsx"));
 const LoanWorkbench = lazy(() => import("./components/LoanWorkbench.jsx"));
+const LoanSpotlight = lazy(() => import("./components/LoanSpotlight.jsx"));
 const CapitalStudio = lazy(() => import("./components/CapitalStudio.jsx"));
 
 const HERO_SCENARIO = {
@@ -162,6 +166,7 @@ const SCENARIO_TABS = [
 const WORKSPACE_TABS = [
   { value: "valuation", label: "Valuation Lab" },
   { value: "loan", label: "Loan Workbench" },
+  { value: "spotlight", label: "Loan Spotlight" },
   { value: "studio", label: "Capital Studio" },
 ];
 
@@ -188,6 +193,10 @@ function App() {
   const [activeWorkspace, setActiveWorkspace] = useState("loan");
   const [activeStudioSection, setActiveStudioSection] = useState("overview");
   const [period, setPeriod] = useState({ start: null, end: null });
+
+  // Location prompt (shown once after login) and the timestamp it returns
+  const [locationOpen, setLocationOpen] = useState(false);
+  const [locatedAt, setLocatedAt] = useState(null);
 
   // Scenario data
   const [params, setParams] = useState({
@@ -230,6 +239,17 @@ function App() {
   const handleCreateScenario = (scenario) => {
     setCurrency(scenario.currency);
     if (scenario.notes) setNotes(scenario.notes);
+  };
+
+  // Opens the location dialog once per browser, right after login/registration.
+  const promptForLocation = () => {
+    let answered = false;
+    try {
+      answered = localStorage.getItem(GEO_ANSWERED_KEY) === "1";
+    } catch {
+      // Storage can be blocked; treat as not answered.
+    }
+    if (!answered) setLocationOpen(true);
   };
 
   const annualRate = Number(params.discountRate) || 0;
@@ -390,6 +410,7 @@ function App() {
         onRegister={(nextUser) => {
           setUser(nextUser);
           setSignedIn(true);
+          promptForLocation();
           navigate(safeReturnTo(), { replace: true });
         }}
         onBackToLogin={() => navigate("/login", { replace: true })}
@@ -439,6 +460,7 @@ function App() {
         onLogin={(nextUser) => {
           setUser(nextUser);
           setSignedIn(true);
+          promptForLocation();
         }}
         onForgotPassword={() => navigate("/forgot-password")}
       />
@@ -620,6 +642,7 @@ function App() {
                   range={period}
                   onChange={setPeriod}
                   locale={language}
+                  focusDate={locatedAt}
                 />
 
                 <Button
@@ -771,7 +794,10 @@ function App() {
                 }))
               }
             >
-              <ToggleGroupItem value="discrete" className="utility-rail__scenario">
+              <ToggleGroupItem
+                value="discrete"
+                className="utility-rail__scenario"
+              >
                 Discrete
               </ToggleGroupItem>
               <ToggleGroupItem
@@ -822,11 +848,14 @@ function App() {
         />
 
         <div id="capital">
-          <GoldCurrencyStrip
-            gold={goldRates}
-            amount={DEFAULT_LOAN.principal}
-            currencyCode={currency}
-          />
+          {/* The Loan Spotlight tab shows its own gold strip at the top. */}
+          {activeWorkspace !== "spotlight" && (
+            <GoldCurrencyStrip
+              gold={goldRates}
+              amount={DEFAULT_LOAN.principal}
+              currencyCode={currency}
+            />
+          )}
           <Tabs
             value={activeWorkspace}
             onValueChange={setActiveWorkspace}
@@ -876,7 +905,9 @@ function App() {
                     </ResizablePanelGroup>
                   )}
                   <Suspense
-                    fallback={<SectionFallback label="Loading valuation matrix" />}
+                    fallback={
+                      <SectionFallback label="Loading valuation matrix" />
+                    }
                   >
                     <ValuationMatrix
                       cashflows={cashflows}
@@ -899,7 +930,9 @@ function App() {
               <TabsContent value="loan" className="mt-4">
                 <div>
                   <Suspense
-                    fallback={<SectionFallback label="Loading loan workbench" />}
+                    fallback={
+                      <SectionFallback label="Loading loan workbench" />
+                    }
                   >
                     <LoanWorkbench
                       loan={selectedLoan}
@@ -908,6 +941,20 @@ function App() {
                     />
                   </Suspense>
                 </div>
+              </TabsContent>
+
+              <TabsContent value="spotlight" className="mt-4">
+                <Suspense
+                  fallback={<SectionFallback label="Loading loan spotlight" />}
+                >
+                  <LoanSpotlight
+                    loan={selectedLoan ?? DEFAULT_LOAN}
+                    params={params}
+                    currency={currency}
+                    language={language}
+                    goldRates={goldRates}
+                  />
+                </Suspense>
               </TabsContent>
 
               <TabsContent value="studio" className="mt-4">
@@ -929,7 +976,9 @@ function App() {
 
                 <div className="mt-4">
                   <Suspense
-                    fallback={<SectionFallback label="Loading capital studio" />}
+                    fallback={
+                      <SectionFallback label="Loading capital studio" />
+                    }
                   >
                     <CapitalStudio
                       rate={Number(params.discountRate) || 0}
@@ -978,6 +1027,17 @@ function App() {
           open={newScenarioOpen}
           onOpenChange={setNewScenarioOpen}
           onCreate={handleCreateScenario}
+        />
+
+        <LocationDialog
+          open={locationOpen}
+          onOpenChange={setLocationOpen}
+          language={language}
+          onApply={({ language: lang, currency: cur, timestamp }) => {
+            setLanguage(lang);
+            setCurrency(cur);
+            if (timestamp) setLocatedAt(new Date(timestamp));
+          }}
         />
 
         <Sheet open={commandOpen} onOpenChange={setCommandOpen}>

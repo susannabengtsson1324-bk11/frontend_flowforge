@@ -6,6 +6,7 @@ import {
   CollapsibleTrigger,
 } from "./UI/collapsible.jsx";
 
+
 const STORAGE_PREFIX = "flowforge:sidebar-section:";
 
 function readStored(key, fallback) {

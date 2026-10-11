@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const startOfDay = (date) =>
   new Date(date.getFullYear(), date.getMonth(), date.getDate());
@@ -14,9 +14,16 @@ function SidebarCalendar({
   range = { start: null, end: null },
   onChange,
   locale = "en",
+  focusDate = null,
 }) {
   const [viewDate, setViewDate] = useState(() => startOfDay(new Date()));
   const today = startOfDay(new Date());
+
+  useEffect(() => {
+    if (focusDate) setViewDate(startOfDay(focusDate));
+  }, [focusDate?.getTime()]);
+
+  const located = focusDate ? startOfDay(focusDate) : null;
 
   const year = viewDate.getFullYear();
   const month = viewDate.getMonth();
@@ -130,7 +137,9 @@ function SidebarCalendar({
               type="button"
               className={`sb-cal__day${selected ? " sb-cal__day--selected" : ""}${
                 inRange ? " sb-cal__day--range" : ""
-              }${isSameDay(day, today) ? " sb-cal__day--today" : ""}`}
+              }${isSameDay(day, located) ? " sb-cal__day--located" : ""}${
+                isSameDay(day, today) ? " sb-cal__day--today" : ""
+              }`}
               aria-pressed={selected || Boolean(inRange)}
               aria-current={isSameDay(day, today) ? "date" : undefined}
               aria-label={describeDay(day, inRange)}

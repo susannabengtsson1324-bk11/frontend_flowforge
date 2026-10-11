@@ -53,12 +53,6 @@ export default function LogIn({ onLogin, onForgotPassword }) {
       }
     >
       <form onSubmit={handleSubmit}>
-        {error && (
-          <p className="auth-error" role="alert">
-            {error}
-          </p>
-        )}
-
         <label htmlFor="login-email">Email</label>
 
         <div className="auth-input-with-icon">
@@ -95,8 +89,16 @@ export default function LogIn({ onLogin, onForgotPassword }) {
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             required
+            aria-invalid={Boolean(error)}
+            aria-describedby={error ? "login-error" : undefined}
           />
         </div>
+
+        {error && (
+          <p id="login-error" className="auth-error" role="alert">
+            {error}
+          </p>
+        )}
 
         <button type="submit" className="auth-submit" disabled={loading}>
           {loading ? (

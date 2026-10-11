@@ -287,6 +287,68 @@ export function annualPayment(principal, annualRate, years, frequency = 12) {
   return pmt * safeFrequency;
 }
 
+// ---- Loan Spotlight helpers ----
+
+// Payment per period for an amortizing loan repaid over `periods` payments.
+export function loanPMT(principal, periodRate, periods) {
+  const safePrincipal = toFiniteNumber(principal);
+  const r = toFiniteNumber(periodRate);
+  const n = Math.floor(toFiniteNumber(periods));
+
+  if (n <= 0 || r <= -1) return 0;
+  if (r === 0) return safePrincipal / n;
+
+  return (safePrincipal * r) / (1 - (1 + r) ** -n);
+}
+
+// Interest rate per payment interval from a stated APR. The APR's compounding
+// interval equals the payment frequency. Infinity means continuous compounding.
+export function effectivePeriodRate(apr, frequency) {
+  const rate = toFiniteNumber(apr);
+
+  if (frequency === Infinity) return Math.log(1 + rate);
+
+  return rate / normalizeFrequency(frequency);
+}
+
+// Outstanding balance after `paymentsMade` payments: the present value of the
+// remaining payments at the period rate.
+//   balance = pmt × [1 − (1+r)^−(n−k)] / r
+export function outstandingBalance(pmt, periodRate, periods, paymentsMade) {
+  const payment = toFiniteNumber(pmt);
+  const r = toFiniteNumber(periodRate);
+  const remaining = Math.max(
+    0,
+    Math.floor(toFiniteNumber(periods)) -
+      Math.floor(toFiniteNumber(paymentsMade)),
+  );
+
+  if (remaining === 0) return 0;
+  if (r <= -1) return NaN;
+  if (r === 0) return payment * remaining;
+
+  return (payment * (1 - (1 + r) ** -remaining)) / r;
+}
+
+// Outstanding balance under continuous discounting: the remaining payments
+// are a stream of `annualPaymentRate` per year for `yearsRemaining` years,
+// discounted at the continuous rate `rCont`.
+//   balance = (P / r) × [1 − e^(−r × T)]
+export function continuousOutstandingBalance(
+  annualPaymentRate,
+  rCont,
+  yearsRemaining,
+) {
+  const payment = toFiniteNumber(annualPaymentRate);
+  const r = toFiniteNumber(rCont);
+  const years = toFiniteNumber(yearsRemaining);
+
+  if (years <= 0) return 0;
+  if (r === 0) return payment * years;
+
+  return (payment / r) * (1 - Math.exp(-r * years));
+}
+
 export function comfortBands(annualPaymentAmount, annualIncome) {
   const income = toFiniteNumber(annualIncome);
   const payment = toFiniteNumber(annualPaymentAmount);

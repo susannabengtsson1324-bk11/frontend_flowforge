@@ -11,7 +11,15 @@ const ToggleGroupContext = React.createContext({
 
 const ToggleGroup = React.forwardRef(
   (
-    { className, variant, size, children, type = "single", onValueChange, ...props },
+    {
+      className,
+      variant,
+      size,
+      children,
+      type = "single",
+      onValueChange,
+      ...props
+    },
     ref,
   ) => (
     <ToggleGroupPrimitive.Root
