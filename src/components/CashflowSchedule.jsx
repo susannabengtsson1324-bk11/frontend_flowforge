@@ -143,6 +143,7 @@ export default function CashflowSchedule({
 
       <div className="cf-schedule__table-wrap">
         <Table className="cf-table" layout="fixed" collapse="separate">
+          <TableCaption>{text.caption}</TableCaption>
           <TableHeader>
             <TableRow>
               <TableHead>{text.year}</TableHead>
@@ -239,7 +240,6 @@ export default function CashflowSchedule({
               <TableCell colSpan={2} />
             </TableRow>
           </TableFooter>
-          <TableCaption>{text.caption}</TableCaption>
         </Table>
       </div>
 
@@ -250,7 +250,7 @@ export default function CashflowSchedule({
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {text.deleteTitle(cashflows[deleteIndex]?.t)}
+              {text.deleteTitle(cashflows[deleteIndex]?.t ?? "")}
             </AlertDialogTitle>
             <AlertDialogDescription>{text.deleteBody}</AlertDialogDescription>
           </AlertDialogHeader>

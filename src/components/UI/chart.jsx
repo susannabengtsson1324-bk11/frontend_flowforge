@@ -1,10 +1,4 @@
-import {
-  createContext,
-  forwardRef,
-  useContext,
-  useId,
-  useMemo,
-} from "react";
+import { createContext, forwardRef, useContext, useId, useMemo } from "react";
 import * as Recharts from "recharts";
 
 const ChartContext = createContext(null);
@@ -78,7 +72,9 @@ const ChartTooltipContent = forwardRef(function ChartTooltipContent(
     if (hideLabel || !payload?.length) return null;
 
     const firstItem = payload[0];
-    const key = String(labelKey || firstItem.dataKey || firstItem.name || "value");
+    const key = String(
+      labelKey || firstItem.dataKey || firstItem.name || "value",
+    );
     const itemConfig = config[key];
     const text =
       typeof label === "string"

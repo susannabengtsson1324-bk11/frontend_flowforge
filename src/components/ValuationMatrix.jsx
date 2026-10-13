@@ -24,14 +24,17 @@ const LABELS = {
     npvNote: (rate, count) =>
       `Σ CFₜ / (1+r)ᵗ with r=${rate} over ${count} cash flows.`,
     irrNote: "Rate where NPV equals zero, using each cash flow's t value.",
-    irrAbove: "Above the discount rate: the project beats your required return.",
-    irrBelow: "Below the discount rate: the project misses your required return.",
+    irrAbove:
+      "Above the discount rate: the project beats your required return.",
+    irrBelow:
+      "Below the discount rate: the project misses your required return.",
     irrNone: "Needs at least one positive and one negative cash flow.",
     needsPositiveRate: "Needs r > 0.",
     needsRateAboveGrowth: "Needs r > g.",
     needsPeriods: "Needs n > 0.",
     positive: "positive",
     negative: "negative",
+    vs: "vs",
   },
   sv: {
     title: "Värderingsmatris",
@@ -45,14 +48,16 @@ const LABELS = {
     npvNote: (rate, count) =>
       `Σ CFₜ / (1+r)ᵗ med r=${rate} över ${count} kassaflöden.`,
     irrNote: "Räntan där NPV blir noll, med varje kassaflödes t-värde.",
-    irrAbove: "Över diskonteringsräntan: projektet slår din avkastningskrav.",
-    irrBelow: "Under diskonteringsräntan: projektet når inte ditt avkastningskrav.",
+    irrAbove: "Över diskonteringsräntan: projektet slår ditt avkastningskrav.",
+    irrBelow:
+      "Under diskonteringsräntan: projektet når inte ditt avkastningskrav.",
     irrNone: "Kräver minst ett positivt och ett negativt kassaflöde.",
     needsPositiveRate: "Kräver r > 0.",
     needsRateAboveGrowth: "Kräver r > g.",
     needsPeriods: "Kräver n > 0.",
     positive: "positivt",
     negative: "negativt",
+    vs: "mot",
   },
 };
 
@@ -95,12 +100,11 @@ function Row({ label, value, formula, reason, positive = true, text }) {
         )}
       </button>
 
-      {open && (
-        <div id={detailsId} className="vm__details">
-          {formula && <p className="vm__formula">{formula}</p>}
-          {reason && <p className="vm__reason">{reason}</p>}
-        </div>
-      )}
+      {/* Always rendered, so aria-controls points at an element that exists. */}
+      <div id={detailsId} className="vm__details" hidden={!open}>
+        {formula && <p className="vm__formula">{formula}</p>}
+        {reason && <p className="vm__reason">{reason}</p>}
+      </div>
     </div>
   );
 }
@@ -112,6 +116,7 @@ export default function ValuationMatrix({
   language = "en",
 }) {
   const text = LABELS[language] ?? LABELS.en;
+  const titleId = useId();
   const rate = Number(params.discountRate) || 0;
   const growth = Number(annuity.growth) || 0;
   const payment = Number(annuity.pmt) || 0;
@@ -138,10 +143,12 @@ export default function ValuationMatrix({
   const periodsReason = periods > 0 ? "" : text.needsPeriods;
 
   return (
-    <section className="vm">
+    <section className="vm" aria-labelledby={titleId}>
       <header className="vm__header">
-        <span className="vm__pipe" />
-        <h2 className="vm__title">{text.title}</h2>
+        <span className="vm__pipe" aria-hidden="true" />
+        <h2 id={titleId} className="vm__title">
+          {text.title}
+        </h2>
       </header>
 
       <div className="vm__body">
@@ -161,7 +168,7 @@ export default function ValuationMatrix({
           reason={Number.isFinite(irrValue) ? "" : text.irrNone}
           formula={`${text.irrNote} ${
             Number.isFinite(irrValue)
-              ? `${pct(irrValue)} vs ${pct(rate)}. ${
+              ? `${pct(irrValue)} ${text.vs} ${pct(rate)}. ${
                   irrValue >= rate ? text.irrAbove : text.irrBelow
                 }`
               : ""

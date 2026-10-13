@@ -2,6 +2,14 @@ import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 
+// Moved above its first use (it worked before, but only by timing).
+const cn = (...classes) => classes.filter(Boolean).join(" ");
+
+const Dialog = DialogPrimitive.Root;
+const DialogTrigger = DialogPrimitive.Trigger;
+const DialogPortal = DialogPrimitive.Portal;
+const DialogClose = DialogPrimitive.Close;
+
 const DialogOverlay = React.forwardRef(function DialogOverlay(
   { className, ...props },
   ref,
@@ -15,15 +23,10 @@ const DialogOverlay = React.forwardRef(function DialogOverlay(
   );
 });
 
-const cn = (...classes) => classes.filter(Boolean).join(" ");
-
-const Dialog = DialogPrimitive.Root;
-const DialogTrigger = DialogPrimitive.Trigger;
-const DialogPortal = DialogPrimitive.Portal;
-const DialogClose = DialogPrimitive.Close;
-
+// closeLabel: text for the close button, read by screen readers.
+// Pass it in the current language, e.g. closeLabel={t.close}.
 const DialogContent = React.forwardRef(function DialogContent(
-  { className, children, size = "md", ...props },
+  { className, children, size = "md", closeLabel = "Close", ...props },
   ref,
 ) {
   return (
@@ -36,8 +39,8 @@ const DialogContent = React.forwardRef(function DialogContent(
       >
         {children}
         <DialogPrimitive.Close className="dialog-close">
-          <X size={16} />
-          <span className="sr-only">Close</span>
+          <X size={16} aria-hidden="true" />
+          <span className="sr-only">{closeLabel}</span>
         </DialogPrimitive.Close>
       </DialogPrimitive.Content>
     </DialogPortal>

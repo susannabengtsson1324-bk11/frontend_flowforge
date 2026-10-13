@@ -1,5 +1,6 @@
-// Static loan presets for the Loan Workbench. Amounts are illustrative USD,
-// matching the app's currency formatting. Text is localised per language.
+// Static loan presets for the Loan Workbench. Amounts are illustrative
+// figures; the currency symbol and number format come from the app's
+// language and currency settings. Text is localised per language.
 
 export const LOAN_PRESETS = [
   {

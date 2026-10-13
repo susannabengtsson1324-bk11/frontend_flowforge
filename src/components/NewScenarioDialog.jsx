@@ -1,3 +1,4 @@
+import { useId, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "./UI/button.jsx";
 import {
@@ -21,17 +22,86 @@ import {
 import { Input } from "./UI/input.jsx";
 import { Progress } from "./UI/progress.jsx";
 import { RadioGroup, RadioGroupItem } from "./UI/radiogroup.jsx";
-import { Separator } from "./UI/seperator.jsx";
+// NOTE: the file was spelled "seperator.jsx". Rename it to separator.jsx.
+import { Separator } from "./UI/separator.jsx";
 import { Textarea } from "./UI/textarea.jsx";
-import { NOTES_MAX } from "../lib/scenarioNotes.js";
+// NOTE: rename scenarioNotes.js -> scenario-notes.js
+import { NOTES_MAX } from "../lib/scenario-notes.js";
 
 const COMPLETENESS_FIELDS = ["name", "periodFrom", "periodTo"];
 const CURRENCIES = ["SEK", "USD", "EUR"];
-const NAME_SUGGESTIONS = ["Capital Planning", "Loan Comparison", "Savings Plan", "Retirement"].map(
-  (label) => `${label} ${new Date().getFullYear() + 1}`,
-);
 
-export default function NewScenarioDialog({ open, onOpenChange, onCreate }) {
+const TEXT = {
+  en: {
+    title: "New scenario",
+    description: "Name your scenario and choose its currency and period.",
+    close: "Close",
+    completeness: "Completeness",
+    fields: "fields",
+    completenessLabel: "Scenario completeness",
+    name: "Name",
+    eg: "e.g.",
+    nameHelp: "Choose a name for this scenario.",
+    nameRequired: "Enter a scenario name.",
+    suggestions: [
+      "Capital Planning",
+      "Loan Comparison",
+      "Savings Plan",
+      "Retirement",
+    ],
+    currency: "Currency",
+    currencyHelp: "Select the scenario currency.",
+    periodStart: "Period start",
+    periodStartHelp: "Optional start date.",
+    periodEnd: "Period end",
+    periodEndHelp: "Optional end date.",
+    periodError: "End date must be on or after the start date.",
+    notes: "Notes",
+    notesPlaceholder: "Optional notes about this scenario",
+    cancel: "Cancel",
+    create: "Create scenario",
+  },
+  sv: {
+    title: "Nytt scenario",
+    description: "Namnge ditt scenario och välj valuta och period.",
+    close: "Stäng",
+    completeness: "Fullständighet",
+    fields: "fält",
+    completenessLabel: "Scenariots fullständighet",
+    name: "Namn",
+    eg: "t.ex.",
+    nameHelp: "Välj ett namn för scenariot.",
+    nameRequired: "Ange ett scenarionamn.",
+    suggestions: ["Kapitalplanering", "Lånejämförelse", "Sparplan", "Pension"],
+    currency: "Valuta",
+    currencyHelp: "Välj scenariots valuta.",
+    periodStart: "Periodens start",
+    periodStartHelp: "Valfritt startdatum.",
+    periodEnd: "Periodens slut",
+    periodEndHelp: "Valfritt slutdatum.",
+    periodError: "Slutdatumet får inte vara före startdatumet.",
+    notes: "Anteckningar",
+    notesPlaceholder: "Valfria anteckningar om scenariot",
+    cancel: "Avbryt",
+    create: "Skapa scenario",
+  },
+};
+
+export default function NewScenarioDialog({
+  open,
+  onOpenChange,
+  onCreate,
+  language = "en",
+}) {
+  const t = TEXT[language] ?? TEXT.en;
+  const currencyLabelId = useId();
+
+  // Built per language (was computed once at module load, English only).
+  const nameSuggestions = useMemo(() => {
+    const year = new Date().getFullYear() + 1;
+    return t.suggestions.map((label) => `${label} ${year}`);
+  }, [t]);
+
   const form = useForm({
     defaultValues: {
       name: "",
@@ -68,26 +138,27 @@ export default function NewScenarioDialog({ open, onOpenChange, onCreate }) {
         if (!next) form.reset();
       }}
     >
-      <DialogContent size="sm">
+      <DialogContent size="sm" closeLabel={t.close}>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(handleSubmit)} className="new-scenario">
+          <form
+            onSubmit={form.handleSubmit(handleSubmit)}
+            className="new-scenario"
+          >
             <DialogHeader>
-              <DialogTitle>New scenario</DialogTitle>
-              <DialogDescription>
-                Name your scenario and choose its currency and period.
-              </DialogDescription>
+              <DialogTitle>{t.title}</DialogTitle>
+              <DialogDescription>{t.description}</DialogDescription>
             </DialogHeader>
 
             <div className="new-scenario__completeness">
               <div className="new-scenario__completeness-label">
-                <span>Completeness</span>
+                <span>{t.completeness}</span>
                 <span>
-                  {filledCount}/{COMPLETENESS_FIELDS.length} fields
+                  {filledCount}/{COMPLETENESS_FIELDS.length} {t.fields}
                 </span>
               </div>
               <Progress
                 value={completeness}
-                aria-label="Scenario completeness"
+                aria-label={t.completenessLabel}
                 className="new-scenario__progress"
               />
             </div>
@@ -97,28 +168,26 @@ export default function NewScenarioDialog({ open, onOpenChange, onCreate }) {
               name="name"
               rules={{
                 validate: (value) =>
-                  String(value ?? "").trim().length > 0 ||
-                  "Enter a scenario name.",
+                  String(value ?? "").trim().length > 0 || t.nameRequired,
               }}
               render={({ field }) => (
                 <FormItem className="new-scenario__field">
-                  <FormLabel>Name</FormLabel>
+                  <FormLabel>{t.name}</FormLabel>
                   <FormControl>
                     <Input
                       {...field}
                       list="scenario-name-suggestions"
                       autoComplete="off"
-                      placeholder="e.g. Capital Planning 2027"
+                      aria-required="true"
+                      placeholder={`${t.eg} ${nameSuggestions[0]}`}
                     />
                   </FormControl>
                   <datalist id="scenario-name-suggestions">
-                    {NAME_SUGGESTIONS.map((name) => (
+                    {nameSuggestions.map((name) => (
                       <option key={name} value={name} />
                     ))}
                   </datalist>
-                  <FormDescription>
-                    Choose a name for this scenario.
-                  </FormDescription>
+                  <FormDescription>{t.nameHelp}</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -129,13 +198,18 @@ export default function NewScenarioDialog({ open, onOpenChange, onCreate }) {
               name="currency"
               render={({ field }) => (
                 <FormItem className="new-scenario__field">
-                  <FormLabel>Currency</FormLabel>
+                  {/* FormLabel renders <label for=...>, and a radio group is
+                      not a labelable element, so the validator rejects it.
+                      A span + aria-labelledby gives the same result. */}
+                  <span id={currencyLabelId} className="new-scenario__legend">
+                    {t.currency}
+                  </span>
                   <FormControl>
                     <RadioGroup
                       value={field.value}
                       onValueChange={field.onChange}
                       className="new-scenario__radios"
-                      aria-label="Scenario currency"
+                      aria-labelledby={currencyLabelId}
                     >
                       {CURRENCIES.map((code) => (
                         <label
@@ -153,7 +227,7 @@ export default function NewScenarioDialog({ open, onOpenChange, onCreate }) {
                       ))}
                     </RadioGroup>
                   </FormControl>
-                  <FormDescription>Select the scenario currency.</FormDescription>
+                  <FormDescription>{t.currencyHelp}</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -165,11 +239,11 @@ export default function NewScenarioDialog({ open, onOpenChange, onCreate }) {
                 name="periodFrom"
                 render={({ field }) => (
                   <FormItem className="new-scenario__field">
-                    <FormLabel>Period start</FormLabel>
+                    <FormLabel>{t.periodStart}</FormLabel>
                     <FormControl>
                       <Input {...field} type="date" />
                     </FormControl>
-                    <FormDescription>Optional start date.</FormDescription>
+                    <FormDescription>{t.periodStartHelp}</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -181,17 +255,12 @@ export default function NewScenarioDialog({ open, onOpenChange, onCreate }) {
                 rules={{
                   validate: (value) => {
                     const from = form.getValues("periodFrom");
-                    return (
-                      !value ||
-                      !from ||
-                      value >= from ||
-                      "End date must be on or after the start date."
-                    );
+                    return !value || !from || value >= from || t.periodError;
                   },
                 }}
                 render={({ field }) => (
                   <FormItem className="new-scenario__field">
-                    <FormLabel>Period end</FormLabel>
+                    <FormLabel>{t.periodEnd}</FormLabel>
                     <FormControl>
                       <Input
                         {...field}
@@ -199,7 +268,7 @@ export default function NewScenarioDialog({ open, onOpenChange, onCreate }) {
                         min={values.periodFrom || undefined}
                       />
                     </FormControl>
-                    <FormDescription>Optional end date.</FormDescription>
+                    <FormDescription>{t.periodEndHelp}</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -211,13 +280,13 @@ export default function NewScenarioDialog({ open, onOpenChange, onCreate }) {
               name="notes"
               render={({ field }) => (
                 <FormItem className="new-scenario__field">
-                  <FormLabel>Notes</FormLabel>
+                  <FormLabel>{t.notes}</FormLabel>
                   <FormControl>
                     <Textarea
                       {...field}
                       rows={3}
                       maxLength={NOTES_MAX}
-                      placeholder="Optional notes about this scenario"
+                      placeholder={t.notesPlaceholder}
                     />
                   </FormControl>
                   <FormDescription>
@@ -233,10 +302,10 @@ export default function NewScenarioDialog({ open, onOpenChange, onCreate }) {
             <DialogFooter>
               <DialogClose asChild>
                 <Button type="button" variant="outline">
-                  Cancel
+                  {t.cancel}
                 </Button>
               </DialogClose>
-              <Button type="submit">Create scenario</Button>
+              <Button type="submit">{t.create}</Button>
             </DialogFooter>
           </form>
         </Form>

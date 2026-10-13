@@ -3,10 +3,59 @@ import { Link, useSearchParams } from "react-router-dom";
 import { AlertTriangle, Loader2, Lock } from "lucide-react";
 import { Input } from "../components/UI/input.jsx";
 import { Label } from "../components/UI/label.jsx";
-import AuthLayout from "../components/AuthLayout.jsx";
-import { MIN_PASSWORD_LENGTH } from "../lib/authApi.js";
+import AuthLayout from "../components/authlayout.jsx";
+import { MIN_PASSWORD_LENGTH } from "../lib/auth-api.js";
 
-export default function ResetPassword({ onResetPassword }) {
+const TEXT = {
+  en: {
+    invalidTitle: "Invalid reset link",
+    invalidSubtitle: "This password reset link is missing or invalid.",
+    invalidText:
+      "The link is incomplete. Return to login to request a new reset link.",
+    backToLogin: "Return to login",
+    doneTitle: "Password updated",
+    doneSubtitle: "Your password has been reset.",
+    doneText: "You can now log in with your new password.",
+    title: "New password",
+    subtitle: "Enter and confirm your new password.",
+    newPassword: "New password",
+    hint: (n) => `At least ${n} characters.`,
+    confirm: "Confirm password",
+    resetting: "Resetting…",
+    submit: "Reset password",
+    tooShort: (n) => `Password must be at least ${n} characters.`,
+    mismatch: "Passwords do not match.",
+    notConnected:
+      "Password reset is not connected to an authentication service.",
+    failed: "Failed to reset password.",
+  },
+  sv: {
+    invalidTitle: "Ogiltig återställningslänk",
+    invalidSubtitle:
+      "Länken för att återställa lösenordet saknas eller är ogiltig.",
+    invalidText:
+      "Länken är ofullständig. Gå tillbaka till inloggningen och begär en ny länk.",
+    backToLogin: "Tillbaka till inloggningen",
+    doneTitle: "Lösenordet har uppdaterats",
+    doneSubtitle: "Ditt lösenord har återställts.",
+    doneText: "Du kan nu logga in med ditt nya lösenord.",
+    title: "Nytt lösenord",
+    subtitle: "Ange och bekräfta ditt nya lösenord.",
+    newPassword: "Nytt lösenord",
+    hint: (n) => `Minst ${n} tecken.`,
+    confirm: "Bekräfta lösenord",
+    resetting: "Återställer…",
+    submit: "Återställ lösenord",
+    tooShort: (n) => `Lösenordet måste vara minst ${n} tecken.`,
+    mismatch: "Lösenorden matchar inte.",
+    notConnected:
+      "Lösenordsåterställning är inte kopplad till någon inloggningstjänst.",
+    failed: "Det gick inte att återställa lösenordet.",
+  },
+};
+
+export default function ResetPassword({ onResetPassword, language = "en" }) {
+  const t = TEXT[language] ?? TEXT.en;
   const [searchParams] = useSearchParams();
   const resetToken = searchParams.get("token");
 
@@ -21,27 +70,28 @@ export default function ResetPassword({ onResetPassword }) {
     setError("");
 
     if (newPassword.length < MIN_PASSWORD_LENGTH) {
-      setError(`Password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
+      setError(t.tooShort(MIN_PASSWORD_LENGTH));
       return;
     }
 
     if (newPassword !== confirmPassword) {
-      setError("Passwords do not match.");
+      setError(t.mismatch);
       return;
     }
 
     if (!onResetPassword) {
-      setError("Password reset is not connected to an authentication service.");
+      setError(t.notConnected);
       return;
     }
 
     setLoading(true);
 
     try {
-      await onResetPassword({ resetToken, newPassword });
+      await onResetPassword({ resetToken, newPassword, language });
       setResetComplete(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to reset password.");
+      // err.message comes from the API and may be English-only.
+      setError(err instanceof Error ? err.message : t.failed);
     } finally {
       setLoading(false);
     }
@@ -51,17 +101,15 @@ export default function ResetPassword({ onResetPassword }) {
     return (
       <AuthLayout
         icon={AlertTriangle}
-        title="Invalid reset link"
-        subtitle="This password reset link is missing or invalid."
+        title={t.invalidTitle}
+        subtitle={t.invalidSubtitle}
         footer={
           <Link to="/login" className="auth-back-link">
-            Return to login
+            {t.backToLogin}
           </Link>
         }
       >
-        <p className="auth-text">
-          The link is incomplete. Return to login to request a new reset link.
-        </p>
+        <p className="auth-text">{t.invalidText}</p>
       </AuthLayout>
     );
   }
@@ -70,36 +118,30 @@ export default function ResetPassword({ onResetPassword }) {
     return (
       <AuthLayout
         icon={Lock}
-        title="Password updated"
-        subtitle="Your password has been reset."
+        title={t.doneTitle}
+        subtitle={t.doneSubtitle}
         footer={
           <Link to="/login" className="auth-back-link">
-            Return to login
+            {t.backToLogin}
           </Link>
         }
       >
-        <p className="auth-text">
-          You can now log in with your new password.
-        </p>
+        <p className="auth-text">{t.doneText}</p>
       </AuthLayout>
     );
   }
 
   return (
-    <AuthLayout
-      icon={Lock}
-      title="New password"
-      subtitle="Enter and confirm your new password."
-    >
+    <AuthLayout icon={Lock} title={t.title} subtitle={t.subtitle}>
       {error && (
-        <p className="auth-error" role="alert">
+        <p id="reset-password-error" className="auth-error" role="alert">
           {error}
         </p>
       )}
 
       <form onSubmit={handleSubmit}>
         <div>
-          <Label htmlFor="new-password">New password</Label>
+          <Label htmlFor="new-password">{t.newPassword}</Label>
           <Input
             id="new-password"
             type="password"
@@ -107,16 +149,21 @@ export default function ResetPassword({ onResetPassword }) {
             value={newPassword}
             onChange={(event) => setNewPassword(event.target.value)}
             minLength={MIN_PASSWORD_LENGTH}
-            aria-describedby="new-password-hint"
+            aria-invalid={Boolean(error)}
+            aria-describedby={
+              error
+                ? "new-password-hint reset-password-error"
+                : "new-password-hint"
+            }
             required
           />
           <p id="new-password-hint" className="auth-hint">
-            At least {MIN_PASSWORD_LENGTH} characters.
+            {t.hint(MIN_PASSWORD_LENGTH)}
           </p>
         </div>
 
         <div>
-          <Label htmlFor="confirm-password">Confirm password</Label>
+          <Label htmlFor="confirm-password">{t.confirm}</Label>
           <Input
             id="confirm-password"
             type="password"
@@ -124,6 +171,8 @@ export default function ResetPassword({ onResetPassword }) {
             value={confirmPassword}
             onChange={(event) => setConfirmPassword(event.target.value)}
             minLength={MIN_PASSWORD_LENGTH}
+            aria-invalid={Boolean(error)}
+            aria-describedby={error ? "reset-password-error" : undefined}
             required
           />
         </div>
@@ -132,10 +181,10 @@ export default function ResetPassword({ onResetPassword }) {
           {loading ? (
             <>
               <Loader2 size={16} className="auth-spinner" aria-hidden="true" />
-              Resetting…
+              {t.resetting}
             </>
           ) : (
-            "Reset password"
+            t.submit
           )}
         </button>
       </form>

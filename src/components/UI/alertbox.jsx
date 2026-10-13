@@ -1,6 +1,6 @@
 import * as React from "react";
 import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog";
-import { ExamplePanel } from "./ExamplePanel.jsx";
+import { ExamplePanel } from "./examplepanel.jsx";
 import { useIsMobile } from "./mobile-panel.jsx";
 import { Button } from "./button.jsx";
 

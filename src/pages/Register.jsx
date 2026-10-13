@@ -1,12 +1,51 @@
 import { useState } from "react";
-import AuthLayout from "../components/AuthLayout.jsx";
+import AuthLayout from "../components/authlayout.jsx";
 import { Button } from "../components/UI/button.jsx";
 import { Input } from "../components/UI/input.jsx";
 import { Label } from "../components/UI/label.jsx";
-import { MIN_PASSWORD_LENGTH, register } from "../lib/authApi.js";
-import FlowForgeLogo from "../assets/FlowForge-1.svg";
+// NOTE: authApi.js -> auth-api.js, FlowForge-1.svg -> flowforge-1.svg
+import { MIN_PASSWORD_LENGTH, register } from "../lib/auth-api.js";
+import FlowForgeLogo from "../assets/flowforge-1.svg";
 
-export default function Register({ onRegister, onBackToLogin }) {
+const TEXT = {
+  en: {
+    title: "Create your account",
+    subtitle: "Sign up to get started.",
+    haveAccount: "Already have an account?",
+    login: "Log in",
+    email: "Email",
+    password: "Password",
+    hint: (n) => `At least ${n} characters.`,
+    confirm: "Confirm password",
+    creating: "Creating account...",
+    create: "Create account",
+    tooShort: (n) => `Password must be at least ${n} characters.`,
+    mismatch: "Passwords do not match.",
+    failed: "We couldn't create your account.",
+  },
+  sv: {
+    title: "Skapa ditt konto",
+    subtitle: "Registrera dig för att komma igång.",
+    haveAccount: "Har du redan ett konto?",
+    login: "Logga in",
+    email: "E-post",
+    password: "Lösenord",
+    hint: (n) => `Minst ${n} tecken.`,
+    confirm: "Bekräfta lösenord",
+    creating: "Skapar konto...",
+    create: "Skapa konto",
+    tooShort: (n) => `Lösenordet måste vara minst ${n} tecken.`,
+    mismatch: "Lösenorden matchar inte.",
+    failed: "Vi kunde inte skapa ditt konto.",
+  },
+};
+
+export default function Register({
+  onRegister,
+  onBackToLogin,
+  language = "en",
+}) {
+  const t = TEXT[language] ?? TEXT.en;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -20,22 +59,23 @@ export default function Register({ onRegister, onBackToLogin }) {
     setError("");
 
     if (password.length < MIN_PASSWORD_LENGTH) {
-      setError(`Password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
+      setError(t.tooShort(MIN_PASSWORD_LENGTH));
       return;
     }
 
     if (password !== confirmPassword) {
-      setError("Passwords do not match.");
+      setError(t.mismatch);
       return;
     }
 
     setLoading(true);
 
     try {
-      const { user } = await register({ email, password });
+      const { user } = await register({ email, password, language });
       onRegister?.(user);
     } catch (caught) {
-      setError(caught?.message || "We couldn't create your account.");
+      // caught.message comes from the API and may be English-only.
+      setError(caught?.message || t.failed);
     } finally {
       setLoading(false);
     }
@@ -45,30 +85,30 @@ export default function Register({ onRegister, onBackToLogin }) {
     <AuthLayout
       className="register-page"
       logo={FlowForgeLogo}
-      title="Create your account"
-      subtitle="Sign up to get started."
+      title={t.title}
+      subtitle={t.subtitle}
       footer={
         <span>
-          Already have an account?{" "}
+          {t.haveAccount}{" "}
           <button
             type="button"
             onClick={onBackToLogin}
             className="auth-back-link"
           >
-            Log in
+            {t.login}
           </button>
         </span>
       }
     >
       {error && (
-        <p role="alert" className="auth-error">
+        <p id="register-error" role="alert" className="auth-error">
           {error}
         </p>
       )}
 
       <form onSubmit={handleSubmit} className="register-form">
         <div>
-          <Label htmlFor="register-email">Email</Label>
+          <Label htmlFor="register-email">{t.email}</Label>
           <Input
             id="register-email"
             type="email"
@@ -80,36 +120,43 @@ export default function Register({ onRegister, onBackToLogin }) {
         </div>
 
         <div>
-          <Label htmlFor="register-password">Password</Label>
+          <Label htmlFor="register-password">{t.password}</Label>
           <Input
             id="register-password"
             type="password"
             autoComplete="new-password"
             required
             minLength={MIN_PASSWORD_LENGTH}
-            aria-describedby="register-password-hint"
+            aria-invalid={Boolean(error)}
+            aria-describedby={
+              error
+                ? "register-password-hint register-error"
+                : "register-password-hint"
+            }
             value={password}
             onChange={(event) => setPassword(event.target.value)}
           />
           <p id="register-password-hint" className="auth-hint">
-            At least {MIN_PASSWORD_LENGTH} characters.
+            {t.hint(MIN_PASSWORD_LENGTH)}
           </p>
         </div>
 
         <div>
-          <Label htmlFor="register-confirm-password">Confirm password</Label>
+          <Label htmlFor="register-confirm-password">{t.confirm}</Label>
           <Input
             id="register-confirm-password"
             type="password"
             autoComplete="new-password"
             required
+            aria-invalid={Boolean(error)}
+            aria-describedby={error ? "register-error" : undefined}
             value={confirmPassword}
             onChange={(event) => setConfirmPassword(event.target.value)}
           />
         </div>
 
         <Button type="submit" className="auth-submit" disabled={loading}>
-          {loading ? "Creating account..." : "Create account"}
+          {loading ? t.creating : t.create}
         </Button>
       </form>
     </AuthLayout>

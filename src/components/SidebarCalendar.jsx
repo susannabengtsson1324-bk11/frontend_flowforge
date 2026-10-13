@@ -1,5 +1,30 @@
 import { useEffect, useState } from "react";
 
+// `locale` is the app language ("en" or "sv"). It is used both for the date
+// formatting and to pick the texts below, so App.jsx does not need a change.
+const TEXT = {
+  en: {
+    group: "Choose a period",
+    previous: "Previous month",
+    next: "Next month",
+    start: "start of period",
+    end: "end of period",
+    inPeriod: "in period",
+    today: "today",
+    clear: "Clear",
+  },
+  sv: {
+    group: "Välj en period",
+    previous: "Föregående månad",
+    next: "Nästa månad",
+    start: "periodens start",
+    end: "periodens slut",
+    inPeriod: "i perioden",
+    today: "idag",
+    clear: "Rensa",
+  },
+};
+
 const startOfDay = (date) =>
   new Date(date.getFullYear(), date.getMonth(), date.getDate());
 
@@ -16,6 +41,7 @@ function SidebarCalendar({
   locale = "en",
   focusDate = null,
 }) {
+  const text = TEXT[locale] ?? TEXT.en;
   const [viewDate, setViewDate] = useState(() => startOfDay(new Date()));
   const today = startOfDay(new Date());
 
@@ -85,42 +111,42 @@ function SidebarCalendar({
       year: "numeric",
     });
     let state = "";
-    if (isSameDay(day, range.start)) state = ", start of period";
-    else if (isSameDay(day, range.end)) state = ", end of period";
-    else if (inRange) state = ", in period";
-    return `${label}${isSameDay(day, today) ? ", today" : ""}${state}`;
+    if (isSameDay(day, range.start)) state = `, ${text.start}`;
+    else if (isSameDay(day, range.end)) state = `, ${text.end}`;
+    else if (inRange) state = `, ${text.inPeriod}`;
+    return `${label}${isSameDay(day, today) ? `, ${text.today}` : ""}${state}`;
   };
 
   return (
-    <div className="sb-cal" role="group" aria-label="Choose a period">
+    <div className="sb-cal" role="group" aria-label={text.group}>
       <div className="sb-cal__header">
         <button
           type="button"
           className="sb-cal__nav"
-          aria-label="Previous month"
+          aria-label={text.previous}
           onClick={() => changeMonth(-1)}
         >
-          ‹
+          <span aria-hidden="true">‹</span>
         </button>
+        {/* Announced politely when the month changes. */}
         <span className="sb-cal__title" aria-live="polite">
           {monthLabel}
         </span>
         <button
           type="button"
           className="sb-cal__nav"
-          aria-label="Next month"
+          aria-label={text.next}
           onClick={() => changeMonth(1)}
         >
-          ›
+          <span aria-hidden="true">›</span>
         </button>
       </div>
 
       <div className="sb-cal__grid">
         {weekdays.map((weekday) => (
           <span key={weekday.long} className="sb-cal__weekday">
-            <abbr title={weekday.long} aria-label={weekday.long}>
-              {weekday.short}
-            </abbr>
+            {/* abbr + title gives the full name; aria-label on abbr is not needed. */}
+            <abbr title={weekday.long}>{weekday.short}</abbr>
           </span>
         ))}
 
@@ -162,7 +188,7 @@ function SidebarCalendar({
             className="sb-cal__clear"
             onClick={() => onChange?.({ start: null, end: null })}
           >
-            Clear
+            {text.clear}
           </button>
         </div>
       )}

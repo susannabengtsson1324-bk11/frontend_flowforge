@@ -1,10 +1,49 @@
 import { useState } from "react";
 import { toast } from "sonner";
 
+// The values are sent to onSend() as-is; only the labels are translated.
 const STATUSES = ["succeeded", "pending", "failed"];
 const ENDPOINT = "/v1/charges";
 
-export default function RequestBuilder({ onSend }) {
+const TEXT = {
+  en: {
+    title: "Add mock payment",
+    simulatesBefore: "Simulates ",
+    simulatesAfter: ". Nothing is sent.",
+    amount: "Amount",
+    currency: "Currency",
+    status: "Status",
+    statuses: {
+      succeeded: "succeeded",
+      pending: "pending",
+      failed: "failed",
+    },
+    submit: "Add mock payment",
+    amountError: "Enter an amount greater than 0.",
+    currencyError: "Use a 3-letter code, like usd.",
+    added: "Mock payment added.",
+  },
+  sv: {
+    title: "Lägg till testbetalning",
+    simulatesBefore: "Simulerar ",
+    simulatesAfter: ". Inget skickas.",
+    amount: "Belopp",
+    currency: "Valuta",
+    status: "Status",
+    statuses: {
+      succeeded: "lyckades",
+      pending: "väntar",
+      failed: "misslyckades",
+    },
+    submit: "Lägg till testbetalning",
+    amountError: "Ange ett belopp större än 0.",
+    currencyError: "Använd en kod med 3 bokstäver, till exempel usd.",
+    added: "Testbetalning tillagd.",
+  },
+};
+
+export default function RequestBuilder({ onSend, language = "en" }) {
+  const t = TEXT[language] ?? TEXT.en;
   const [amount, setAmount] = useState("");
   const [currency, setCurrency] = useState("usd");
   const [status, setStatus] = useState("succeeded");
@@ -16,10 +55,10 @@ export default function RequestBuilder({ onSend }) {
     const nextErrors = {};
     const value = Number(amount);
     if (!amount || !Number.isFinite(value) || value <= 0) {
-      nextErrors.amount = "Enter an amount greater than 0.";
+      nextErrors.amount = t.amountError;
     }
     if (!/^[a-z]{3}$/i.test(currency.trim())) {
-      nextErrors.currency = "Use a 3-letter code, like usd.";
+      nextErrors.currency = t.currencyError;
     }
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
@@ -30,20 +69,27 @@ export default function RequestBuilder({ onSend }) {
       currency: currency.trim().toLowerCase(),
       status,
     });
-    toast.success("Mock payment added.");
+    toast.success(t.added);
     setAmount("");
   }
 
+  // Each field is a div with a separate <label>, so the error message is no
+  // longer part of the label text (it was inside the <label> before, which
+  // made screen readers read the error as part of the field's name).
   return (
     <form className="rb" onSubmit={handleSubmit} noValidate>
-      <h4 className="rb__title">Add mock payment</h4>
+      <h4 className="rb__title">{t.title}</h4>
       <p className="rb__endpoint">
-        Simulates <code>POST {ENDPOINT}</code>. Nothing is sent.
+        {t.simulatesBefore}
+        <code>POST {ENDPOINT}</code>
+        {t.simulatesAfter}
       </p>
 
       <div className="rb__fields">
-        <label className="rb__field" htmlFor="rb-amount">
-          <span className="rb__label">Amount</span>
+        <div className="rb__field">
+          <label className="rb__label" htmlFor="rb-amount">
+            {t.amount}
+          </label>
           <input
             id="rb-amount"
             type="number"
@@ -61,14 +107,17 @@ export default function RequestBuilder({ onSend }) {
               {errors.amount}
             </span>
           )}
-        </label>
+        </div>
 
-        <label className="rb__field" htmlFor="rb-currency">
-          <span className="rb__label">Currency</span>
+        <div className="rb__field">
+          <label className="rb__label" htmlFor="rb-currency">
+            {t.currency}
+          </label>
           <input
             id="rb-currency"
             type="text"
             maxLength={3}
+            autoComplete="off"
             spellCheck={false}
             placeholder="usd"
             value={currency}
@@ -81,10 +130,12 @@ export default function RequestBuilder({ onSend }) {
               {errors.currency}
             </span>
           )}
-        </label>
+        </div>
 
-        <label className="rb__field" htmlFor="rb-status">
-          <span className="rb__label">Status</span>
+        <div className="rb__field">
+          <label className="rb__label" htmlFor="rb-status">
+            {t.status}
+          </label>
           <select
             id="rb-status"
             value={status}
@@ -92,15 +143,15 @@ export default function RequestBuilder({ onSend }) {
           >
             {STATUSES.map((option) => (
               <option key={option} value={option}>
-                {option}
+                {t.statuses[option]}
               </option>
             ))}
           </select>
-        </label>
+        </div>
       </div>
 
       <button type="submit" className="rb__submit">
-        Add mock payment
+        {t.submit}
       </button>
     </form>
   );

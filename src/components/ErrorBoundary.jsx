@@ -9,15 +9,16 @@ export default class ErrorBoundary extends React.Component {
 
   componentDidCatch(error) {
     console.error("Unhandled render error:", error);
+    document.title = "Something went wrong – FlowForge";
   }
 
   render() {
     if (!this.state.failed) return this.props.children;
 
     return (
-      <div className="eb" role="alert">
+      <main className="eb">
         <h1 className="eb__title">Something went wrong</h1>
-        <p className="eb__text">
+        <p className="eb__text" role="alert">
           An unexpected error stopped the page from loading.
         </p>
         <button
@@ -27,7 +28,7 @@ export default class ErrorBoundary extends React.Component {
         >
           Reload page
         </button>
-      </div>
+      </main>
     );
   }
 }

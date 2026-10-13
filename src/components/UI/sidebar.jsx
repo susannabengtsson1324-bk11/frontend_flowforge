@@ -22,7 +22,6 @@ const SidebarProvider = React.forwardRef(
       mobile = false,
       open: controlledOpen,
       onOpenChange,
-      style,
       ...props
     },
     ref,
@@ -49,11 +48,10 @@ const SidebarProvider = React.forwardRef(
         <div
           ref={ref}
           data-slot="sidebar-provider"
+          // The space for the collapsed sidebar is set in CSS (index.css)
+          // through this attribute, so no inline style is needed.
+          data-collapsed={!open && !mobile}
           className={cn("flex min-h-screen w-full", className)}
-          style={{
-            ...style,
-            ...(!open && !mobile ? { paddingLeft: "3.5rem" } : {}),
-          }}
           {...props}
         >
           {children}
@@ -65,7 +63,7 @@ const SidebarProvider = React.forwardRef(
 SidebarProvider.displayName = "SidebarProvider";
 
 const Sidebar = React.forwardRef(
-  ({ className, children, collapsible, style, ...props }, ref) => {
+  ({ className, children, collapsible, ...props }, ref) => {
     const { open } = useSidebar();
     const collapsed = collapsible === "icon" && !open;
 
@@ -80,7 +78,6 @@ const Sidebar = React.forwardRef(
           collapsed && "fixed left-0 top-0 z-40 h-screen",
           className,
         )}
-        style={{ width: collapsed ? "3.5rem" : "16rem", ...style }}
         {...props}
       >
         {children}
@@ -169,7 +166,9 @@ const SidebarGroup = React.forwardRef(({ className, ...props }, ref) => (
 SidebarGroup.displayName = "SidebarGroup";
 
 const SidebarGroupLabel = React.forwardRef(({ className, ...props }, ref) => (
-  <h2
+  // A label, not a heading: the sidebar comes before the page's h1 in the
+  // document, so an h2 here would break the heading order.
+  <p
     ref={ref}
     data-slot="sidebar-group-label"
     className={cn("px-2 py-1", className)}

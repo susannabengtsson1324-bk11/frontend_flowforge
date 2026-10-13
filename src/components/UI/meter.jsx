@@ -4,7 +4,20 @@ import { cn } from "../../lib/utils.js";
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 const Meter = React.forwardRef(
-  ({ className, value = 0, min = 0, max = 100, low, high, optimum, children, ...props }, ref) => {
+  (
+    {
+      className,
+      value = 0,
+      min = 0,
+      max = 100,
+      low,
+      high,
+      optimum,
+      children,
+      ...props
+    },
+    ref,
+  ) => {
     const safe = clamp(Number.isFinite(value) ? value : min, min, max);
 
     return (

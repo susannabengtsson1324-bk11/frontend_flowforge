@@ -8,24 +8,7 @@ import {
   MenuDivider,
   MenuGroup,
   MenuItem,
-} from "./UI/Menu";
-
-const TRIGGER_STYLE = {
-  display: "inline-flex",
-  alignItems: "center",
-  justifyContent: "center",
-  minWidth: "44px",
-  minHeight: "44px",
-  padding: "0 10px",
-  color: "#fff",
-  background: "transparent",
-  border: "0.5px solid rgba(245, 245, 240, 0.6)",
-  borderRadius: "4px",
-  fontSize: "0.75rem",
-  fontWeight: "bold",
-  whiteSpace: "nowrap",
-  cursor: "pointer",
-};
+} from "./UI/menu.jsx";
 
 export default function DashboardMenu({ loan }) {
   const [openAccordion, setOpenAccordion] = useState("");
@@ -35,8 +18,7 @@ export default function DashboardMenu({ loan }) {
       trigger={
         <button
           type="button"
-          className="utility-action-button inline-flex min-h-11 min-w-11 items-center justify-center px-2.5 text-xs font-bold text-white"
-          style={TRIGGER_STYLE}
+          className="utility-action-button dashboard-menu__trigger"
         >
           Menu
         </button>
@@ -96,7 +78,7 @@ export default function DashboardMenu({ loan }) {
           </AccordionContent>
         </AccordionItem>
 
-        <AccordionItem value="balance" style={{ borderBottom: 0 }}>
+        <AccordionItem value="balance" className="dashboard-menu__last-item">
           <AccordionTrigger>Remaining balance</AccordionTrigger>
           <AccordionContent>
             View the amortization chart below to see how the balance changes

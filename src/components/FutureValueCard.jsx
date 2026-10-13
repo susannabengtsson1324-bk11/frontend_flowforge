@@ -1,11 +1,42 @@
+import { useId } from "react";
 import { futureValue, fmtCurrency, fmtPct } from "../lib/finance.js";
-import { Field, PercentField, Term } from "./CapitalStudioParts.jsx";
+import { Field, PercentField, Term } from "./capitalstudioparts.jsx";
 import { useSyncedState } from "./hooks/use-synced-state.jsx";
+
+const TEXT = {
+  en: {
+    title: "Future Value",
+    inputs: "Investment inputs",
+    amount: "Amount",
+    years: "Years",
+    rate: "Annual rate (%)",
+    fvAfter: (years) => `FV after ${years}y`,
+    termName: "future value",
+    hint: "Future value: what the amount grows to with compound interest.",
+    gain: "Gain",
+    growth: "Growth",
+  },
+  sv: {
+    title: "Framtida värde",
+    inputs: "Värden för investeringen",
+    amount: "Belopp",
+    years: "År",
+    rate: "Årlig ränta (%)",
+    fvAfter: (years) => `Framtida värde efter ${years} år`,
+    termName: "framtida värde",
+    hint: "Framtida värde: vad beloppet växer till med ränta på ränta.",
+    gain: "Vinst",
+    growth: "Tillväxt",
+  },
+};
 
 export default function FutureValueCard({
   defaultAmount = 10000,
   defaultRate = 0.07,
+  language = "en",
 }) {
+  const t = TEXT[language] ?? TEXT.en;
+  const titleId = useId();
   const [amount, setAmount] = useSyncedState(defaultAmount);
   const [years, setYears] = useSyncedState(10);
   const [rate, setRate] = useSyncedState(defaultRate);
@@ -15,35 +46,37 @@ export default function FutureValueCard({
   const growth = amount > 0 ? gain / amount : 0;
 
   return (
-    <div className="cs__card">
-      <div className="cs__header">
-        <span className="cs__pipe" />
-        <h3 className="cs__title">Future Value</h3>
-      </div>
+    <article className="cs__card" aria-labelledby={titleId}>
+      <header className="cs__header">
+        <span className="cs__pipe" aria-hidden="true" />
+        <h3 id={titleId} className="cs__title">
+          {t.title}
+        </h3>
+      </header>
 
       <div className="cs__body">
         <form onSubmit={(event) => event.preventDefault()}>
           <fieldset className="cs__fieldset">
-            <legend className="sr-only">Investment inputs</legend>
+            <legend className="sr-only">{t.inputs}</legend>
 
             <div className="cs__inputs">
               <Field
                 id="future-value-amount"
-                label="Amount"
+                label={t.amount}
                 value={amount}
                 onChange={setAmount}
                 step={100}
               />
               <Field
                 id="future-value-years"
-                label="Years"
+                label={t.years}
                 value={years}
                 onChange={setYears}
                 max={100}
               />
               <PercentField
                 id="future-value-rate"
-                label="Annual rate (%)"
+                label={t.rate}
                 value={rate}
                 onChange={setRate}
               />
@@ -51,30 +84,33 @@ export default function FutureValueCard({
           </fieldset>
         </form>
 
-        <dl className="cs__results" aria-live="polite">
+        {/* No aria-live: the results change on every keystroke. */}
+        <dl className="cs__results">
           <div className="cs__row">
             <dt className="cs__label">
               <Term
-                label={`FV after ${years}y`}
-                hint="Future value: what the amount grows to with compound interest."
+                label={t.fvAfter(years)}
+                name={t.termName}
+                language={language}
+                hint={t.hint}
               />
             </dt>
             <dd className="cs__value cs__value--in">{fmtCurrency(fv, 0)}</dd>
           </div>
 
           <div className="cs__row">
-            <dt className="cs__label">Gain</dt>
+            <dt className="cs__label">{t.gain}</dt>
             <dd className="cs__value cs__value--in">{fmtCurrency(gain, 0)}</dd>
           </div>
 
           <div className="cs__row">
-            <dt className="cs__label">Growth</dt>
+            <dt className="cs__label">{t.growth}</dt>
             <dd className="cs__value cs__value--neutral">
               {fmtPct(growth, 2)}
             </dd>
           </div>
         </dl>
       </div>
-    </div>
+    </article>
   );
 }

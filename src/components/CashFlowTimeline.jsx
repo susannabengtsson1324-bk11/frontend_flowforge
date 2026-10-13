@@ -105,10 +105,12 @@ export default function CashFlowTimeline({
   }
 
   return (
-    <section className="cft">
+    <section className="cft" aria-labelledby="cft-title">
       <header className="cft__header">
-        <span className="cft__pipe" />
-        <h3 className="cft__title">Cash Flow Timeline</h3>
+        <div className="cft__axis" aria-hidden="true" />
+        <h2 id="cft-title" className="cft__title">
+          Cash Flow Timeline
+        </h2>
         <p className="cft__subtitle">
           Drag nodes to shift t · click a node to edit · rate r ={" "}
           {(rate * 100).toFixed(2)}%
@@ -125,6 +127,7 @@ export default function CashFlowTimeline({
               <div
                 key={index}
                 className="cft__tick"
+                aria-hidden="true"
                 style={{ left: percentOf(index) }}
               >
                 <div className="cft__tick-line" />
@@ -142,7 +145,7 @@ export default function CashFlowTimeline({
 
             return (
               <Popover
-                key={index}
+                key={cashflow.id ?? index}
                 open={openIdx === index}
                 onOpenChange={(next) => !next && setOpenIdx(null)}
               >
@@ -252,11 +255,11 @@ export default function CashFlowTimeline({
       <footer className="cft__footer">
         <div className="cft__legend">
           <span className="cft__legend-item">
-            <span className="cft__swatch cft__swatch--in" />
+            <span className="cft__swatch cft__swatch--in" aria-hidden="true" />
             Inflow +FWD
           </span>
           <span className="cft__legend-item">
-            <span className="cft__swatch cft__swatch--out" />
+            <span className="cft__swatch cft__swatch--out" aria-hidden="true" />
             Outflow -BWD
           </span>
         </div>

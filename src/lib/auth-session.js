@@ -1,8 +1,16 @@
 const SESSION_KEY = "flowforge.signedIn";
 const USER_KEY = "flowforge.user";
 
-const defaultStorage = () =>
-  typeof window === "undefined" ? null : window.sessionStorage;
+// Just reading window.sessionStorage can throw when storage is blocked, and
+// a default parameter runs outside the try/catch blocks below, so the lookup
+// is guarded here.
+function defaultStorage() {
+  try {
+    return typeof window === "undefined" ? null : window.sessionStorage;
+  } catch {
+    return null;
+  }
+}
 
 // Storage can throw (private mode, blocked cookies), so every access is guarded.
 export function readSignedIn(storage = defaultStorage()) {

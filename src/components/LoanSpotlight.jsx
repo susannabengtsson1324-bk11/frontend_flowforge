@@ -1,5 +1,5 @@
-// src/components/LoanSpotlight.jsx
-import { useEffect, useMemo, useState } from "react";
+// src/components/loanspotlight.jsx
+import { useEffect, useId, useMemo, useState } from "react";
 import {
   continuousOutstandingBalance,
   earFromAPR,
@@ -8,21 +8,85 @@ import {
   loanPMT,
   outstandingBalance,
 } from "../lib/finance.js";
-import { makeCurrencyFormatter } from "../lib/loanMath.js";
-import { LOAN_SCENARIOS } from "../lib/loanSpotlightData.js";
+// NOTE: these two files must be renamed to lowercase with hyphens:
+//   loanMath.js          -> loan-math.js
+//   loanSpotlightData.js -> loan-spotlight-data.js
+import { makeCurrencyFormatter } from "../lib/loan-math.js";
+import { loanText } from "../lib/loan-presets.js";
+import { LOAN_SCENARIOS, scenarioName } from "../lib/loan-spotlight-data.js";
 import { ToggleGroup, ToggleGroupItem } from "./UI/togglegroup.jsx";
-import GoldCurrencyStrip from "./GoldCurrencyStrip.jsx";
-import LoanBalanceCurve from "./LoanBalanceTab.jsx";
+import GoldCurrencyStrip from "./goldcurrencystrip.jsx";
+import LoanBalanceCurve from "./loanbalancetab.jsx";
 
-// Stat tile (same panel as the Loan Workbench stats)
+const TEXT = {
+  en: {
+    title: "Loan Spotlight",
+    hint: "select record → derivation steps forward",
+    selectLoan: "Select loan",
+    currentLoan: "Current loan",
+    statedApr: "Stated APR",
+    compoundingPerYear: (f) => `${f}×/yr compounding`,
+    periodRate: "Period Rate",
+    aprDividedBy: (f) => `APR ÷ ${f}`,
+    ear: "EAR",
+    payment: "Payment",
+    perPeriod: "per period",
+    dynamicQuery: "Dynamic query",
+    term: "Term (years)",
+    yearSuffix: "y",
+    discounting: "Discounting",
+    discountingMode: "Discounting mode",
+    discrete: "Discrete",
+    continuous: "Continuous",
+    scrubber: "Balance scrubber",
+    paymentsMade: "Payments made",
+    outstanding: "Outstanding Balance",
+    pvContinuous: "PV of continuous stream",
+    pvPayments: (n) => `PV of ${n} payments`,
+    remaining: "Remaining Payments",
+    ofTerm: "of term",
+    paidDown: "Paid Down",
+    ofPrincipal: "of principal",
+  },
+  sv: {
+    title: "Lånfokus",
+    hint: "välj post → härledningen följer med",
+    selectLoan: "Välj lån",
+    currentLoan: "Aktuellt lån",
+    statedApr: "Nominell ränta (APR)",
+    compoundingPerYear: (f) => `${f}×/år ränta-på-ränta`,
+    periodRate: "Periodränta",
+    aprDividedBy: (f) => `APR ÷ ${f}`,
+    ear: "Effektiv årsränta",
+    payment: "Betalning",
+    perPeriod: "per period",
+    dynamicQuery: "Dynamisk fråga",
+    term: "Löptid (år)",
+    yearSuffix: " år",
+    discounting: "Diskontering",
+    discountingMode: "Diskonteringsläge",
+    discrete: "Diskret",
+    continuous: "Kontinuerlig",
+    scrubber: "Saldoreglage",
+    paymentsMade: "Gjorda betalningar",
+    outstanding: "Kvarvarande skuld",
+    pvContinuous: "Nuvärde av kontinuerligt flöde",
+    pvPayments: (n) => `Nuvärde av ${n} betalningar`,
+    remaining: "Återstående betalningar",
+    ofTerm: "av löptiden",
+    paidDown: "Amorterat",
+    ofPrincipal: "av lånebeloppet",
+  },
+};
+
+// Stat tile (same panel as the Loan Workbench stats).
+// Rendered as a term/description pair, so it must sit inside a <dl>.
 function Stat({ label, value, tone, sub }) {
   return (
     <div className="lw__stat">
-      <div className="lw__label">{label}</div>
-      <div className={`lw__big${tone ? ` lw__value--${tone}` : ""}`}>
-        {value}
-      </div>
-      {sub && <p className="lw__note">{sub}</p>}
+      <dt className="lw__label">{label}</dt>
+      <dd className={`lw__big${tone ? ` lw__value--${tone}` : ""}`}>{value}</dd>
+      {sub && <dd className="lw__note">{sub}</dd>}
     </div>
   );
 }
@@ -55,6 +119,9 @@ function RangeField({
         max={max}
         step={step}
         value={value}
+        // Screen readers read the formatted value ("20 y", "12 / 240")
+        // instead of the raw number.
+        aria-valuetext={format(value)}
         onChange={(event) => onChange(parseFloat(event.target.value))}
       />
     </div>
@@ -73,9 +140,12 @@ export default function LoanSpotlight({
   loan: appLoan,
   params,
   currency,
-  language,
+  language = "en",
   goldRates,
 }) {
+  const text = TEXT[language] ?? TEXT.en;
+  const titleId = useId();
+
   const fmtMoney = useMemo(
     () => makeCurrencyFormatter(language, currency),
     [language, currency],
@@ -85,7 +155,9 @@ export default function LoanSpotlight({
   const scenarios = useMemo(() => {
     const current = {
       id: "current",
-      name: appLoan?.name || "Current loan",
+      // The app loan keeps its name inside `text` (see loan-presets.js).
+      name:
+        loanText(appLoan, language).name || appLoan?.name || text.currentLoan,
       principal: Number(appLoan?.principal) || 250000,
       annualRate: Number(appLoan?.annualRate) || 0.055,
       years: Number(appLoan?.years) || 20,
@@ -93,7 +165,7 @@ export default function LoanSpotlight({
         Number(appLoan?.frequency) > 0 ? Number(appLoan.frequency) : 12,
     };
     return [current, ...LOAN_SCENARIOS];
-  }, [appLoan]);
+  }, [appLoan, language, text.currentLoan]);
 
   const [loanId, setLoanId] = useState("current");
   const loan = scenarios.find((l) => l.id === loanId) ?? scenarios[0];
@@ -161,7 +233,7 @@ export default function LoanSpotlight({
   }, [n, pmt, periodRate, rCont, annualPaymentRate, F, compounding]);
 
   return (
-    <div className="lw">
+    <section className="lw" aria-labelledby={titleId}>
       {/* Gold standard strip, sized to the loan being looked at */}
       <GoldCurrencyStrip
         gold={goldRates}
@@ -170,13 +242,17 @@ export default function LoanSpotlight({
       />
 
       {/* Top bar: title + loan selector */}
-      <div className="lw__bar">
+      <header className="lw__bar">
         <span className="lw__pipe" aria-hidden="true" />
-        <h2 className="lw__title">Loan Spotlight</h2>
-        <span className="ls__hint">
-          select record → derivation steps forward
-        </span>
-        <div className="lw__scenarios">
+        <h2 id={titleId} className="lw__title">
+          {text.title}
+        </h2>
+        <span className="ls__hint">{text.hint}</span>
+        <div
+          className="lw__scenarios"
+          role="group"
+          aria-label={text.selectLoan}
+        >
           {scenarios.map((l) => (
             <button
               key={l.id}
@@ -185,26 +261,26 @@ export default function LoanSpotlight({
               aria-pressed={loan.id === l.id}
               onClick={() => setLoanId(l.id)}
             >
-              {l.name}
+              {scenarioName(l, language)}
             </button>
           ))}
         </div>
-      </div>
+      </header>
 
       {/* Derivation chain: APR → period rate → EAR → payment */}
-      <div className="lw__stats">
+      <dl className="lw__stats">
         <Stat
-          label="Stated APR"
+          label={text.statedApr}
           value={fmtPct(apr, 4)}
-          sub={`${F}×/yr compounding`}
+          sub={text.compoundingPerYear(F)}
         />
         <Stat
-          label="Period Rate"
+          label={text.periodRate}
           value={fmtPct(periodRate, 4)}
-          sub={`APR ÷ ${F}`}
+          sub={text.aprDividedBy(F)}
         />
         <Stat
-          label="EAR"
+          label={text.ear}
           value={fmtPct(ear, 4)}
           tone="in"
           sub={
@@ -214,22 +290,22 @@ export default function LoanSpotlight({
           }
         />
         <Stat
-          label="Payment"
+          label={text.payment}
           value={fmtMoney(pmt, 0)}
           tone="out"
-          sub="per period"
+          sub={text.perPeriod}
         />
-      </div>
+      </dl>
 
       {/* Dynamic query controls */}
       <section className="lw__card" aria-labelledby="ls-controls-title">
         <h3 id="ls-controls-title" className="lw__card-title">
-          Dynamic query
+          {text.dynamicQuery}
         </h3>
         <div className="pc__sliders">
           <RangeField
             id="spotlight-apr"
-            label="Stated APR"
+            label={text.statedApr}
             value={apr}
             min={0}
             max={0.15}
@@ -239,7 +315,7 @@ export default function LoanSpotlight({
           />
           <RangeField
             id="spotlight-term"
-            label="Term (years)"
+            label={text.term}
             value={years}
             min={1}
             max={40}
@@ -249,29 +325,31 @@ export default function LoanSpotlight({
               setYears(v);
               setPaymentsMade(0);
             }}
-            format={(v) => `${v}y`}
+            format={(v) => `${v}${text.yearSuffix}`}
           />
         </div>
 
         <div className="ls__mode">
-          <span className="lw__label">Discounting</span>
+          <span className="lw__label">{text.discounting}</span>
           <ToggleGroup
             variant="outline"
-            aria-label="Discounting mode"
+            aria-label={text.discountingMode}
             value={compounding}
-            onValueChange={setCompounding}
+            // Radix single toggle groups send "" when the active item is
+            // clicked again; ignore that so one option always stays selected.
+            onValueChange={(v) => v && setCompounding(v)}
           >
             <ToggleGroupItem
               value="discrete"
               className="utility-rail__scenario"
             >
-              Discrete
+              {text.discrete}
             </ToggleGroupItem>
             <ToggleGroupItem
               value="continuous"
               className="utility-rail__scenario"
             >
-              Continuous
+              {text.continuous}
             </ToggleGroupItem>
           </ToggleGroup>
           <span className="ls__formula">
@@ -285,11 +363,11 @@ export default function LoanSpotlight({
       {/* Balance scrubber */}
       <section className="lw__card" aria-labelledby="ls-scrubber-title">
         <h3 id="ls-scrubber-title" className="lw__card-title">
-          Balance scrubber
+          {text.scrubber}
         </h3>
         <RangeField
           id="spotlight-paid"
-          label="Payments made"
+          label={text.paymentsMade}
           value={k}
           min={0}
           max={n}
@@ -299,37 +377,38 @@ export default function LoanSpotlight({
           format={() => `${k} / ${n}`}
         />
 
-        <div className="lw__stats">
+        <dl className="lw__stats">
           <Stat
-            label="Outstanding Balance"
+            label={text.outstanding}
             value={fmtMoney(balance, 0)}
             tone="out"
             sub={
               compounding === "continuous"
-                ? "PV of continuous stream"
-                : `PV of ${remainingPayments} payments`
+                ? text.pvContinuous
+                : text.pvPayments(remainingPayments)
             }
           />
           <Stat
-            label="Remaining Payments"
+            label={text.remaining}
             value={remainingPayments}
-            sub={`${fmtPct(remainingPayments / n, 1)} of term`}
+            sub={`${fmtPct(remainingPayments / n, 1)} ${text.ofTerm}`}
           />
           <Stat
-            label="Paid Down"
+            label={text.paidDown}
             value={fmtMoney(paidDown, 0)}
             tone="in"
-            sub={`${fmtPct(paidDown / loan.principal, 1)} of principal`}
+            sub={`${fmtPct(paidDown / loan.principal, 1)} ${text.ofPrincipal}`}
           />
-        </div>
+        </dl>
       </section>
 
       <LoanBalanceCurve
         data={chartData}
         currentMonth={k}
         compounding={compounding}
+        language={language}
         format={fmtMoney}
       />
-    </div>
+    </section>
   );
 }

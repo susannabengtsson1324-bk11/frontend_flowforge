@@ -67,11 +67,7 @@ const BreadcrumbPage = React.forwardRef(function BreadcrumbPage(
   );
 });
 
-function BreadcrumbSeparator({
-  children = "›",
-  className = "",
-  ...props
-}) {
+function BreadcrumbSeparator({ children = "›", className = "", ...props }) {
   return (
     <li
       aria-hidden="true"

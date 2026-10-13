@@ -49,9 +49,10 @@ export default function GoldCurrencyStrip({
         </span>
       </div>
 
-      <time dateTime={gold.asOf} className="gold-strip__time">
-        {gold.live ? "Live rates" : "Sample rates"}, as of {asOf}
-      </time>
+      <p className="gold-strip__time">
+        {gold.live ? "Live rates" : "Sample rates"}, as of{" "}
+        <time dateTime={gold.asOf}>{asOf}</time>
+      </p>
     </section>
   );
 }

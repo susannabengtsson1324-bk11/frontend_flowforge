@@ -38,7 +38,9 @@ export function useGoldRates() {
           asOf: price.updatedAt ?? new Date().toISOString(),
           live: true,
           currencies: Object.keys(FLAGS)
-            .filter((code) => code === "USD" || Number.isFinite(fx.rates?.[code]))
+            .filter(
+              (code) => code === "USD" || Number.isFinite(fx.rates?.[code]),
+            )
             .map((code) => ({
               code,
               flag: FLAGS[code],

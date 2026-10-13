@@ -1,0 +1,310 @@
+import { NOTES_MAX } from "../lib/scenario-notes.js";
+import { Button } from "./UI/button.jsx";
+import { Image } from "./UI/image.jsx";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "./UI/breadcrumbs.jsx";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "./UI/select.jsx";
+import {
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarSeparator,
+} from "./UI/sidebar.jsx";
+import { Switch } from "./UI/switch.jsx";
+import { Textarea } from "./UI/textarea.jsx";
+import { ToggleGroup, ToggleGroupItem } from "./UI/togglegroup.jsx";
+import { Tooltip, TooltipContent, TooltipTrigger } from "./UI/tooltip.jsx";
+import SidebarCalendar from "./sidebarcalendar.jsx";
+import SidebarSection from "./sidebarsection.jsx";
+
+import FlowForgeWordmark from "../assets/flowforgewordmark.svg";
+import InvestmentImage from "../assets/logotype-3.svg";
+
+const TEXT = {
+  en: {
+    scrollTop: "Scroll to top",
+    wordmarkAlt: "FlowForge wordmark",
+    logotypeAlt: "FlowForge logotype",
+    workspace: "Workspace",
+    personal: "Personal Settings",
+    languageSettings: "Language Settings",
+    currencySettings: "Currency Settings",
+    showGrid: "Show grid",
+    density: "Density",
+    comfortable: "Comfortable",
+    compact: "Compact",
+    calendar: "Calendar",
+    saveSettings: "Save settings",
+    scenarios: "Scenarios",
+    capitalPlanning: "Capital Planning",
+    cashFlowAnalysis: "Cash Flow Analysis",
+    resources: "Resources",
+    loanChart: "Loan Chart",
+    help: "Help",
+    notes: "Scenario notes",
+    notesPlaceholder: "Add notes...",
+    logout: "Logout",
+    dashboard: "Dashboard",
+  },
+  sv: {
+    scrollTop: "Scrolla till toppen",
+    wordmarkAlt: "FlowForge ordmärke",
+    logotypeAlt: "FlowForge logotyp",
+    workspace: "Arbetsyta",
+    personal: "Personliga inställningar",
+    languageSettings: "Språkinställningar",
+    currencySettings: "Valutainställningar",
+    showGrid: "Visa rutnät",
+    density: "Täthet",
+    comfortable: "Bekväm",
+    compact: "Kompakt",
+    calendar: "Kalender",
+    saveSettings: "Spara inställningar",
+    scenarios: "Scenarier",
+    capitalPlanning: "Kapitalplanering",
+    cashFlowAnalysis: "Kassaflödesanalys",
+    resources: "Resurser",
+    loanChart: "Lånediagram",
+    help: "Hjälp",
+    notes: "Scenarioanteckningar",
+    notesPlaceholder: "Lägg till anteckningar...",
+    logout: "Logga ut",
+    dashboard: "Översikt",
+  },
+};
+
+/** Sidebar body: logo, settings, links, notes and the footer with logout. */
+export default function AppSidebar({
+  language = "en",
+  onLanguageChange,
+  currency,
+  onCurrencyChange,
+  showGrid,
+  onShowGridChange,
+  viewDensity,
+  onViewDensityChange,
+  period,
+  onPeriodChange,
+  locatedAt,
+  onSaveSettings,
+  onOpenCapitalPlanning,
+  onOpenWorkspace,
+  notes,
+  onNotesChange,
+  onLogout,
+}) {
+  const text = TEXT[language] ?? TEXT.en;
+
+  function scrollToTop() {
+    window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+  }
+
+  function handleLogout(event) {
+    event.preventDefault();
+    onLogout();
+  }
+
+  return (
+    <>
+      <SidebarHeader className="sb__header">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              type="button"
+              aria-label={text.scrollTop}
+              onClick={scrollToTop}
+              className="sb__logo-button"
+            >
+              <Image
+                src={FlowForgeWordmark}
+                alt={text.wordmarkAlt}
+                width={240}
+                height={40}
+                className="sb__logo"
+              />
+            </button>
+          </TooltipTrigger>
+          <TooltipContent side="bottom">{text.scrollTop}</TooltipContent>
+        </Tooltip>
+      </SidebarHeader>
+
+      <SidebarContent className="sb">
+        <SidebarGroup>
+          <SidebarGroupLabel className="sb__workspace">
+            {text.workspace}
+          </SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarSection id="personal" title={text.personal} defaultOpen>
+              <label className="sb__field">
+                <span>{text.languageSettings}</span>
+                <Select value={language} onValueChange={onLanguageChange}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="en">English</SelectItem>
+                    <SelectItem value="sv">Svenska</SelectItem>
+                  </SelectContent>
+                </Select>
+              </label>
+
+              <label className="sb__field">
+                <span>{text.currencySettings}</span>
+                <Select value={currency} onValueChange={onCurrencyChange}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="SEK">SEK</SelectItem>
+                    <SelectItem value="USD">USD</SelectItem>
+                    <SelectItem value="EUR">EUR</SelectItem>
+                  </SelectContent>
+                </Select>
+              </label>
+
+              <label className="sb__switch-row">
+                <span>{text.showGrid}</span>
+                <Switch checked={showGrid} onCheckedChange={onShowGridChange} />
+              </label>
+
+              <div className="sb__field">
+                <span id="density-label">{text.density}</span>
+                <ToggleGroup
+                  variant="outline"
+                  size="sm"
+                  aria-labelledby="density-label"
+                  value={viewDensity}
+                  // Radix sends "" when the active item is clicked again.
+                  onValueChange={(value) => value && onViewDensityChange(value)}
+                >
+                  <ToggleGroupItem value="comfortable">
+                    {text.comfortable}
+                  </ToggleGroupItem>
+                  <ToggleGroupItem value="compact">
+                    {text.compact}
+                  </ToggleGroupItem>
+                </ToggleGroup>
+              </div>
+
+              <span className="sb__field-label sb__calendar-label">
+                {text.calendar}
+              </span>
+              <SidebarCalendar
+                range={period}
+                onChange={onPeriodChange}
+                locale={language}
+                focusDate={locatedAt}
+              />
+
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="sb__save"
+                onClick={onSaveSettings}
+              >
+                {text.saveSettings}
+              </Button>
+            </SidebarSection>
+
+            <SidebarSection id="scenarios" title={text.scenarios}>
+              <nav className="sb__nav" aria-label={text.scenarios}>
+                <a
+                  className="sb__link"
+                  href="#capital-studio-sections"
+                  onClick={onOpenCapitalPlanning}
+                >
+                  {text.capitalPlanning}
+                </a>
+                <a
+                  className="sb__link"
+                  href="#capital"
+                  onClick={() => onOpenWorkspace("valuation")}
+                >
+                  {text.cashFlowAnalysis}
+                </a>
+              </nav>
+            </SidebarSection>
+
+            <SidebarSection id="resources" title={text.resources}>
+              <nav className="sb__nav" aria-label={text.resources}>
+                <a
+                  className="sb__link"
+                  href="#capital"
+                  onClick={() => onOpenWorkspace("loan")}
+                >
+                  {text.loanChart}
+                </a>
+                <a className="sb__link" href="#help">
+                  {text.help}
+                </a>
+              </nav>
+            </SidebarSection>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarGroup>
+          <SidebarGroupLabel className="sb__workspace">
+            {text.notes}
+          </SidebarGroupLabel>
+          <SidebarGroupContent>
+            <div className="sb__notes-wrap">
+              <Textarea
+                id="sidebar-scenario-notes"
+                aria-label={text.notes}
+                placeholder={text.notesPlaceholder}
+                rows={3}
+                maxLength={NOTES_MAX}
+                value={notes}
+                onChange={(event) => onNotesChange(event.target.value)}
+                className="sb__notes"
+              />
+              <span className="sb__notes-count">
+                {notes.length} / {NOTES_MAX}
+              </span>
+            </div>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+
+      <SidebarFooter>
+        <SidebarSeparator />
+        <Breadcrumb className="sb__breadcrumb">
+          <Image
+            src={InvestmentImage}
+            alt={text.logotypeAlt}
+            width={24}
+            height={24}
+            className="sb__logotype"
+          />
+          <BreadcrumbList>
+            <BreadcrumbItem>
+              <BreadcrumbLink href="/login" onClick={handleLogout}>
+                {text.logout}
+              </BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbPage>{text.dashboard}</BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
+      </SidebarFooter>
+    </>
+  );
+}

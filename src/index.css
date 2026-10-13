@@ -4,19 +4,31 @@
 
 /*
    FlowForge styles — table of contents (search for the section title)
-   Tokens/base:  Fonts and theme tokens · Base styles and reset · Typography
-   Sidebar:      Progress bar · Sidebar calendar · Sidebar menubar · Popover ·
-                 Sidebar Section · Breadcrumbs · Utility rail · NPV alerts
-   Pages:        Register page · Hero header · Authentication
-   Overlays:     Command menu · Context menu · Dialogs · Alert dialog / Alert box ·
-                 Tooltip
-   Components:   Shared controls and forms · Card · Buttons · Sidebar accordion
-                 and data tables · Resizable panels
-   Finance UI:   Cash-flow schedule rows · Parameter console · Cashflow timeline ·
-                 Valuation Matrix · Spreadsheet grid · Loan balance chart
-                 overrides · Loan workbench · Shared chart styles · Capital Studio
-   Last:         Responsive layout (overrides; keep near the end)
+     Card hover effects · Fonts and theme tokens
+     Sidebar calendar — mobile-first
+     Sidebar menubar: categories (File, View) · Cash-flow edit popover
+     Sidebar section · Slider · Toasts (sonner) · Switch · Table
+     Toggle and toggle group · Parameter console · Tooltip content
+     Skeleton and section fallback · Sheet and command palette · Separator
+     Select · Breadcrumbs · Base styles and reset · Typography
+     Register page · Utility rail · NPV alerts · Hero header
+     Request builder · NPV alert strip · Loan amortization chart
+     Shared controls and forms · Command menu · Context menu
+     Cash-flow schedule rows (context-menu triggers) · Dialogs · Card
+     Authentication · Sidebar accordion and data tables
+     Range input (.thin-range) · Buttons · Tooltip
+     Resizable panels (cash-flow timeline / spreadsheet)
+     Cashflow timeline · Valuation Matrix · Spreadsheet grid
+     Loan workbench · Shared chart styles · Capital Studio
+     Alert dialog / Alert box · 404 page · Error boundary fallback
+     Loan spotlight · Investment allocation · App layout and footer
+   Last: Responsive layout (overrides; keep at the end)
 */
+
+/* ==========================================================================
+   Card hover effects
+   Subtle orange glow on the innermost hovered panel (mouse only).
+   ========================================================================== */
 
 @media (hover: hover) {
   :where(
@@ -98,7 +110,7 @@
 
 @font-face {
   font-family: "Literaturnaya";
-  src: url("./assets/Literaturnaya%20Book.ttf") format("truetype");
+  src: url("./assets/literaturnaya-book.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -153,30 +165,25 @@
   --sidebar-accent-foreground: 0 0% 100%;
   --sidebar-border: 0 0% 24%;
   --sidebar-ring: 144 100% 50%;
-
-  /* Hide sidebar content when collapsed */
-  [data-slot="sidebar"][data-collapsed="true"] [data-slot="sidebar-content"],
-  [data-slot="sidebar"][data-collapsed="true"] [data-slot="sidebar-footer"] {
-    visibility: hidden;
-  }
 }
 
-
-/* ==========================================================================
-   Progress bar
-   ========================================================================== */
-
-
-.new-scenario__completeness-label {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 0.375rem;
-  color: rgb(255 255 255 / 70%);
-  font-size: 0.75rem;
+/* Hide sidebar content when collapsed */
+[data-slot="sidebar"][data-collapsed="true"] [data-slot="sidebar-content"],
+[data-slot="sidebar"][data-collapsed="true"] [data-slot="sidebar-footer"] {
+  visibility: hidden;
 }
 
-.new-scenario .new-scenario__progress {
-  --progress-fill: var(--accent-color, #00ff66);
+/* Sidebar width and the space left for it when collapsed */
+[data-slot="sidebar"] {
+  width: 16rem;
+}
+
+[data-slot="sidebar"][data-collapsed="true"] {
+  width: 3.5rem;
+}
+
+[data-slot="sidebar-provider"][data-collapsed="true"] {
+  padding-left: 3.5rem;
 }
 
 /* ==========================================================================
@@ -200,7 +207,7 @@
   justify-content: space-between;
   gap: 0.25rem;
   margin-bottom: 0.25rem;
-  font-size: 0.65rem;
+  font-size: 0.75rem;
 }
 
 .sb .sb-cal__title {
@@ -232,7 +239,7 @@
 .sb .sb-cal__weekday {
   min-width: 0;
   padding: 0.25rem 0;
-  font-size: 0.55rem;
+  font-size: 0.7rem;
   opacity: 0.7;
 }
 
@@ -246,7 +253,7 @@
   border: 0;
   border-radius: 4px;
   cursor: pointer;
-  font-size: 0.65rem;
+  font-size: 0.75rem;
 }
 
 .sb .sb-cal__day:hover {
@@ -292,7 +299,7 @@
   border: 1px solid rgb(255 255 255 / 40%);
   border-radius: 4px;
   cursor: pointer;
-  font-size: 0.65rem;
+  font-size: 0.75rem;
 }
 
 .sb .sb-cal__clear:hover {
@@ -307,7 +314,7 @@
 .sb .sb-cal__summary {
   margin: 0.5rem 0 0;
   color: var(--accent-color, #00ff66);
-  font-size: 0.625rem;
+  font-size: 0.6875rem;
   text-align: center;
 }
 
@@ -464,7 +471,6 @@
 }
 
 /* Menubar responsiveness ---------------------------------------------- */
-
 .sb__menubar-row {
   min-width: 0;
 }
@@ -483,7 +489,7 @@
   justify-content: center;
   padding: 0 0.125rem;
   overflow: hidden;
-  font-size: 0.65rem;
+  font-size: 0.6875rem;
   text-overflow: ellipsis;
 }
 
@@ -598,7 +604,7 @@
 .cf-edit label {
   color: var(--muted-color);
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -635,7 +641,7 @@
   height: 2rem;
   padding: 0 0.5rem;
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -663,8 +669,9 @@
 }
 
 /* ==========================================================================
-   Sidebar Section
+   Sidebar section
    ========================================================================== */
+
 /* Fredoka for everything inside the sidebar content */
 .sb,
 .sb *,
@@ -701,7 +708,7 @@
 }
 
 .sb .sb__trigger:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgb(255 255 255 / 10%);
 }
 
 .sb .sb__trigger:focus-visible {
@@ -774,7 +781,7 @@
 
 .sb .sb__link {
   color: #fff;
-  font-size: 0.65rem;
+  font-size: 0.8rem;
   text-decoration: none;
   padding: 0.2rem 0;
 }
@@ -783,24 +790,112 @@
   color: var(--accent-color, #00ff66);
 }
 
+.sb__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
 .sb .sb__field,
 .sb .sb__field-label {
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
   color: #fff;
-  font-size: 9px;
+  font-size: 0.7rem;
 }
 
 .sb .sb__field select {
   min-height: 2.75rem;
   background: #111;
   color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.4);
+  border: 1px solid rgb(255 255 255 / 40%);
   border-radius: 4px;
   padding: 0.25rem;
   font-size: 0.7rem;
 }
+
+.sb__switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.25rem 0;
+}
+
+.sb__notes-wrap {
+  margin: 0 0.5rem;
+}
+
+.sb__notes-wrap .sb__notes {
+  width: 100%;
+  margin: 0;
+}
+
+.sb__notes-count {
+  display: block;
+  margin-top: 0.25rem;
+  text-align: right;
+  font-size: 11px;
+  color: rgb(255 255 255 / 60%);
+}
+
+.sb .sb__field-label {
+  font-family: var(--font-ui);
+  font-weight: 700;
+}
+
+/* Scenario notes: input box uses the same font and size */
+.sb .sb__notes,
+.sb .sb__field textarea,
+.sb .sb__field input {
+  min-height: 2rem;
+  padding: 0.25rem 0.5rem;
+  color: #fff;
+  background: #111;
+  border: 1px solid rgb(255 255 255 / 40%);
+  border-radius: 4px;
+  font-family: var(--font-ui);
+  font-size: 0.7rem;
+  -webkit-text-fill-color: #fff;
+}
+
+.sb .sb__notes::placeholder,
+.sb .sb__field textarea::placeholder {
+  color: rgb(255 255 255 / 45%);
+  font-family: var(--font-ui);
+  font-size: 0.7rem;
+  -webkit-text-fill-color: rgb(255 255 255 / 45%);
+}
+
+.sb .sb__save {
+  width: 100%;
+  min-height: 2rem;
+  margin-top: 0.35rem;
+  padding: 0 0.5rem;
+  color: #fff;
+  background: #111;
+  border: 1px solid rgb(255 255 255 / 40%);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.7rem;
+  font-weight: 500;
+}
+
+.sb .sb__save:hover {
+  color: var(--accent-color, #00ff66);
+  background: rgb(255 255 255 / 10%);
+  border-color: var(--accent-color, #00ff66);
+}
+
+.sb .sb__save:focus-visible {
+  outline: 2px solid var(--accent-color, #00ff66);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Slider
+   ========================================================================== */
 
 /* :where() keeps these defaults at zero specificity so the Tailwind
    overrides passed from app.jsx (track, range, thumb) still win */
@@ -839,7 +934,28 @@
   transition: background-color 0.15s ease;
 }
 
-/* Toasts (sonner) */
+.slider__thumb:focus-visible {
+  outline: 2px solid #66ff10;
+  outline-offset: 2px;
+}
+
+.slider__thumb[data-disabled] {
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+/* Larger thumb on touch devices */
+@media (pointer: coarse) {
+  .slider__thumb {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+}
+
+/* ==========================================================================
+   Toasts (sonner)
+   ========================================================================== */
+
 .toaster {
   --width: min(24rem, calc(100vw - 2rem));
 }
@@ -892,23 +1008,9 @@
   }
 }
 
-.slider__thumb:focus-visible {
-  outline: 2px solid #66ff10;
-  outline-offset: 2px;
-}
-
-.slider__thumb[data-disabled] {
-  pointer-events: none;
-  opacity: 0.5;
-}
-
-/* Larger thumb on touch devices */
-@media (pointer: coarse) {
-  .slider__thumb {
-    width: 1.5rem;
-    height: 1.5rem;
-  }
-}
+/* ==========================================================================
+   Switch
+   ========================================================================== */
 
 :where(.switch) {
   display: inline-flex;
@@ -921,7 +1023,9 @@
   border-radius: 999px;
   background: rgb(255 255 255 / 12%);
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
 }
 
 :where(.switch)[data-state="checked"] {
@@ -972,13 +1076,9 @@
   }
 }
 
-.sb__switch-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.25rem 0;
-}
+/* ==========================================================================
+   Table
+   ========================================================================== */
 
 :where(.table-wrap) {
   position: relative;
@@ -1068,22 +1168,9 @@
   text-align: right;
 }
 
-.sb__notes-wrap {
-  margin: 0 0.5rem;
-}
-
-.sb__notes-wrap .sb__notes {
-  width: 100%;
-  margin: 0;
-}
-
-.sb__notes-count {
-  display: block;
-  margin-top: 0.25rem;
-  text-align: right;
-  font-size: 10px;
-  color: rgb(255 255 255 / 60%);
-}
+/* ==========================================================================
+   Toggle and toggle group
+   ========================================================================== */
 
 :where(.toggle) {
   display: inline-flex;
@@ -1097,7 +1184,10 @@
   border-radius: 4px;
   background: transparent;
   cursor: pointer;
-  transition: color 0.15s, background 0.15s, border-color 0.15s;
+  transition:
+    color 0.15s,
+    background 0.15s,
+    border-color 0.15s;
 }
 
 :where(.toggle--outline) {
@@ -1118,7 +1208,7 @@
 
 .toggle {
   padding: 0 1rem;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1;
 }
 
@@ -1158,6 +1248,10 @@
     min-height: 2.75rem;
   }
 }
+
+/* ==========================================================================
+   Parameter console
+   ========================================================================== */
 
 .valuation-console {
   width: 100%;
@@ -1205,6 +1299,18 @@
   margin-bottom: 1.25rem;
 }
 
+.pc__slider--orange {
+  --range-color: #ff6610;
+}
+
+.pc__slider--green {
+  --range-color: #66ff10;
+}
+
+.pc__slider--white {
+  --range-color: #fff;
+}
+
 .pc__slider-head {
   display: flex;
   align-items: baseline;
@@ -1226,6 +1332,12 @@
   margin-left: auto;
   font-family: var(--font-body);
   font-size: 0.875rem;
+}
+
+.pc__slider--orange .pc__value,
+.pc__slider--green .pc__value,
+.pc__slider--white .pc__value {
+  color: var(--range-color);
 }
 
 .pc__fieldset {
@@ -1277,14 +1389,14 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1rem;
-  height: 1rem;
+  width: 1.5rem;
+  height: 1.5rem;
   padding: 0;
   color: rgb(255 255 255 / 70%);
   background: transparent;
   border: 1px solid rgb(255 255 255 / 40%);
   border-radius: 50%;
-  font-size: 9px;
+  font-size: 11px;
   line-height: 1;
   cursor: help;
 }
@@ -1313,6 +1425,10 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ==========================================================================
+   Tooltip content
+   ========================================================================== */
 
 .tooltip-content {
   z-index: 300;
@@ -1346,6 +1462,10 @@
   }
 }
 
+/* ==========================================================================
+   Skeleton and section fallback
+   ========================================================================== */
+
 .skeleton {
   border-radius: 6px;
   background: rgb(255 255 255 / 10%);
@@ -1353,7 +1473,9 @@
 }
 
 @keyframes skeleton-pulse {
-  50% { opacity: 0.45; }
+  50% {
+    opacity: 0.45;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1378,7 +1500,12 @@
 
 .section-fallback__block {
   width: 100%;
+  height: 16rem;
 }
+
+/* ==========================================================================
+   Sheet and command palette
+   ========================================================================== */
 
 .sidebar-sheet {
   padding: 0;
@@ -1394,6 +1521,59 @@
 
 .sidebar-sheet .sb__menubar-row {
   padding-right: 2.5rem;
+}
+
+/* Semicircle tab on the sidebar edge (SidebarEdgeTrigger) */
+.sidebar-edge {
+  position: fixed;
+  top: 50%;
+  z-index: 50;
+  width: 1rem;
+  height: 2rem;
+  padding: 0;
+  overflow: visible;
+  transform: translateY(-50%);
+  border: 1px solid rgb(255 102 16 / 80%);
+  border-left-width: 0;
+  border-radius: 0 9999px 9999px 0;
+  background: rgb(0 0 0 / 90%);
+  box-shadow: 0 0 12px rgb(255 102 16 / 35%);
+}
+
+.sidebar-edge:hover {
+  background: rgb(255 102 16 / 15%);
+}
+
+.sidebar-edge--mobile {
+  left: 0;
+  width: 2rem;
+  height: 3rem;
+}
+
+.sidebar-edge--open {
+  left: calc(16rem - 1px);
+}
+
+.sidebar-edge--collapsed {
+  left: calc(3.5rem - 1px);
+}
+
+.sidebar-edge__icon {
+  width: 1rem;
+  height: 1.5rem;
+}
+
+.sidebar-edge__shape {
+  fill: rgb(255 102 16 / 15%);
+  stroke: #ff6610;
+  stroke-width: 2;
+}
+
+.sidebar-edge__arrow {
+  stroke: #ff6610;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .sheet__overlay {
@@ -1427,14 +1607,14 @@
   --sheet-in: sheet-in-top;
   --sheet-out: sheet-out-top;
   inset: 0 0 auto 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+  border-bottom: 1px solid rgb(255 255 255 / 30%);
 }
 
 .sheet__content--bottom {
   --sheet-in: sheet-in-bottom;
   --sheet-out: sheet-out-bottom;
   inset: auto 0 0 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.3);
+  border-top: 1px solid rgb(255 255 255 / 30%);
 }
 
 .sheet__content--left,
@@ -1449,14 +1629,14 @@
   --sheet-in: sheet-in-left;
   --sheet-out: sheet-out-left;
   left: 0;
-  border-right: 1px solid rgba(255, 255, 255, 0.3);
+  border-right: 1px solid rgb(255 255 255 / 30%);
 }
 
 .sheet__content--right {
   --sheet-in: sheet-in-right;
   --sheet-out: sheet-out-right;
   right: 0;
-  border-left: 1px solid rgba(255, 255, 255, 0.3);
+  border-left: 1px solid rgb(255 255 255 / 30%);
 }
 
 .sheet__content[data-state="open"] {
@@ -1531,53 +1711,93 @@
 }
 
 @keyframes sheet-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes sheet-fade-out {
-  from { opacity: 1; }
-  to { opacity: 0; }
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
 }
 
 @keyframes sheet-in-top {
-  from { transform: translateY(-100%); }
-  to { transform: translateY(0); }
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(0);
+  }
 }
 
 @keyframes sheet-out-top {
-  from { transform: translateY(0); }
-  to { transform: translateY(-100%); }
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-100%);
+  }
 }
 
 @keyframes sheet-in-bottom {
-  from { transform: translateY(100%); }
-  to { transform: translateY(0); }
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
 }
 
 @keyframes sheet-out-bottom {
-  from { transform: translateY(0); }
-  to { transform: translateY(100%); }
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(100%);
+  }
 }
 
 @keyframes sheet-in-left {
-  from { transform: translateX(-100%); }
-  to { transform: translateX(0); }
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
 }
 
 @keyframes sheet-out-left {
-  from { transform: translateX(0); }
-  to { transform: translateX(-100%); }
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
 }
 
 @keyframes sheet-in-right {
-  from { transform: translateX(100%); }
-  to { transform: translateX(0); }
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
 }
 
 @keyframes sheet-out-right {
-  from { transform: translateX(0); }
-  to { transform: translateX(100%); }
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
 }
 
 @media (min-width: 768px) {
@@ -1585,7 +1805,7 @@
     inset: 10vh 0 auto 0;
     width: min(36rem, calc(100% - 2rem));
     margin: 0 auto;
-    border: 1px solid rgba(255, 255, 255, 0.3);
+    border: 1px solid rgb(255 255 255 / 30%);
     border-radius: 8px;
   }
 }
@@ -1596,6 +1816,10 @@
     animation: none !important;
   }
 }
+
+/* ==========================================================================
+   Separator
+   ========================================================================== */
 
 .separator-base {
   flex-shrink: 0;
@@ -1616,6 +1840,10 @@
   margin: 0.75rem 0;
 }
 
+/* ==========================================================================
+   Select
+   ========================================================================== */
+
 .select__trigger {
   display: flex;
   align-items: center;
@@ -1626,7 +1854,7 @@
   padding: 0.25rem 0.5rem;
   background: #111;
   color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.4);
+  border: 1px solid rgb(255 255 255 / 40%);
   border-radius: 4px;
   font-size: 0.7rem;
   text-align: left;
@@ -1660,7 +1888,7 @@
   overflow: hidden;
   background: #111;
   color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.4);
+  border: 1px solid rgb(255 255 255 / 40%);
   border-radius: 6px;
   box-shadow: 0 8px 24px rgb(0 0 0 / 50%);
 }
@@ -1716,62 +1944,7 @@
 .select__separator {
   height: 1px;
   margin: 0.25rem -0.25rem;
-  background: rgba(255, 255, 255, 0.2);
-}
-
-.sb .sb__field-label {
-  font-family: var(--font-ui);
-  font-size: 0.7rem;
-  font-weight: 700;
-  color: #fff;
-}
-
-/* Scenario notes: input box uses the same font and size */
-.sb .sb__notes,
-.sb .sb__field textarea,
-.sb .sb__field input {
-  min-height: 2rem;
-  padding: 0.25rem 0.5rem;
-  color: #fff;
-  background: #111;
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  border-radius: 4px;
-  font-family: var(--font-ui);
-  font-size: 0.7rem;
-  -webkit-text-fill-color: #fff;
-}
-
-.sb .sb__notes::placeholder,
-.sb .sb__field textarea::placeholder {
-  color: rgb(255 255 255 / 45%);
-  font-family: var(--font-ui);
-  font-size: 0.7rem;
-  -webkit-text-fill-color: rgb(255 255 255 / 45%);
-}
-
-.sb .sb__save {
-  width: 100%;
-  min-height: 2rem;
-  margin-top: 0.35rem;
-  padding: 0 0.5rem;
-  color: #fff;
-  background: #111;
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 0.7rem;
-  font-weight: 500;
-}
-
-.sb .sb__save:hover {
-  color: var(--accent-color, #00ff66);
-  background: rgba(255, 255, 255, 0.1);
-  border-color: var(--accent-color, #00ff66);
-}
-
-.sb .sb__save:focus-visible {
-  outline: 2px solid var(--accent-color, #00ff66);
-  outline-offset: 2px;
+  background: rgb(255 255 255 / 20%);
 }
 
 /* ==========================================================================
@@ -1834,8 +2007,27 @@
 
 /* Sidebar breadcrumb (hidden when the sidebar is collapsed, see Sidebar menubar) */
 .sb__breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   padding: 0.25rem 0.5rem;
   font-family: var(--font-heading);
+}
+
+.sb__header {
+  @apply flex-row items-center justify-start px-2;
+}
+
+.sb__logo-button {
+  @apply mr-auto cursor-pointer border-0 bg-transparent p-0;
+}
+
+.sb__logo {
+  @apply h-10 w-48 object-contain object-left;
+}
+
+.sb__logotype {
+  @apply h-6 w-6 shrink-0 object-contain;
 }
 
 /* Anchor scrolling */
@@ -1877,7 +2069,7 @@ body {
   min-width: 320px;
   min-height: 100%;
   margin: 0;
-  overflow-x: hidden;
+  overflow-x: clip;
   background: var(--bg-color);
 }
 
@@ -2159,7 +2351,10 @@ h3 {
   text-overflow: ellipsis;
   scroll-snap-align: start;
   cursor: pointer;
-  transition: color 0.15s, background 0.15s, border-color 0.15s;
+  transition:
+    color 0.15s,
+    background 0.15s,
+    border-color 0.15s;
 }
 
 .ur__scenario:focus-visible {
@@ -2260,7 +2455,7 @@ h3 {
 
 .tabs__trigger {
   padding: 0 1rem;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1;
 }
 
@@ -2273,11 +2468,14 @@ h3 {
   padding: 0 0.75rem;
   border: 1px solid rgb(255 255 255 / 60%);
   border-radius: 4px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
-  transition: color 0.15s, background 0.15s, border-color 0.15s;
+  transition:
+    color 0.15s,
+    background 0.15s,
+    border-color 0.15s;
 }
 
 :where(.tabs__trigger):disabled {
@@ -2348,6 +2546,104 @@ h3 {
   }
 }
 
+/* App branding (welcome line in the rail) */
+.ab {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  min-width: 0;
+  gap: 0.5rem;
+  margin-left: 0;
+}
+
+.ab__avatar {
+  display: block;
+  width: 15px;
+  height: 15px;
+  padding: 2px;
+  box-sizing: content-box;
+  object-fit: cover;
+  border-radius: 30%;
+  outline: 1px solid #fff;
+  outline-offset: 2px;
+}
+
+.ab__welcome {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: #fff;
+  font-family: var(--font-heading);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ab__presence {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  cursor: default;
+}
+
+.ab__presence:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 3px;
+  border-radius: 50%;
+}
+
+.ab__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #00ff66;
+}
+
+/* Tooltip shows on hover and keyboard focus without any JavaScript state */
+.ab__tooltip {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  z-index: 10;
+  padding: 4px 8px;
+  color: #00ff66;
+  background-color: #222;
+  border-radius: 4px;
+  font-size: 11px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  visibility: hidden;
+  opacity: 0;
+}
+
+.ab__presence:hover .ab__tooltip,
+.ab__presence:focus .ab__tooltip {
+  visibility: visible;
+  opacity: 1;
+}
+
+/* Dashboard menu (button in the rail) */
+.dashboard-menu__trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  color: #fff;
+  background: transparent;
+  border: 0.5px solid rgb(245 245 240 / 60%);
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: bold;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.dashboard-menu__last-item {
+  border-bottom: 0;
+}
+
 /* ==========================================================================
    NPV alerts
    ========================================================================== */
@@ -2360,6 +2656,52 @@ h3 {
   color: #00ff66;
 }
 
+.npv-alerts {
+  @apply my-4 w-full min-w-0 rounded-xl border p-3;
+}
+
+.npv-alerts__row {
+  @apply flex min-w-0 items-center gap-3 overflow-x-auto whitespace-nowrap;
+  font-family: var(--font-heading);
+}
+
+.npv-alerts__mode {
+  flex-shrink: 0;
+}
+
+.npv-alerts__rates {
+  @apply flex shrink-0 items-center gap-3 text-[11px];
+}
+
+.rate-metric {
+  cursor: help;
+}
+
+/* Workspace tabs (valuation, loan, spotlight, studio) */
+.workspace-tabs {
+  @apply my-4 w-full min-w-0;
+}
+
+.workspace-panel {
+  @apply w-full min-w-0 rounded-xl border p-3;
+}
+
+.workspace-tabs__list {
+  @apply bg-transparent p-0;
+}
+
+.workspace-tabs__content {
+  margin-top: 1rem;
+}
+
+.workspace-tabs__stack {
+  @apply space-y-4;
+}
+
+.workspace-tabs__block {
+  margin-top: 1rem;
+}
+
 /* ==========================================================================
    Hero header
    ========================================================================== */
@@ -2368,7 +2710,7 @@ h3 {
   margin: 0 0 0.25rem;
   color: var(--muted-color);
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -2442,7 +2784,7 @@ h3 {
   gap: 0.5rem;
   margin: 0 0 0.75rem;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
@@ -2546,6 +2888,34 @@ h3 {
   font-size: clamp(1.25rem, 6vw, 1.75rem);
 }
 
+@media (min-width: 640px) {
+  .hero__inner {
+    padding: 2.5rem 1.5rem;
+  }
+
+  .hero__mode {
+    letter-spacing: 0.2em;
+  }
+
+  .hero__glow {
+    width: 18rem;
+    height: 18rem;
+  }
+
+  .hero__metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
+  .hero__card {
+    padding: 1rem 1.25rem;
+  }
+}
+
+/* ==========================================================================
+   Request builder
+   ========================================================================== */
+
 .rb {
   display: grid;
   gap: 0.75rem;
@@ -2638,6 +3008,21 @@ h3 {
   }
 }
 
+/* Request-funding card in Capital Studio */
+.lb__intro {
+  color: hsl(var(--muted-foreground));
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.lb__builder {
+  margin-top: 1rem;
+}
+
+/* ==========================================================================
+   NPV alert strip
+   ========================================================================== */
+
 .npv-strip {
   border: 1px solid rgb(255 255 255 / 18%);
   border-radius: 0.75rem;
@@ -2723,6 +3108,10 @@ h3 {
   }
 }
 
+/* ==========================================================================
+   Loan amortization chart
+   ========================================================================== */
+
 .lac {
   min-width: 0;
   border: 1px solid rgb(255 255 255 / 18%);
@@ -2778,7 +3167,7 @@ h3 {
   flex-wrap: wrap;
   gap: 0.25rem 0.75rem;
   color: var(--muted-color);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .lac__legend-item {
@@ -2816,7 +3205,7 @@ h3 {
   border-radius: 0.375rem;
   background: rgb(5 5 5 / 96%);
   color: var(--muted-color);
-  font-size: 10px;
+  font-size: 11px;
   pointer-events: none;
   transform: translateX(-50%);
 }
@@ -2860,7 +3249,7 @@ h3 {
   padding-bottom: 18px;
   box-sizing: border-box;
   color: var(--muted-color);
-  font-size: 8px;
+  font-size: 11px;
   text-align: right;
 }
 
@@ -2903,6 +3292,12 @@ h3 {
   min-width: 18px;
   flex: 1;
   flex-direction: column;
+  padding: 0;
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  background: none;
+  border: 0;
   border-radius: 2px;
   cursor: pointer;
 }
@@ -2925,7 +3320,9 @@ h3 {
 }
 
 .lac__segment {
+  display: block;
   width: 100%;
+  min-height: 2px;
   opacity: 0.7;
   transition: opacity 0.15s;
 }
@@ -2943,37 +3340,12 @@ h3 {
   height: 0.75rem;
   margin-top: 0.25rem;
   color: var(--muted-color);
-  font-size: 8px;
+  font-size: 11px;
   text-align: center;
 }
 
 .lac__bar.is-active .lac__year {
   color: #fff;
-}
-
-@media (min-width: 640px) {
-  .hero__inner {
-    padding: 2.5rem 1.5rem;
-  }
-
-  .hero__mode {
-    font-size: 11px;
-    letter-spacing: 0.2em;
-  }
-
-  .hero__glow {
-    width: 18rem;
-    height: 18rem;
-  }
-
-  .hero__metrics {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.5rem;
-  }
-
-  .hero__card {
-    padding: 1rem 1.25rem;
-  }
 }
 
 /* ==========================================================================
@@ -3170,7 +3542,6 @@ legend {
   z-index: 1000;
   display: grid;
   place-items: start center;
-  padding-top: 15vh;
   background: rgb(0 0 0 / 70%);
   padding: max(1rem, env(safe-area-inset-top)) 1rem;
   overflow-y: auto;
@@ -3342,7 +3713,7 @@ legend {
   padding: 0.45rem 0.6rem;
   color: var(--muted-color);
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 400;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -3357,7 +3728,7 @@ legend {
 .flowforge-context-menu__shortcut {
   margin-left: auto;
   color: var(--muted-color);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 /* Keyboard focus on context-menu trigger rows */
@@ -3382,7 +3753,7 @@ legend {
   border: 1px solid rgb(255 255 255 / 18%);
   border-radius: 999px;
   font-family: var(--font-heading);
-  font-size: 8px;
+  font-size: 11px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -3433,6 +3804,7 @@ legend {
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
+
 .cf-schedule__pipe {
   width: 4px;
   height: 20px;
@@ -3445,7 +3817,7 @@ legend {
   padding: 0.5rem 0.75rem;
   color: var(--muted-color);
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.06em;
   text-align: left;
   text-transform: uppercase;
@@ -3455,7 +3827,7 @@ legend {
   margin: 0.2rem 0 0;
   color: var(--muted-color);
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .cf-schedule__table-wrap {
@@ -3482,7 +3854,7 @@ legend {
   background: linear-gradient(135deg, #000 0%, #0b2a0f 100%);
   border-bottom: 1px solid var(--cf-line);
   font-family: var(--font-heading);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 400;
   letter-spacing: 0.08em;
   text-align: left;
@@ -3616,7 +3988,7 @@ legend {
 .ss__label {
   color: var(--muted-color);
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -3685,6 +4057,7 @@ legend {
     flex-wrap: wrap;
   }
 }
+
 /* ==========================================================================
    Dialogs
    ========================================================================== */
@@ -3772,11 +4145,29 @@ legend {
   gap: 0.75rem;
 }
 
+.new-scenario__completeness-label {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.375rem;
+  color: rgb(255 255 255 / 70%);
+  font-size: 0.75rem;
+}
+
+.new-scenario .new-scenario__progress {
+  --progress-fill: var(--accent-color, #00ff66);
+}
+
 .new-scenario__field {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
   font-size: 0.75rem;
+}
+
+.new-scenario__legend {
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1;
 }
 
 .new-scenario__row {
@@ -4281,7 +4672,7 @@ legend {
 .data-table th {
   color: var(--muted-color);
   background: linear-gradient(135deg, #000 0%, #0b2a0f 100%);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 400;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -4340,7 +4731,7 @@ legend {
   border: 1px solid currentcolor;
   border-radius: 9999px;
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -4411,6 +4802,7 @@ legend {
 
 .gold-strip__time {
   color: rgb(148 163 184);
+  margin: 0;
 }
 
 @media (min-width: 768px) {
@@ -4421,7 +4813,7 @@ legend {
 }
 
 /* ==========================================================================
-   Parameter console
+   Range input (.thin-range)
    ========================================================================== */
 
 .thin-range {
@@ -4434,6 +4826,7 @@ legend {
   border-radius: 9999px;
   background: var(--muted-color, rgb(255 255 255 / 70%));
 }
+
 .thin-range::-moz-range-track {
   height: 1px;
   border-radius: 9999px;
@@ -4451,6 +4844,7 @@ legend {
   border: none;
   background: var(--range-color);
 }
+
 .thin-range::-moz-range-thumb {
   width: 10px;
   height: 10px;
@@ -4670,7 +5064,6 @@ legend {
 }
 
 /* Header ------------------------------------------------------------------ */
-
 .cft__header {
   display: flex;
   flex-wrap: wrap;
@@ -4702,12 +5095,11 @@ legend {
   margin: 0 0 0 auto; /* pushes the text to the right */
   color: var(--cft-muted);
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.3;
 }
 
 /* Body / track ------------------------------------------------------------ */
-
 .cft__body {
   position: relative;
   overflow-x: auto;
@@ -4755,11 +5147,10 @@ legend {
   margin-top: 0.25rem;
   color: var(--cft-muted);
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: 11px;
 }
 
 /* Nodes ------------------------------------------------------------------- */
-
 .cft__node {
   position: absolute;
   top: 50%;
@@ -4828,7 +5219,7 @@ legend {
   border-radius: 6px;
   background: #000;
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: 11px;
   white-space: nowrap;
 }
 
@@ -4844,7 +5235,7 @@ legend {
   margin-top: 0.125rem;
   color: var(--cft-muted);
   font-family: var(--font-body);
-  font-size: 8px;
+  font-size: 11px;
   white-space: nowrap;
 }
 
@@ -4860,7 +5251,7 @@ legend {
   border: 1px solid rgb(255 255 255 / 18%);
   border-radius: 999px;
   font-family: var(--font-heading);
-  font-size: 8px;
+  font-size: 11px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -4886,7 +5277,6 @@ legend {
 }
 
 /* Footer / legend --------------------------------------------------------- */
-
 .cft__footer {
   display: flex;
   flex-wrap: wrap;
@@ -4897,7 +5287,7 @@ legend {
   border-top: 1px solid var(--cft-line);
   color: var(--cft-muted);
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .cft__legend {
@@ -4932,7 +5322,6 @@ legend {
 }
 
 /* Glow animations --------------------------------------------------------- */
-
 @keyframes cft-glow-green {
   0%,
   100% {
@@ -4996,7 +5385,6 @@ legend {
 }
 
 /* Header ------------------------------------------------------------------ */
-
 .vm__header {
   display: flex;
   align-items: center;
@@ -5024,7 +5412,6 @@ legend {
 }
 
 /* Rows -------------------------------------------------------------------- */
-
 .vm__body {
   flex: 1;
   display: flex;
@@ -5105,7 +5492,7 @@ legend {
 
 .vm__sign {
   margin-right: 0.375rem;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .vm__sr {
@@ -5167,7 +5554,6 @@ legend {
 }
 
 /* Header ------------------------------------------------------------------ */
-
 .sg__header {
   display: flex;
   align-items: center;
@@ -5214,7 +5600,7 @@ legend {
   background: linear-gradient(135deg, #000 0%, #0b2a0f 100%);
   color: var(--sg-green);
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: pointer;
@@ -5235,7 +5621,6 @@ legend {
 }
 
 /* Stats ------------------------------------------------------------------- */
-
 .sg__stats {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -5261,7 +5646,7 @@ legend {
 .sg__stat-label {
   color: #fff;
   font-family: var(--font-heading);
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -5285,7 +5670,6 @@ legend {
 }
 
 /* Table ------------------------------------------------------------------- */
-
 .sg__scroll {
   overflow: hidden;
 }
@@ -5313,7 +5697,7 @@ legend {
   border-bottom: 1px solid var(--sg-line);
   color: var(--sg-muted);
   font-family: var(--font-heading);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 400;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -5395,7 +5779,6 @@ legend {
 }
 
 /* JSON -------------------------------------------------------------------- */
-
 .sg__json {
   max-height: 12rem;
   margin: 0;
@@ -5404,118 +5787,13 @@ legend {
   border-top: 1px solid var(--sg-line);
   color: var(--sg-muted);
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.6;
 }
 
-/* ==========================================================================
-   Loan balance chart overrides
-   Keep after shared chart rules so these styles take precedence.
-   ========================================================================== */
-
-.lb {
-  --lb-green: #66ff10;
-  --lb-orange: #ff6610;
-  --lb-green-rgb: 102 255 16;
-  --lb-muted: var(--muted-color, rgb(255 255 255 / 70%));
-  --lb-line: rgb(var(--lb-green-rgb) / 20%);
-
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid rgb(var(--lb-green-rgb) / 25%);
-  border-radius: 0.75rem;
-  background: linear-gradient(160deg, #000 0%, #07140a 100%);
-  box-shadow:
-    0 0 0 1px rgb(0 0 0 / 60%),
-    0 0 24px rgb(var(--lb-green-rgb) / 8%);
-  font-family: var(--font-heading);
-}
-
-/* Header */
-.lb__header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem 0.625rem;
-  padding: 0.75rem 1rem;
-  border-bottom: 1px solid var(--lb-line);
-}
-
-.lb__pipe {
-  flex: 0 0 auto;
-  width: 4px;
-  height: 20px;
-  border-radius: 9999px;
-  background: linear-gradient(to bottom, var(--lb-green), var(--lb-orange));
-}
-
-.lb .lb__title {
-  margin: 0;
-  color: #fff;
-  font-family: var(--font-ui);
-  font-size: 11px;
-  font-weight: 400;
-  line-height: 1.3;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.lb__subtitle {
-  margin-left: auto;
-  color: var(--lb-muted);
-  font-family: var(--font-heading);
-  font-size: 10px;
-  line-height: 1.3;
-}
-
-/* Chart dimensions and typography */
-.lb__body {
-  padding: 1rem 1rem 0.75rem 0.5rem;
-}
-
-.lb .flowforge-chart {
-  aspect-ratio: auto;
-  height: 240px;
-  min-height: 240px;
-  color: #fff;
-  font-family: var(--font-body);
-  font-size: 9px;
-}
-
-/* Axes and grid */
-.lb .flowforge-chart .recharts-cartesian-axis-tick text {
-  fill: var(--lb-muted);
-  font-family: var(--font-body);
-  font-size: 9px;
-}
-
-.lb .flowforge-chart .recharts-cartesian-grid line {
-  stroke: rgb(var(--lb-green-rgb) / 15%);
-}
-
-/* Area styling */
-.lb .flowforge-chart .recharts-area-area {
-  filter: drop-shadow(0 0 8px rgb(var(--lb-green-rgb) / 35%));
-}
-
-.lb .flowforge-chart .recharts-area-curve {
-  filter: drop-shadow(0 0 4px rgb(var(--lb-green-rgb) / 60%));
-}
-
-/* Loan chart tooltip */
-.lb .flowforge-chart__tooltip {
-  background: #000;
-  border: 1px solid rgb(var(--lb-green-rgb) / 35%);
-  box-shadow: 0 0 16px rgb(var(--lb-green-rgb) / 12%);
-  font-family: var(--font-heading);
-  font-size: 10px;
-}
-
-.lb .flowforge-chart__tooltip-row strong {
-  color: var(--lb-green);
-  font-family: var(--font-body);
+.sg__json:focus-visible {
+  outline: 1px solid var(--sg-green);
+  outline-offset: -2px;
 }
 
 /* ==========================================================================
@@ -5540,7 +5818,6 @@ legend {
 }
 
 /* Shared panel look -------------------------------------------------------- */
-
 .lw__bar,
 .lw__stat,
 .lw__card {
@@ -5554,7 +5831,6 @@ legend {
 }
 
 /* Top bar ------------------------------------------------------------------ */
-
 .lw__bar {
   display: flex;
   flex-wrap: wrap;
@@ -5619,11 +5895,11 @@ legend {
 }
 
 /* Layout grids ------------------------------------------------------------- */
-
 .lw__stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: 0.75rem;
+  margin: 0;
 }
 
 .lw__grid {
@@ -5640,10 +5916,14 @@ legend {
 }
 
 /* Stat + card -------------------------------------------------------------- */
-
 .lw__stat,
 .lw__card {
   padding: 0.75rem 1rem;
+}
+
+.lw__stat dt,
+.lw__stat dd {
+  margin: 0;
 }
 
 .lw__card-title {
@@ -5686,7 +5966,7 @@ legend {
 
 .lw__label {
   color: var(--lw-muted);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -5718,11 +5998,10 @@ legend {
 .lw__note {
   margin: 0.5rem 0 0;
   color: var(--lw-muted);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 /* Meters ------------------------------------------------------------------- */
-
 .lw__risk {
   margin-top: 0.75rem;
 }
@@ -5743,7 +6022,6 @@ legend {
 }
 
 /* Tailwind-style color helpers used by the shared UI components --------- */
-
 .bg-primary {
   background-color: #ff6610;
 }
@@ -5817,6 +6095,17 @@ legend {
   font-variant-numeric: tabular-nums;
 }
 
+/* Loan balance tooltip: smaller type, same box as the other chart tooltips */
+.flowforge-chart__tooltip--compact {
+  gap: 0.25rem;
+  font-family: var(--font-heading);
+  font-size: 0.75rem;
+}
+
+.flowforge-chart__tooltip--compact p {
+  margin: 0;
+}
+
 /* Indicators and legend */
 .flowforge-chart__indicator,
 .flowforge-chart__legend-marker {
@@ -5841,6 +6130,19 @@ legend {
   border-radius: 0;
 }
 
+/* Legend colours: replace the inline --indicator-color styles */
+.flowforge-chart__indicator--green {
+  --indicator-color: #66ff10;
+}
+
+.flowforge-chart__indicator--orange {
+  --indicator-color: #ff6610;
+}
+
+.flowforge-chart__indicator--white {
+  --indicator-color: #fff;
+}
+
 .flowforge-chart__legend {
   display: flex;
   flex-wrap: wrap;
@@ -5855,6 +6157,7 @@ legend {
   gap: 0.4rem;
   color: rgb(255 255 255 / 75%);
 }
+
 /* ==========================================================================
    Capital Studio
    ========================================================================== */
@@ -5883,6 +6186,15 @@ legend {
   box-shadow:
     0 0 0 1px rgb(0 0 0 / 60%),
     0 0 24px rgb(var(--cs-green-rgb) / 8%);
+}
+
+.cs__card {
+  display: flex;
+  flex-direction: column;
+}
+
+.cs__card > .cs__body {
+  flex: 1 1 auto;
 }
 
 .cs__bar {
@@ -5957,7 +6269,6 @@ legend {
 }
 
 /* Inputs ------------------------------------------------------------------- */
-
 .cs__inputs {
   display: grid;
   grid-template-columns: 1fr;
@@ -5982,7 +6293,7 @@ legend {
 .cs__label {
   color: var(--cs-muted);
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -6035,7 +6346,6 @@ legend {
 }
 
 /* Frequency buttons -------------------------------------------------------- */
-
 .cs__freq {
   display: flex;
   gap: 0.375rem;
@@ -6051,15 +6361,15 @@ legend {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1rem;
-  height: 1rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  font-size: 0.75rem;
   margin-left: 0.4rem;
   padding: 0;
   color: rgb(255 255 255 / 70%);
   background: transparent;
   border: 1px solid rgb(255 255 255 / 40%);
   border-radius: 50%;
-  font-size: 9px;
   line-height: 1;
   vertical-align: middle;
   cursor: help;
@@ -6073,7 +6383,6 @@ legend {
 }
 
 /* Results ------------------------------------------------------------------ */
-
 .cs__note {
   margin: 0.5rem 0 0;
   color: var(--muted-color);
@@ -6123,34 +6432,6 @@ legend {
 
 .cs__value--neutral {
   color: #fff;
-}
-
-/* ==========================================================================
-   Responsive layout
-   ========================================================================== */
-
-@media (min-width: 480px) {
-  main {
-    padding: 1rem;
-  }
-
-  .auth-layout {
-    padding: 1.5rem;
-  }
-
-  .auth-card {
-    padding: 2rem;
-  }
-
-  .data-table {
-    font-size: 0.9rem;
-  }
-}
-
-@media (min-width: 768px) {
-  main {
-    padding: 1.5rem;
-  }
 }
 
 /* ==========================================================================
@@ -6245,7 +6526,10 @@ legend {
   }
 }
 
-/* 404 page */
+/* ==========================================================================
+   404 page
+   ========================================================================== */
+
 .nf {
   min-height: 100vh;
   display: grid;
@@ -6290,6 +6574,7 @@ legend {
 .nf__path {
   color: #ffd166;
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .nf__actions {
@@ -6327,7 +6612,10 @@ legend {
   border-color: var(--accent-color);
 }
 
-/* Error boundary fallback */
+/* ==========================================================================
+   Error boundary fallback
+   ========================================================================== */
+
 .eb {
   min-height: 100vh;
   display: flex;
@@ -6373,11 +6661,11 @@ legend {
    Loan spotlight
    ========================================================================== */
 
-   .ls__hint {
+.ls__hint {
   margin: 0;
   color: var(--lw-muted);
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 @media (max-width: 639px) {
@@ -6421,10 +6709,197 @@ legend {
   margin-left: auto;
   color: var(--lw-muted);
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 /* Stat tiles inside the scrubber card sit below the slider */
 .lw__card > .lw__stats {
   margin-top: 0.75rem;
+}
+
+/* ==========================================================================
+   Investment allocation
+   ========================================================================== */
+
+.ia {
+  @apply my-5 w-full max-w-md space-y-3;
+}
+
+.ia__card {
+  @apply w-full rounded-xl border border-white/10 bg-black/40 p-4 shadow-lg;
+}
+
+.ia__header {
+  @apply mb-3 flex items-center justify-between gap-3;
+}
+
+.ia__label {
+  @apply text-sm font-medium text-white;
+  font-family: var(--font-ui);
+}
+
+.ia__percent {
+  @apply rounded-md border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-1 text-sm font-semibold text-emerald-300;
+  font-family: var(--font-heading);
+}
+
+.ia__slider {
+  @apply py-2;
+}
+
+.ia__scale {
+  @apply mt-2 flex justify-between text-[11px] text-white/50;
+  font-family: var(--font-heading);
+}
+
+.ia__stats {
+  @apply grid grid-cols-1 gap-3 sm:grid-cols-2;
+}
+
+.ia__stat {
+  @apply rounded-lg border;
+}
+
+.ia__stat--allocated {
+  @apply border-emerald-400/30 bg-emerald-400/10;
+}
+
+.ia__stat--remaining {
+  @apply border-white/10 bg-white/5;
+}
+
+.ia__stat-body {
+  @apply p-3;
+}
+
+.ia__stat-label {
+  @apply text-[11px] font-medium uppercase tracking-wider text-white/60;
+  font-family: var(--font-ui);
+}
+
+.ia__stat-value {
+  @apply mt-1 text-lg font-semibold text-white;
+  font-family: var(--font-body);
+}
+
+.ia__stat-value--allocated {
+  @apply text-emerald-300;
+}
+
+/* ==========================================================================
+   App layout and footer
+   Replaces the inline styles; article and footer use flexbox.
+   ========================================================================== */
+
+.app-inset {
+  flex: 1 1 0%;
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+  padding: 0 0.75rem 0.75rem;
+  box-sizing: border-box;
+  background-image:
+    linear-gradient(rgb(0 0 0 / 72%), rgb(0 0 0 / 82%)),
+    url("./assets/technology-green-lines-background.jpg");
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+}
+
+/* Article: the "Request funding" card */
+.ff-article {
+  margin-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.ff-article > * {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Footer: text on one side, links on the other; stacks on phones */
+.app-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+  padding: 1rem 0.25rem 0.5rem;
+  color: var(--muted-color);
+  border-top: 1px solid rgb(255 255 255 / 18%);
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+}
+
+.app-footer__text {
+  margin: 0;
+}
+
+.app-footer__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+}
+
+.app-footer__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--accent-color);
+  text-decoration: none;
+}
+
+.app-footer__link:hover {
+  text-decoration: underline;
+}
+
+.app-footer__link:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+}
+
+@media (min-width: 640px) {
+  .app-footer {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+/* ==========================================================================
+   Responsive layout
+   ========================================================================== */
+
+@media (min-width: 480px) {
+  main {
+    padding: 1rem;
+  }
+
+  .auth-layout {
+    padding: 1.5rem;
+  }
+
+  .auth-card {
+    padding: 2rem;
+  }
+
+  .data-table {
+    font-size: 0.9rem;
+  }
+}
+
+@media (min-width: 768px) {
+  main {
+    padding: 1.5rem;
+  }
+}
+/* Highlight added by highlightTarget() in App.jsx */
+.is-highlighted {
+  outline: 2px solid #ff6610;
+  outline-offset: 4px;
+  border-radius: 0.75rem;
+  transition: outline-color 0.3s ease;
 }

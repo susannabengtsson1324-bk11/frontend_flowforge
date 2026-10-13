@@ -6,7 +6,6 @@ import {
   CollapsibleTrigger,
 } from "./UI/collapsible.jsx";
 
-
 const STORAGE_PREFIX = "flowforge:sidebar-section:";
 
 function readStored(key, fallback) {
@@ -18,14 +17,17 @@ function readStored(key, fallback) {
   }
 }
 
-function SidebarSection({ title, defaultOpen = false, children }) {
-  const [open, setOpen] = useState(() => readStored(title, defaultOpen));
+// `id` is the key used for remembering open/closed. It stays the same when the
+// language changes, while `title` is the translated text shown to the user.
+function SidebarSection({ id, title, defaultOpen = false, children }) {
+  const storageKey = id ?? title;
+  const [open, setOpen] = useState(() => readStored(storageKey, defaultOpen));
 
   const handleOpenChange = (next) => {
     setOpen(next);
     try {
       window.localStorage.setItem(
-        STORAGE_PREFIX + title,
+        STORAGE_PREFIX + storageKey,
         next ? "open" : "closed",
       );
     } catch {

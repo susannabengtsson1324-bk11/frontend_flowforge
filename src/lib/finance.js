@@ -3,6 +3,18 @@ const toFiniteNumber = (value, fallback = 0) => {
   return Number.isFinite(number) ? number : fallback;
 };
 
+// How numbers are written. The app calls setFormatLocale() whenever the
+// visitor changes language or currency; before that the defaults are English
+// and US dollars, which is what fmtCurrency always used.
+const LOCALES = { en: "en-US", sv: "sv-SE" };
+let formatLocale = LOCALES.en;
+let formatCurrency = "USD";
+
+export function setFormatLocale(language = "en", currency = "USD") {
+  formatLocale = LOCALES[language] ?? LOCALES.en;
+  formatCurrency = currency;
+}
+
 const normalizeFrequency = (frequency) =>
   Math.max(1, Math.round(toFiniteNumber(frequency, 12)));
 
@@ -181,9 +193,9 @@ export function fmtCurrency(value, decimals = 0) {
     Math.min(20, Math.floor(toFiniteNumber(decimals))),
   );
 
-  return new Intl.NumberFormat("en-US", {
+  return new Intl.NumberFormat(formatLocale, {
     style: "currency",
-    currency: "USD",
+    currency: formatCurrency,
     maximumFractionDigits: fractionDigits,
   }).format(safeValue);
 }
@@ -198,7 +210,12 @@ export function fmtPct(value, decimals = 2) {
     Math.min(20, Math.floor(toFiniteNumber(decimals, 2))),
   );
 
-  return `${(safeValue * 100).toFixed(fractionDigits)}%`;
+  return new Intl.NumberFormat(formatLocale, {
+    style: "percent",
+    useGrouping: false,
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
+  }).format(safeValue);
 }
 
 export function goldValue(amount, currencyPerOunce) {
@@ -222,7 +239,7 @@ export function fmtNum(value, decimals = 2) {
     Math.min(20, Math.floor(toFiniteNumber(decimals, 2))),
   );
 
-  return new Intl.NumberFormat("en-US", {
+  return new Intl.NumberFormat(formatLocale, {
     maximumFractionDigits: fractionDigits,
   }).format(safeValue);
 }
@@ -354,15 +371,21 @@ export function comfortBands(annualPaymentAmount, annualIncome) {
   const payment = toFiniteNumber(annualPaymentAmount);
   const ratio = income > 0 ? payment / income : Infinity;
 
+  // `band` is the English label; `key` is stable, so the UI can translate it.
   if (ratio <= 0.28) {
-    return { ratio, band: "Comfortable", color: "success" };
+    return { ratio, key: "comfortable", band: "Comfortable", color: "success" };
   }
 
   if (ratio <= 0.36) {
-    return { ratio, band: "Stretched", color: "warning" };
+    return { ratio, key: "stretched", band: "Stretched", color: "warning" };
   }
 
-  return { ratio, band: "Overextended", color: "destructive" };
+  return {
+    ratio,
+    key: "overextended",
+    band: "Overextended",
+    color: "destructive",
+  };
 }
 
 // UI heuristic only; this is not a standardized financial risk measure.

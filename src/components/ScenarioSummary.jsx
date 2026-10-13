@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { ArrowRight } from "lucide-react";
 import {
   annualPayment,
@@ -9,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "./UI/tabs.jsx";
 
 const LABELS = {
   en: {
+    title: "Scenario summary",
     nav: "Scenario sections",
     overview: "Overview",
     cashFlow: "Cash flow",
@@ -22,27 +24,29 @@ const LABELS = {
     rate: "Interest rate",
     term: "Term",
     years: (n) => `${n} years`,
-    payment: "Payments per year",
+    // The value shown is the total paid per year, not a count of payments.
+    payment: "Annual payment",
     overviewIntro:
       "Your scenario at a glance. Open a section to see the details.",
     openValuation: "Open Valuation Lab",
     openLoan: "Open Loan Workbench",
   },
   sv: {
+    title: "Scenariosammanfattning",
     nav: "Scenariodelar",
     overview: "Översikt",
     cashFlow: "Kassaflöde",
     loan: "Lån",
     entries: "Kassaflöden",
-    npv: "NPV",
-    irr: "IRR",
+    npv: "Nettonuvärde",
+    irr: "Internränta (IRR)",
     net: "Nettokassaflöde",
     initial: "Startinvestering",
     principal: "Lånebelopp",
     rate: "Ränta",
     term: "Löptid",
     years: (n) => `${n} år`,
-    payment: "Betalning per år",
+    payment: "Årlig betalning",
     overviewIntro:
       "Ditt scenario i korthet. Öppna en del för att se detaljerna.",
     openValuation: "Öppna värderingslabbet",
@@ -70,7 +74,11 @@ export default function ScenarioSummary({
   onOpenWorkspace,
 }) {
   const text = LABELS[language] ?? LABELS.en;
-  const net = cashflows.reduce((sum, flow) => sum + (Number(flow.amount) || 0), 0);
+  const titleId = useId();
+  const net = cashflows.reduce(
+    (sum, flow) => sum + (Number(flow.amount) || 0),
+    0,
+  );
   const initial = Math.abs(
     Number(cashflows.find((flow) => Number(flow.t) === 0)?.amount) || 0,
   );
@@ -87,96 +95,108 @@ export default function ScenarioSummary({
     { value: "loan", label: text.loan },
   ];
 
+  // The block had no heading, so it was missing from the page outline.
+  // The h2 is visually hidden; the tabs below stay as they were.
   return (
-    <Tabs
-      id={id}
-      value={section}
-      onValueChange={onSectionChange}
-      className="ss"
-    >
-      <TabsList aria-label={text.nav}>
-        {sections.map(({ value, label }) => (
-          <TabsTrigger
-            key={value}
-            value={value}
-            className="utility-rail__scenario"
-          >
-            {label}
-          </TabsTrigger>
-        ))}
-      </TabsList>
+    <section aria-labelledby={titleId}>
+      <h2 id={titleId} className="sr-only">
+        {text.title}
+      </h2>
 
-      <TabsContent value="overview" className="ss__panel">
-        <p className="ss__intro">{text.overviewIntro}</p>
-        <dl className="ss__stats">
-          <Stat label={text.npv} value={fmtCurrency(npv)} tone={tone(npv)} />
-          <Stat label={text.net} value={fmtCurrency(net)} tone={tone(net)} />
-          {loan && (
-            <Stat
-              label={text.payment}
-              value={fmtCurrency(yearlyPayment)}
-              tone="neutral"
-            />
-          )}
-        </dl>
-      </TabsContent>
+      <Tabs
+        id={id}
+        value={section}
+        onValueChange={onSectionChange}
+        className="ss"
+      >
+        <TabsList aria-label={text.nav}>
+          {sections.map(({ value, label }) => (
+            <TabsTrigger
+              key={value}
+              value={value}
+              className="utility-rail__scenario"
+            >
+              {label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
 
-      <TabsContent value="cash-flow" className="ss__panel">
-        <dl className="ss__stats">
-          <Stat
-            label={text.entries}
-            value={String(cashflows.length)}
-            tone="neutral"
-          />
-          <Stat label={text.initial} value={fmtCurrency(initial)} tone="out" />
-          <Stat label={text.net} value={fmtCurrency(net)} tone={tone(net)} />
-          <Stat label={text.npv} value={fmtCurrency(npv)} tone={tone(npv)} />
-          <Stat label={text.irr} value={fmtPct(irr, 2)} tone="neutral" />
-        </dl>
-        <button
-          type="button"
-          className="ss__link"
-          onClick={() => onOpenWorkspace?.("valuation")}
-        >
-          {text.openValuation}
-          <ArrowRight size={14} aria-hidden="true" />
-        </button>
-      </TabsContent>
+        <TabsContent value="overview" className="ss__panel">
+          <p className="ss__intro">{text.overviewIntro}</p>
+          <dl className="ss__stats">
+            <Stat label={text.npv} value={fmtCurrency(npv)} tone={tone(npv)} />
+            <Stat label={text.net} value={fmtCurrency(net)} tone={tone(net)} />
+            {loan && (
+              <Stat
+                label={text.payment}
+                value={fmtCurrency(yearlyPayment)}
+                tone="neutral"
+              />
+            )}
+          </dl>
+        </TabsContent>
 
-      <TabsContent value="loan" className="ss__panel">
-        {loan ? (
+        <TabsContent value="cash-flow" className="ss__panel">
           <dl className="ss__stats">
             <Stat
-              label={text.principal}
-              value={fmtCurrency(loan.principal)}
+              label={text.entries}
+              value={String(cashflows.length)}
               tone="neutral"
             />
             <Stat
-              label={text.rate}
-              value={fmtPct(loan.annualRate, 2)}
-              tone="neutral"
-            />
-            <Stat
-              label={text.term}
-              value={text.years(loan.years)}
-              tone="neutral"
-            />
-            <Stat
-              label={text.payment}
-              value={fmtCurrency(yearlyPayment)}
+              label={text.initial}
+              value={fmtCurrency(initial)}
               tone="out"
             />
+            <Stat label={text.net} value={fmtCurrency(net)} tone={tone(net)} />
+            <Stat label={text.npv} value={fmtCurrency(npv)} tone={tone(npv)} />
+            <Stat label={text.irr} value={fmtPct(irr, 2)} tone="neutral" />
           </dl>
-        ) : null}
-        <button
-          type="button"
-          className="ss__link"
-          onClick={() => onOpenWorkspace?.("loan")}
-        >
-          {text.openLoan}
-          <ArrowRight size={14} aria-hidden="true" />
-        </button>
-      </TabsContent>
-    </Tabs>
+          <button
+            type="button"
+            className="ss__link"
+            onClick={() => onOpenWorkspace?.("valuation")}
+          >
+            {text.openValuation}
+            <ArrowRight size={14} aria-hidden="true" />
+          </button>
+        </TabsContent>
+
+        <TabsContent value="loan" className="ss__panel">
+          {loan ? (
+            <dl className="ss__stats">
+              <Stat
+                label={text.principal}
+                value={fmtCurrency(loan.principal)}
+                tone="neutral"
+              />
+              <Stat
+                label={text.rate}
+                value={fmtPct(loan.annualRate, 2)}
+                tone="neutral"
+              />
+              <Stat
+                label={text.term}
+                value={text.years(loan.years)}
+                tone="neutral"
+              />
+              <Stat
+                label={text.payment}
+                value={fmtCurrency(yearlyPayment)}
+                tone="out"
+              />
+            </dl>
+          ) : null}
+          <button
+            type="button"
+            className="ss__link"
+            onClick={() => onOpenWorkspace?.("loan")}
+          >
+            {text.openLoan}
+            <ArrowRight size={14} aria-hidden="true" />
+          </button>
+        </TabsContent>
+      </Tabs>
+    </section>
   );
 }

@@ -61,7 +61,10 @@ const SelectContent = React.forwardRef(
       >
         <SelectScrollUpButton />
         <SelectPrimitive.Viewport
-          className={cn("select__viewport", position === "popper" && "select__viewport--popper")}
+          className={cn(
+            "select__viewport",
+            position === "popper" && "select__viewport--popper",
+          )}
         >
           {children}
         </SelectPrimitive.Viewport>

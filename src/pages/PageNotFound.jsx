@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
 const COPY = {
   en: {
@@ -35,7 +35,8 @@ export default function PageNotFound({ language = "en" }) {
 
   useEffect(() => {
     const previous = document.title;
-    document.title = `${copy.title} · FlowForge`;
+    // Same "Name – FlowForge" pattern as the other pages.
+    document.title = `${copy.title} – FlowForge`;
 
     return () => {
       document.title = previous;
@@ -58,13 +59,10 @@ export default function PageNotFound({ language = "en" }) {
         </p>
 
         <div className="nf__actions">
-          <button
-            type="button"
-            className="nf__button nf__button--primary"
-            onClick={() => navigate("/")}
-          >
+          {/* Going to another page is a link, not a button. */}
+          <Link to="/" className="nf__button nf__button--primary">
             {copy.home}
-          </button>
+          </Link>
           {canGoBack && (
             <button
               type="button"

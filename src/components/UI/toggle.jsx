@@ -3,7 +3,11 @@ import * as TogglePrimitive from "@radix-ui/react-toggle";
 
 import { cn } from "../../lib/utils.js";
 
-function toggleVariants({ variant = "default", size = "default", className } = {}) {
+function toggleVariants({
+  variant = "default",
+  size = "default",
+  className,
+} = {}) {
   return cn(
     "toggle",
     variant !== "default" && `toggle--${variant}`,

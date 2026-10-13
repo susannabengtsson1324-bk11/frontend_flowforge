@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Loader2, MapPin } from "lucide-react";
 import {
   Dialog,
@@ -9,15 +9,13 @@ import {
   DialogTitle,
 } from "./UI/dialog.jsx";
 import { ToggleGroup, ToggleGroupItem } from "./UI/togglegroup.jsx";
+// NOTE: rename geoLocale.js -> geo-locale.js
 import {
-  GEO_ERROR_MESSAGE,
   countryFromCoords,
   getPosition,
   isGeolocationSupported,
   localeForCountry,
-} from "../lib/geoLocale.js";
-
-export const GEO_ANSWERED_KEY = "flowforge.geoAnswered";
+} from "../lib/geo-locale.js";
 
 const TEXT = {
   en: {
@@ -27,10 +25,19 @@ const TEXT = {
     share: "Share my location",
     skip: "No thanks",
     confirm: "Confirm",
+    close: "Close",
     working: "Getting location...",
+    error: "We couldn't use your location.",
     code: "Error code",
     message: "Message",
+    unsupported: "Your browser does not support location.",
     lookupFailed: "We found you, but couldn't work out your country.",
+    // GeolocationPositionError codes
+    codes: {
+      1: "Location access was denied.",
+      2: "Your location is unavailable.",
+      3: "Getting your location took too long.",
+    },
   },
   sv: {
     title: "Använda din plats?",
@@ -39,10 +46,18 @@ const TEXT = {
     share: "Dela min plats",
     skip: "Nej tack",
     confirm: "Bekräfta",
+    close: "Stäng",
     working: "Hämtar plats...",
+    error: "Vi kunde inte använda din plats.",
     code: "Felkod",
     message: "Meddelande",
+    unsupported: "Din webbläsare stöder inte platstjänster.",
     lookupFailed: "Vi hittade dig, men kunde inte avgöra ditt land.",
+    codes: {
+      1: "Åtkomst till platsen nekades.",
+      2: "Din plats är inte tillgänglig.",
+      3: "Det tog för lång tid att hämta din plats.",
+    },
   },
 };
 
@@ -52,23 +67,28 @@ const TEXT = {
  *  language            - current app language ("en" | "sv") for the dialog text
  *  onApply({language, currency, timestamp}) - call your existing setters here
  */
-export default function LocationDialog({ open, onOpenChange, language = "en", onApply }) {
+export default function LocationDialog({
+  open,
+  onOpenChange,
+  language = "en",
+  onApply,
+}) {
   const t = TEXT[language] || TEXT.en;
   const [choice, setChoice] = useState("share");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  function markAnswered() {
-    try {
-      localStorage.setItem(GEO_ANSWERED_KEY, "1");
-    } catch {
-      /* storage can be blocked; ignore */
+  // The dialog is shown at every sign-in, so start fresh each time it opens.
+  useEffect(() => {
+    if (open) {
+      setChoice("share");
+      setError(null);
+      setLoading(false);
     }
-  }
+  }, [open]);
 
   async function handleConfirm() {
     setError(null);
-    markAnswered();
 
     if (choice !== "share") {
       onOpenChange(false);
@@ -76,7 +96,7 @@ export default function LocationDialog({ open, onOpenChange, language = "en", on
     }
 
     if (!isGeolocationSupported()) {
-      setError({ message: GEO_ERROR_MESSAGE });
+      setError({ message: t.unsupported });
       return;
     }
 
@@ -98,21 +118,20 @@ export default function LocationDialog({ open, onOpenChange, language = "en", on
       });
       onOpenChange(false);
     } catch (caught) {
-      // GeolocationPositionError: code 1 denied, 2 unavailable, 3 timeout
-      setError({ code: caught?.code, message: caught?.message });
+      // GeolocationPositionError: code 1 denied, 2 unavailable, 3 timeout.
+      // The browser's own message is English, so use ours when we have one.
+      setError({
+        code: caught?.code,
+        message: t.codes[caught?.code] ?? caught?.message,
+      });
     } finally {
       setLoading(false);
     }
   }
 
-  function handleOpenChange(next) {
-    if (!next) markAnswered(); // closing with X counts as an answer
-    onOpenChange(next);
-  }
-
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent size="sm">
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent size="sm" closeLabel={t.close}>
         <DialogHeader>
           <DialogTitle>
             <MapPin size={18} aria-hidden="true" /> {t.title}
@@ -123,7 +142,9 @@ export default function LocationDialog({ open, onOpenChange, language = "en", on
         <ToggleGroup
           type="single"
           value={choice}
-          onValueChange={setChoice}
+          // Radix sends "" when the active item is clicked again; ignore it
+          // so one option always stays selected.
+          onValueChange={(value) => value && setChoice(value)}
           aria-label={t.title}
         >
           <ToggleGroupItem value="share">{t.share}</ToggleGroupItem>
@@ -132,7 +153,7 @@ export default function LocationDialog({ open, onOpenChange, language = "en", on
 
         {error && (
           <p className="auth-error" role="alert">
-            {GEO_ERROR_MESSAGE}
+            {t.error}
             {error.code !== undefined && (
               <>
                 <br />
@@ -154,10 +175,16 @@ export default function LocationDialog({ open, onOpenChange, language = "en", on
             className="auth-submit"
             onClick={handleConfirm}
             disabled={loading}
+            aria-busy={loading}
           >
             {loading ? (
               <>
-                <Loader2 size={16} className="auth-spinner" /> {t.working}
+                <Loader2
+                  size={16}
+                  className="auth-spinner"
+                  aria-hidden="true"
+                />{" "}
+                {t.working}
               </>
             ) : (
               t.confirm

@@ -4,7 +4,8 @@ const baseClass =
 const variants = {
   default: "border-transparent bg-primary text-primary-foreground shadow",
   secondary: "border-transparent bg-secondary text-secondary-foreground",
-  destructive: "border-transparent bg-destructive text-destructive-foreground shadow",
+  destructive:
+    "border-transparent bg-destructive text-destructive-foreground shadow",
   outline: "border-border text-foreground",
 };
 
@@ -18,7 +19,13 @@ function badgeVariants({ variant = "default" } = {}) {
   return `${baseClass} ${variants[variant] ?? variants.default}`;
 }
 
-function Badge({ className = "", variant = "default", status, children, ...props }) {
+function Badge({
+  className = "",
+  variant = "default",
+  status,
+  children,
+  ...props
+}) {
   return (
     <span
       className={`${badgeVariants({ variant })} ${className}`.trim()}

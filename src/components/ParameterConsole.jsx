@@ -2,27 +2,88 @@ import { fmtPct } from "../lib/finance.js";
 import { ToggleGroup, ToggleGroupItem } from "./UI/togglegroup.jsx";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./UI/tooltip.jsx";
 
-const FREQUENCY_OPTIONS = [
-  { label: "Monthly", value: 12 },
-  { label: "Quarterly", value: 4 },
-  { label: "Annual", value: 1 },
-  { label: "Continuous", value: Infinity },
-];
+const TEXT = {
+  en: {
+    title: "Parameter Console",
+    about: (label) => `About ${label}`,
+    discountRate: "Discount Rate (r)",
+    discountRateHint:
+      "The yearly rate used to discount future cash flows to today's value.",
+    taxRate: "Tax Rate (t)",
+    taxRateHint:
+      "The share of returns paid in tax, used for the after-tax rate.",
+    inflation: "Inflation Adjustment",
+    inflationHint:
+      "Expected yearly price growth, used to work out the real rate.",
+    riskPremium: "Risk Premium",
+    riskPremiumHint:
+      "Extra return demanded above the risk-free rate for taking on risk.",
+    frequencyLegend: "Non-Annual Frequency",
+    frequencyLabel: "Compounding frequency",
+    frequencies: {
+      12: "Monthly",
+      4: "Quarterly",
+      1: "Annual",
+      Infinity: "Continuous",
+    },
+    real: "Real rate",
+    realDetail: "(1 + r) / (1 + inflation) − 1",
+    afterTax: "After-tax rate",
+    afterTaxDetail: "r × (1 − t)",
+    withPremium: "Rate plus risk premium",
+    withPremiumDetail: "r + premium; use only if r excludes risk",
+  },
+  sv: {
+    title: "Parameterkonsol",
+    about: (label) => `Om ${label}`,
+    discountRate: "Diskonteringsränta (r)",
+    discountRateHint:
+      "Den årliga räntan som används för att diskontera framtida kassaflöden till dagens värde.",
+    taxRate: "Skattesats (t)",
+    taxRateHint:
+      "Andelen av avkastningen som betalas i skatt, används för räntan efter skatt.",
+    inflation: "Inflationsjustering",
+    inflationHint:
+      "Förväntad årlig prisökning, används för att beräkna realräntan.",
+    riskPremium: "Riskpremie",
+    riskPremiumHint:
+      "Extra avkastning som krävs utöver den riskfria räntan för att ta risk.",
+    frequencyLegend: "Annan frekvens än årlig",
+    frequencyLabel: "Räntekapitaliseringens frekvens",
+    frequencies: {
+      12: "Månadsvis",
+      4: "Kvartalsvis",
+      1: "Årsvis",
+      Infinity: "Kontinuerlig",
+    },
+    real: "Realränta",
+    realDetail: "(1 + r) / (1 + inflation) − 1",
+    afterTax: "Ränta efter skatt",
+    afterTaxDetail: "r × (1 − t)",
+    withPremium: "Ränta plus riskpremie",
+    withPremiumDetail: "r + premie; använd bara om r inte inkluderar risk",
+  },
+};
 
+const FREQUENCY_VALUES = [12, 4, 1, Infinity];
+
+// `tone` replaces the old inline `color` prop. The colours now live in CSS
+// (.pc__slider--orange / --green / --white).
 function Slider({
   id,
   label,
   hint,
+  aboutLabel,
   value,
   min,
   max,
   step,
   onChange,
   format,
-  color = "#ff6610",
+  tone = "orange",
 }) {
   return (
-    <div className="pc__slider">
+    <div className={`pc__slider pc__slider--${tone}`}>
       <div className="pc__slider-head">
         <label htmlFor={id} className="pc__label">
           {label}
@@ -32,7 +93,7 @@ function Slider({
             <TooltipTrigger asChild>
               <button
                 type="button"
-                aria-label={`About ${label}`}
+                aria-label={aboutLabel}
                 className="pc__hint"
               >
                 ?
@@ -41,9 +102,7 @@ function Slider({
             <TooltipContent>{hint}</TooltipContent>
           </Tooltip>
         )}
-        <span className="pc__value" style={{ color }}>
-          {format(value)}
-        </span>
+        <span className="pc__value">{format(value)}</span>
       </div>
 
       <input
@@ -56,13 +115,18 @@ function Slider({
         aria-valuetext={format(value)}
         onChange={(event) => onChange(Number(event.target.value))}
         className="thin-range w-full cursor-pointer appearance-none bg-transparent"
-        style={{ "--range-color": color }}
       />
     </div>
   );
 }
 
-export default function ParameterConsole({ params, setParams }) {
+export default function ParameterConsole({
+  params,
+  setParams,
+  language = "en",
+}) {
+  const t = TEXT[language] ?? TEXT.en;
+
   const updateParams = (patch) => {
     setParams((current) => ({ ...current, ...patch }));
   };
@@ -70,20 +134,20 @@ export default function ParameterConsole({ params, setParams }) {
   const derived = [
     {
       key: "real",
-      label: "Real rate",
-      detail: "(1 + r) / (1 + inflation) − 1",
+      label: t.real,
+      detail: t.realDetail,
       value: (1 + params.discountRate) / (1 + params.inflation) - 1,
     },
     {
       key: "after-tax",
-      label: "After-tax rate",
-      detail: "r × (1 − t)",
+      label: t.afterTax,
+      detail: t.afterTaxDetail,
       value: params.discountRate * (1 - params.taxRate),
     },
     {
       key: "with-premium",
-      label: "Rate plus risk premium",
-      detail: "r + premium; use only if r excludes risk",
+      label: t.withPremium,
+      detail: t.withPremiumDetail,
       value: params.discountRate + params.riskPremium,
     },
   ];
@@ -93,7 +157,7 @@ export default function ParameterConsole({ params, setParams }) {
       <header className="pc__header">
         <span className="pc__bar" aria-hidden="true" />
         <h2 id="pc-title" className="pc__title">
-          Parameter Console
+          {t.title}
         </h2>
       </header>
 
@@ -101,63 +165,67 @@ export default function ParameterConsole({ params, setParams }) {
         <div className="pc__sliders">
           <Slider
             id="discount-rate"
-            label="Discount Rate (r)"
-            hint="The yearly rate used to discount future cash flows to today's value."
+            label={t.discountRate}
+            aboutLabel={t.about(t.discountRate)}
+            hint={t.discountRateHint}
             value={params.discountRate}
             min={0}
             max={0.25}
             step={0.001}
             onChange={(value) => updateParams({ discountRate: value })}
             format={fmtPct}
-            color="#ff6610"
+            tone="orange"
           />
 
           <Slider
             id="tax-rate"
-            label="Tax Rate (t)"
-            hint="The share of returns paid in tax, used for the after-tax rate."
+            label={t.taxRate}
+            aboutLabel={t.about(t.taxRate)}
+            hint={t.taxRateHint}
             value={params.taxRate}
             min={0}
             max={0.5}
             step={0.005}
             onChange={(value) => updateParams({ taxRate: value })}
             format={fmtPct}
-            color="#66ff10"
+            tone="green"
           />
 
           <Slider
             id="inflation-adjustment"
-            label="Inflation Adjustment"
-            hint="Expected yearly price growth, used to work out the real rate."
+            label={t.inflation}
+            aboutLabel={t.about(t.inflation)}
+            hint={t.inflationHint}
             value={params.inflation}
             min={0}
             max={0.1}
             step={0.001}
             onChange={(value) => updateParams({ inflation: value })}
             format={fmtPct}
-            color="#ffffff"
+            tone="white"
           />
 
           <Slider
             id="risk-premium"
-            label="Risk Premium"
-            hint="Extra return demanded above the risk-free rate for taking on risk."
+            label={t.riskPremium}
+            aboutLabel={t.about(t.riskPremium)}
+            hint={t.riskPremiumHint}
             value={params.riskPremium}
             min={0}
             max={0.1}
             step={0.001}
             onChange={(value) => updateParams({ riskPremium: value })}
             format={fmtPct}
-            color="#ff6610"
+            tone="orange"
           />
         </div>
 
         <fieldset className="pc__fieldset">
-          <legend className="pc__label">Non-Annual Frequency</legend>
+          <legend className="pc__label">{t.frequencyLegend}</legend>
 
           <ToggleGroup
             variant="outline"
-            aria-label="Compounding frequency"
+            aria-label={t.frequencyLabel}
             className="pc__frequency"
             value={String(params.frequency)}
             onValueChange={(next) => {
@@ -165,18 +233,17 @@ export default function ParameterConsole({ params, setParams }) {
               const frequency = Number(next);
               updateParams({
                 frequency,
-                compounding:
-                  frequency === Infinity ? "continuous" : "discrete",
+                compounding: frequency === Infinity ? "continuous" : "discrete",
               });
             }}
           >
-            {FREQUENCY_OPTIONS.map((option) => (
+            {FREQUENCY_VALUES.map((value) => (
               <ToggleGroupItem
-                key={option.label}
-                value={String(option.value)}
+                key={String(value)}
+                value={String(value)}
                 className="utility-rail__scenario"
               >
-                {option.label.toUpperCase()}
+                {t.frequencies[value].toUpperCase()}
               </ToggleGroupItem>
             ))}
           </ToggleGroup>

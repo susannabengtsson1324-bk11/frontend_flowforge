@@ -1,63 +1,85 @@
-import { userFromEmail } from "./authSession.js";
+import { userFromEmail } from "./auth-session.js";
 
 export const MIN_PASSWORD_LENGTH = 8;
 
-export async function signIn({ email, password }) {
+// Messages shown to the visitor. Every function takes an optional
+// `language` ("en" | "sv") so the pages can pass the app language.
+const MESSAGES = {
+  en: {
+    credentialsRequired: "Enter your email and password.",
+    passwordTooShort: (min) => `Password must be at least ${min} characters.`,
+    emailRequired: "An email address is required.",
+    resetFieldsRequired: "A reset token and new password are required.",
+    resetDone: "Mock password reset completed.",
+  },
+  sv: {
+    credentialsRequired: "Ange din e-postadress och ditt lösenord.",
+    passwordTooShort: (min) => `Lösenordet måste vara minst ${min} tecken.`,
+    emailRequired: "En e-postadress krävs.",
+    resetFieldsRequired: "En återställningstoken och ett nytt lösenord krävs.",
+    resetDone: "Lösenordet har återställts (demo).",
+  },
+};
+
+function messagesFor(language) {
+  return MESSAGES[language] ?? MESSAGES.en;
+}
+
+// Developer notice: these functions do not talk to a real server yet.
+function warnMock(text) {
+  if (import.meta.env.DEV) console.warn(text);
+}
+
+function wait(milliseconds) {
+  return new Promise((resolve) => setTimeout(resolve, milliseconds));
+}
+
+function checkCredentials(email, password, text) {
   if (!String(email ?? "").trim() || !password) {
-    throw new Error("Enter your email and password.");
+    throw new Error(text.credentialsRequired);
   }
 
   if (String(password).length < MIN_PASSWORD_LENGTH) {
-    throw new Error(
-      `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`,
-    );
+    throw new Error(text.passwordTooShort(MIN_PASSWORD_LENGTH));
   }
+}
 
-  if (import.meta.env.DEV) {
-    console.warn(
-      "authApi.signIn is a mock: credentials are not checked against an account.",
-    );
-  }
+export async function signIn({ email, password, language = "en" }) {
+  const text = messagesFor(language);
+  checkCredentials(email, password, text);
 
-  await new Promise((resolve) => setTimeout(resolve, 500));
+  warnMock(
+    "authApi.signIn is a mock: credentials are not checked against an account.",
+  );
+
+  await wait(500);
 
   return { success: true, user: userFromEmail(email) };
 }
 
-export async function register({ email, password }) {
-  if (!String(email ?? "").trim() || !password) {
-    throw new Error("Enter your email and password.");
-  }
+export async function register({ email, password, language = "en" }) {
+  const text = messagesFor(language);
+  checkCredentials(email, password, text);
 
-  if (String(password).length < MIN_PASSWORD_LENGTH) {
-    throw new Error(
-      `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`,
-    );
-  }
+  warnMock("authApi.register is a mock: no account was created.");
 
-  if (import.meta.env.DEV) {
-    console.warn(
-      "authApi.register is a mock: no account was created.",
-    );
-  }
-
-  await new Promise((resolve) => setTimeout(resolve, 500));
+  await wait(500);
 
   return { success: true, user: userFromEmail(email) };
 }
 
-export async function requestPasswordReset(email) {
+export async function requestPasswordReset(email, language = "en") {
+  const text = messagesFor(language);
+
   if (!String(email ?? "").trim()) {
-    throw new Error("An email address is required.");
+    throw new Error(text.emailRequired);
   }
 
-  if (import.meta.env.DEV) {
-    console.warn(
-      "authApi.requestPasswordReset is a mock: no request was sent and no email was delivered.",
-    );
-  }
+  warnMock(
+    "authApi.requestPasswordReset is a mock: no request was sent and no email was delivered.",
+  );
 
-  await new Promise((resolve) => setTimeout(resolve, 700));
+  await wait(700);
 
   // Dev only: with no email service, expose the link a real email would contain.
   if (import.meta.env.DEV) {
@@ -71,22 +93,24 @@ export async function requestPasswordReset(email) {
   return { success: true };
 }
 
-export async function resetPassword({ resetToken, newPassword }) {
+export async function resetPassword({
+  resetToken,
+  newPassword,
+  language = "en",
+}) {
+  const text = messagesFor(language);
+
   if (!resetToken || !newPassword) {
-    throw new Error("A reset token and new password are required.");
+    throw new Error(text.resetFieldsRequired);
   }
 
   if (String(newPassword).length < MIN_PASSWORD_LENGTH) {
-    throw new Error(
-      `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`,
-    );
+    throw new Error(text.passwordTooShort(MIN_PASSWORD_LENGTH));
   }
 
-  if (import.meta.env.DEV) {
-    console.warn(
-      "authApi.resetPassword is a mock: no request was sent and no password was changed.",
-    );
-  }
+  warnMock(
+    "authApi.resetPassword is a mock: no request was sent and no password was changed.",
+  );
 
-  return { success: true, message: "Mock password reset completed." };
+  return { success: true, message: text.resetDone };
 }

@@ -1,6 +1,28 @@
 import { fmtPct, fmtCurrency } from "../lib/finance.js";
 
-export default function HeroHeader({ scenario, npvValue, ear, compounding }) {
+const TEXT = {
+  en: {
+    discrete: "DISCRETE MODE",
+    continuous: "CONTINUOUS MODE",
+    npv: "Net Present Value",
+    ear: "Effective Annual Rate",
+  },
+  sv: {
+    discrete: "DISKRET LÄGE",
+    continuous: "KONTINUERLIGT LÄGE",
+    npv: "Nettonuvärde",
+    ear: "Effektiv årsränta",
+  },
+};
+
+export default function HeroHeader({
+  scenario,
+  npvValue,
+  ear,
+  compounding,
+  language = "en",
+}) {
+  const text = TEXT[language] ?? TEXT.en;
   const isContinuous = compounding === "continuous" || compounding === Infinity;
 
   return (
@@ -14,11 +36,14 @@ export default function HeroHeader({ scenario, npvValue, ear, compounding }) {
         <p className="hero__mode">
           <span className="hero__dot" aria-hidden="true" />
           <span className="hero__mode-text">
-            TVCE // {isContinuous ? "CONTINUOUS" : "DISCRETE"} MODE
+            <span aria-hidden="true">TVCE // </span>
+            {isContinuous ? text.continuous : text.discrete}
           </span>
         </p>
 
-        <h1 className="hero__title" aria-label="Time Value Capital Engine">
+        {/* Product name: kept in English in both languages. */}
+        <h1 className="hero__title">
+          <span className="sr-only">Time Value Capital Engine</span>
           <span aria-hidden="true">
             <span className="hero__word">
               <span className="hero__initial">T</span>IME
@@ -38,16 +63,16 @@ export default function HeroHeader({ scenario, npvValue, ear, compounding }) {
           </p>
         </div>
 
-        <dl className="hero__metrics" aria-live="polite">
+        <dl className="hero__metrics">
           <div className="hero__card">
-            <dt className="hero-metric-label">Net Present Value</dt>
+            <dt className="hero-metric-label">{text.npv}</dt>
             <dd className="hero__value hero__value--npv">
               {fmtCurrency(npvValue, 0)}
             </dd>
           </div>
 
           <div className="hero__card">
-            <dt className="hero-metric-label">Effective Annual Rate</dt>
+            <dt className="hero-metric-label">{text.ear}</dt>
             <dd className="hero__value hero__value--ear">{fmtPct(ear, 4)}</dd>
           </div>
         </dl>

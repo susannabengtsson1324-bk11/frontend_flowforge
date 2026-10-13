@@ -1,15 +1,48 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Loader2, Mail } from "lucide-react";
-import AuthLayout from "../components/AuthLayout.jsx";
-import { requestPasswordReset } from "../lib/authApi.js";
+import AuthLayout from "../components/authlayout.jsx";
+// NOTE: authApi.js was renamed to auth-api.js
+import { requestPasswordReset } from "../lib/auth-api.js";
 
-export default function ForgotPassword({ onBackToLogin }) {
+const TEXT = {
+  en: {
+    title: "Reset password",
+    subtitle: "We'll send you a link to reset it",
+    back: "Back to login",
+    sentBefore: "If an account exists for ",
+    sentAfter: ", you will receive a password reset link shortly.",
+    demo: "Demo only: no email is sent.",
+    openLink: "Open the reset link",
+    differentEmail: "Use a different email",
+    emailLabel: "Email address",
+    sending: "Sending...",
+    submit: "Send reset link",
+    error: "We couldn't send the reset link. Please try again.",
+  },
+  sv: {
+    title: "Återställ lösenord",
+    subtitle: "Vi skickar en länk så att du kan återställa det",
+    back: "Tillbaka till inloggningen",
+    sentBefore: "Om det finns ett konto för ",
+    sentAfter: " får du snart en länk för att återställa lösenordet.",
+    demo: "Endast demo: inget e-postmeddelande skickas.",
+    openLink: "Öppna återställningslänken",
+    differentEmail: "Använd en annan e-postadress",
+    emailLabel: "E-postadress",
+    sending: "Skickar...",
+    submit: "Skicka återställningslänk",
+    error: "Vi kunde inte skicka återställningslänken. Försök igen.",
+  },
+};
+
+export default function ForgotPassword({ onBackToLogin, language = "en" }) {
+  const t = TEXT[language] ?? TEXT.en;
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
   const [devLink, setDevLink] = useState("");
-  const [error, setError] = useState("");
+  const [hasError, setHasError] = useState(false);
   const sentRef = useRef(null);
 
   useEffect(() => {
@@ -19,14 +52,14 @@ export default function ForgotPassword({ onBackToLogin }) {
   async function handleSubmit(event) {
     event.preventDefault();
     setLoading(true);
-    setError("");
+    setHasError(false);
 
     try {
-      const result = await requestPasswordReset(email);
+      const result = await requestPasswordReset(email, language);
       setDevLink(result?.devResetLink ?? "");
       setSent(true);
     } catch {
-      setError("We couldn't send the reset link. Please try again.");
+      setHasError(true);
     } finally {
       setLoading(false);
     }
@@ -35,8 +68,8 @@ export default function ForgotPassword({ onBackToLogin }) {
   return (
     <AuthLayout
       icon={Mail}
-      title="Reset password"
-      subtitle="We'll send you a link to reset it"
+      title={t.title}
+      subtitle={t.subtitle}
       footer={
         <button
           type="button"
@@ -44,26 +77,24 @@ export default function ForgotPassword({ onBackToLogin }) {
           onClick={onBackToLogin}
         >
           <ArrowLeft size={14} aria-hidden="true" />
-          Back to login
+          {t.back}
         </button>
       }
     >
       {sent ? (
-        <div
-          className="forgot-password-sent"
-          role="status"
-          tabIndex={-1}
-          ref={sentRef}
-        >
+        // Focus moves here after sending, so the message is read out once.
+        // (role="status" on top of that would announce it twice.)
+        <div className="forgot-password-sent" tabIndex={-1} ref={sentRef}>
           <p>
-            If an account exists for <strong>{email}</strong>, you will receive
-            a password reset link shortly.
+            {t.sentBefore}
+            <strong>{email}</strong>
+            {t.sentAfter}
           </p>
           {devLink && (
             <p className="auth-hint">
-              Demo only: no email is sent.{" "}
+              {t.demo}{" "}
               <Link to={devLink} className="auth-back-link">
-                Open the reset link
+                {t.openLink}
               </Link>
             </p>
           )}
@@ -72,18 +103,18 @@ export default function ForgotPassword({ onBackToLogin }) {
             className="auth-back-link"
             onClick={() => setSent(false)}
           >
-            Use a different email
+            {t.differentEmail}
           </button>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="forgot-password-form">
-          {error && (
-            <p className="auth-error" role="alert">
-              {error}
+          {hasError && (
+            <p id="reset-error" className="auth-error" role="alert">
+              {t.error}
             </p>
           )}
 
-          <label htmlFor="reset-email">Email address</label>
+          <label htmlFor="reset-email">{t.emailLabel}</label>
 
           <div className="auth-input-with-icon">
             <Mail size={16} aria-hidden="true" />
@@ -91,10 +122,11 @@ export default function ForgotPassword({ onBackToLogin }) {
               id="reset-email"
               type="email"
               autoComplete="email"
-              autoFocus
               placeholder="you@example.com"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
+              aria-invalid={hasError || undefined}
+              aria-describedby={hasError ? "reset-error" : undefined}
               required
             />
           </div>
@@ -102,11 +134,15 @@ export default function ForgotPassword({ onBackToLogin }) {
           <button type="submit" className="auth-submit" disabled={loading}>
             {loading ? (
               <>
-                <Loader2 size={16} className="auth-spinner" />
-                Sending...
+                <Loader2
+                  size={16}
+                  className="auth-spinner"
+                  aria-hidden="true"
+                />
+                {t.sending}
               </>
             ) : (
-              "Send reset link"
+              t.submit
             )}
           </button>
         </form>

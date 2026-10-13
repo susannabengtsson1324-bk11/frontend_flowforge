@@ -9,6 +9,7 @@ const LABELS = {
     scenarios: "Available scenarios",
     json: "Export JSON payload",
     excel: "Export CSV",
+    rates: "Rates",
   },
   sv: {
     nav: "Scenariofunktioner",
@@ -16,6 +17,7 @@ const LABELS = {
     scenarios: "Tillgängliga scenarier",
     json: "Exportera JSON",
     excel: "Exportera CSV",
+    rates: "Räntor",
   },
 };
 
@@ -122,7 +124,8 @@ export default function UtilityRail({
         </div>
 
         {ticker.length > 0 && (
-          <div className="ur__ticker" aria-label="Rates">
+          // aria-label is not allowed on a plain div, so the group has a role.
+          <div className="ur__ticker" role="group" aria-label={text.rates}>
             {ticker.map((item, index) => (
               <span key={`${item.label}-${index}`} className="ur__ticker-item">
                 <span className="ur__ticker-label">{item.label}</span>

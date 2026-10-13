@@ -178,9 +178,7 @@ const CarouselPrevious = forwardRef(function CarouselPrevious(
       }}
       {...props}
     >
-      <span aria-hidden="true">
-        {orientation === "horizontal" ? "←" : "↑"}
-      </span>
+      <span aria-hidden="true">{orientation === "horizontal" ? "←" : "↑"}</span>
     </button>
   );
 });
@@ -209,9 +207,7 @@ const CarouselNext = forwardRef(function CarouselNext(
       }}
       {...props}
     >
-      <span aria-hidden="true">
-        {orientation === "horizontal" ? "→" : "↓"}
-      </span>
+      <span aria-hidden="true">{orientation === "horizontal" ? "→" : "↓"}</span>
     </button>
   );
 });

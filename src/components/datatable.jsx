@@ -36,9 +36,9 @@ export default function DataTable({ payments = [], period, onClearPeriod }) {
 
   return (
     <section className="payments" aria-labelledby="payments-title">
-      <h3 id="payments-title" className="payments__title">
+      <h4 id="payments-title" className="payments__title">
         Payment requests
-      </h3>
+      </h4>
 
       {hasPeriod && (
         <p className="payments__filter" role="status">
@@ -60,10 +60,12 @@ export default function DataTable({ payments = [], period, onClearPeriod }) {
         </TableCaption>
         <TableHeader>
           <TableRow>
-            <TableHead>Date</TableHead>
-            <TableHead className="table__right">Amount</TableHead>
-            <TableHead>Currency</TableHead>
-            <TableHead>Status</TableHead>
+            <TableHead scope="col">Date</TableHead>
+            <TableHead scope="col" className="table__right">
+              Amount
+            </TableHead>
+            <TableHead scope="col">Currency</TableHead>
+            <TableHead scope="col">Status</TableHead>
           </TableRow>
         </TableHeader>
 

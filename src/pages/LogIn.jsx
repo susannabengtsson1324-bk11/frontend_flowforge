@@ -2,15 +2,53 @@ import { useState } from "react";
 import { Lock, LogIn as LogInIcon, Mail, Loader2 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { signIn } from "../lib/authApi.js";
-import { safeReturnTo } from "../lib/authReturnTo.js";
+// NOTE: authApi.js -> auth-api.js, authReturnTo.js -> auth-return-to.js,
+//       (wordmark file keeps its name flowforgewordmark.svg)
+import { signIn } from "../lib/auth-api.js";
+import { safeReturnTo } from "../lib/auth-return-to.js";
 import { Input } from "../components/UI/input.jsx";
-import AuthLayout from "../components/AuthLayout.jsx";
-import GoogleIcon from "../components/GoogleIcon.jsx";
-import FlowForgeLogo from "../assets/FlowForge-1.svg";
-import FlowForgeWordmark from "../assets/FlowForgeWordmark.svg";
+import AuthLayout from "../components/authlayout.jsx";
+import GoogleIcon from "../components/googleicon.jsx";
+import FlowForgeLogo from "../assets/flowforge-1.svg";
+import FlowForgeWordmark from "../assets/flowforgewordmark.svg";
 
-export default function LogIn({ onLogin, onForgotPassword }) {
+const TEXT = {
+  en: {
+    title: "Welcome Back",
+    subtitle: "Log in to your account",
+    email: "Email",
+    password: "Password",
+    forgot: "Forgot password?",
+    passwordPlaceholder: "Your password",
+    loading: "Logging in...",
+    submit: "Log in",
+    or: "or",
+    google: "Continue with Google",
+    googleUnavailable: "Google sign-in isn't available yet.",
+    noAccount: "Don’t have an account?",
+    create: "Create an account",
+    error: "We couldn't log you in. Please try again.",
+  },
+  sv: {
+    title: "Välkommen tillbaka",
+    subtitle: "Logga in på ditt konto",
+    email: "E-post",
+    password: "Lösenord",
+    forgot: "Glömt lösenordet?",
+    passwordPlaceholder: "Ditt lösenord",
+    loading: "Loggar in...",
+    submit: "Logga in",
+    or: "eller",
+    google: "Fortsätt med Google",
+    googleUnavailable: "Inloggning med Google är inte tillgänglig ännu.",
+    noAccount: "Har du inget konto?",
+    create: "Skapa ett konto",
+    error: "Vi kunde inte logga in dig. Försök igen.",
+  },
+};
+
+export default function LogIn({ onLogin, onForgotPassword, language = "en" }) {
+  const t = TEXT[language] ?? TEXT.en;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -24,11 +62,12 @@ export default function LogIn({ onLogin, onForgotPassword }) {
     setError("");
 
     try {
-      const { user } = await signIn({ email, password });
+      const { user } = await signIn({ email, password, language });
       onLogin?.(user);
       navigate(returnTo, { replace: true });
     } catch (caught) {
-      setError(caught?.message || "We couldn't log you in. Please try again.");
+      // caught.message comes from the API and may be English-only.
+      setError(caught?.message || t.error);
     } finally {
       setLoading(false);
     }
@@ -39,8 +78,8 @@ export default function LogIn({ onLogin, onForgotPassword }) {
       className="login-page"
       logo={FlowForgeLogo}
       icon={LogInIcon}
-      title="Welcome Back"
-      subtitle="Log in to your account"
+      title={t.title}
+      subtitle={t.subtitle}
       footer={
         <span className="auth-footer-content">
           <span>© 2026</span>
@@ -53,7 +92,7 @@ export default function LogIn({ onLogin, onForgotPassword }) {
       }
     >
       <form onSubmit={handleSubmit}>
-        <label htmlFor="login-email">Email</label>
+        <label htmlFor="login-email">{t.email}</label>
 
         <div className="auth-input-with-icon">
           <Mail size={16} aria-hidden="true" />
@@ -69,13 +108,13 @@ export default function LogIn({ onLogin, onForgotPassword }) {
         </div>
 
         <div className="auth-password-label">
-          <label htmlFor="login-password">Password</label>
+          <label htmlFor="login-password">{t.password}</label>
           <button
             type="button"
             className="auth-back-link"
             onClick={onForgotPassword}
           >
-            Forgot password?
+            {t.forgot}
           </button>
         </div>
 
@@ -85,7 +124,7 @@ export default function LogIn({ onLogin, onForgotPassword }) {
             id="login-password"
             type="password"
             autoComplete="current-password"
-            placeholder="Your password"
+            placeholder={t.passwordPlaceholder}
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             required
@@ -103,35 +142,35 @@ export default function LogIn({ onLogin, onForgotPassword }) {
         <button type="submit" className="auth-submit" disabled={loading}>
           {loading ? (
             <>
-              <Loader2 size={16} className="auth-spinner" />
-              Logging in...
+              <Loader2 size={16} className="auth-spinner" aria-hidden="true" />
+              {t.loading}
             </>
           ) : (
-            "Log in"
+            t.submit
           )}
         </button>
       </form>
 
       <div className="auth-divider" aria-hidden="true">
-        <span>or</span>
+        <span>{t.or}</span>
       </div>
 
       <button
         type="button"
         className="auth-google"
-        onClick={() => toast.info("Google sign-in isn't available yet.")}
+        onClick={() => toast.info(t.googleUnavailable)}
       >
         <GoogleIcon />
-        <span>Continue with Google</span>
+        <span>{t.google}</span>
       </button>
 
       <p className="mt-7 text-center text-sm">
-        Don’t have an account?{" "}
+        {t.noAccount}{" "}
         <Link
           to={`/register${returnTo !== "/" ? `?returnTo=${encodeURIComponent(returnTo)}` : ""}`}
           className="font-medium text-primary hover:underline"
         >
-          Create an account
+          {t.create}
         </Link>
       </p>
     </AuthLayout>

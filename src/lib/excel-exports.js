@@ -27,6 +27,16 @@ const HEADERS = {
   },
 };
 
+// Swedish Excel expects ";" between cells and "," as the decimal mark, so a
+// file with commas and dots opens as one broken column there.
+const CSV_FORMATS = {
+  en: { delimiter: ",", decimal: "." },
+  sv: { delimiter: ";", decimal: "," },
+};
+
+// Lets Excel read the file as UTF-8, so å, ä and ö are not garbled.
+const UTF8_BOM = "\uFEFF";
+
 // Numbers stay numbers so the formula-injection guard never touches them.
 export function buildCashflowRows(cashflows, rate, language = "en") {
   const text = HEADERS[language] ?? HEADERS.en;
@@ -51,14 +61,7 @@ export function buildCashflowRows(cashflows, rate, language = "en") {
   });
 
   return [
-    [
-      text.year,
-      text.type,
-      text.amount,
-      text.cumulative,
-      text.factor,
-      text.pv,
-    ],
+    [text.year, text.type, text.amount, text.cumulative, text.factor, text.pv],
     ...body,
     [text.npv, "", "", running, "", calculateNpv(discountRate, sorted)],
   ];
@@ -71,28 +74,38 @@ export function datedFilename(base, extension, date = new Date()) {
   return `${base}-${stamp}.${extension}`;
 }
 
-export function toCSV(rows) {
+// Options default to the English format, so toCSV(rows) works as before.
+export function toCSV(rows, { delimiter = ",", decimal = "." } = {}) {
   return rows
     .map((row) =>
       row
         .map((cell) => {
           let value = String(cell ?? "");
 
+          if (typeof cell === "number" && decimal !== ".") {
+            value = value.replace(".", decimal);
+          }
+
           // Reduce CSV formula-injection risk for untrusted text cells.
-          if (typeof cell === "string" && /^\s*[=+\-@]/.test(value)) {
+          // Tab and carriage return can also start a formula in Excel.
+          if (typeof cell === "string" && /^\s*[=+\-@\t\r]/.test(value)) {
             value = `'${value}`;
           }
 
           return `"${value.replace(/"/g, '""')}"`;
         })
-        .join(","),
+        .join(delimiter),
     )
     .join("\r\n");
 }
 
-export function exportCSV(filename, rows) {
+export function exportCSV(filename, rows, language = "en") {
+  const format = CSV_FORMATS[language] ?? CSV_FORMATS.en;
+
   triggerDownload(
-    new Blob([toCSV(rows)], { type: "text/csv;charset=utf-8;" }),
+    new Blob([UTF8_BOM, toCSV(rows, format)], {
+      type: "text/csv;charset=utf-8;",
+    }),
     filename,
   );
 }

@@ -4,150 +4,96 @@ import { toast } from "sonner";
 import { Toaster } from "./components/UI/sonner.jsx";
 import { useIsMobile } from "./components/hooks/use-mobile.jsx";
 import { useGoldRates } from "./components/hooks/use-gold-rates.jsx";
-import LocationDialog, {
-  GEO_ANSWERED_KEY,
-} from "./components/LocationDialog.jsx";
+import LocationDialog from "./components/locationdialog.jsx";
 
 import {
   buildCashflowRows,
   datedFilename,
   exportCSV,
   exportJSON,
-} from "./lib/excelExports.js";
-import { resetPassword } from "./lib/authApi.js";
+} from "./lib/excel-exports.js";
+import { resetPassword } from "./lib/auth-api.js";
 import {
   readSignedIn,
   readUser,
   writeSignedIn,
   writeUser,
-} from "./lib/authSession.js";
-import { safeReturnTo } from "./lib/authReturnTo.js";
-import { fmtPct } from "./lib/finance.js";
-import { LOAN_PRESETS } from "./lib/loanPresets.js";
-import { NOTES_MAX, readNotes, writeNotes } from "./lib/scenarioNotes.js";
+} from "./lib/auth-session.js";
+import { safeReturnTo } from "./lib/auth-return-to.js";
+import { fmtPct, setFormatLocale } from "./lib/finance.js";
+import { LOAN_PRESETS } from "./lib/loan-presets.js";
+import { readNotes, writeNotes } from "./lib/scenario-notes.js";
 
-import { Button } from "./components/UI/button.jsx";
-import { Image } from "./components/UI/Image.jsx";
-import { Switch } from "./components/UI/switch.jsx";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "./components/UI/tooltip.jsx";
 import { ToggleGroup, ToggleGroupItem } from "./components/UI/togglegroup.jsx";
-import { Textarea } from "./components/UI/textarea.jsx";
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "./components/UI/breadcrumbs.jsx";
+
 import { Card } from "./components/UI/card.jsx";
-import {
-  Command,
-  CommandInput,
-  CommandList,
-  CommandEmpty,
-  CommandGroup,
-  CommandItem,
-} from "./components/UI/command.jsx";
-import {
-  Menubar,
-  MenubarCheckboxItem,
-  MenubarContent,
-  MenubarItem,
-  MenubarLabel,
-  MenubarMenu,
-  MenubarRadioGroup,
-  MenubarRadioItem,
-  MenubarSeparator,
-  MenubarShortcut,
-  MenubarSub,
-  MenubarSubContent,
-  MenubarSubTrigger,
-  MenubarTrigger,
-} from "./components/UI/menue-bar.jsx";
+
 import {
   ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
 } from "./components/UI/resizable.jsx";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "./components/UI/select.jsx";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "./components/UI/sheet.jsx";
+
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
 } from "./components/UI/tabs.jsx";
-import {
-  SidebarContent,
-  SidebarFooter,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
-  SidebarHeader,
-  SidebarInset,
-  SidebarProvider,
-  SidebarSeparator,
-} from "./components/UI/sb_menubar--top.jsx";
+import { SidebarInset, SidebarProvider } from "./components/UI/sidebar.jsx";
 
-import AppBranding from "./components/AppBranding.jsx";
-import CashFlowTimeline from "./components/CashFlowTimeline.jsx";
-import CashflowSchedule from "./components/CashflowSchedule.jsx";
-import DashboardMenu from "./components/DashboardMenu.jsx";
+import AppMenubar from "./components/app-menubar.jsx";
+import AppSidebar from "./components/app-sidebar.jsx";
+import AppBranding from "./components/appbranding.jsx";
+import CommandPalette from "./components/command-palette.jsx";
+import CashFlowTimeline from "./components/cashflowtimeline.jsx";
+import CashflowSchedule from "./components/cashflowschedule.jsx";
+import DashboardMenu from "./components/dashboardmenu.jsx";
 import DataTable from "./components/datatable.jsx";
-import GoldCurrencyStrip from "./components/GoldCurrencyStrip.jsx";
-import HeroHeader from "./components/HeroHeader.jsx";
-import InvestmentAllocation from "./components/InvestmentAllocation.jsx";
-import NewScenarioDialog from "./components/NewScenarioDialog.jsx";
-import NpvAlertStrip from "./components/NpvAlertStrip.jsx";
-import ParameterConsole from "./components/ParameterConsole.jsx";
+import GoldCurrencyStrip from "./components/goldcurrencystrip.jsx";
+import HeroHeader from "./components/heroheader.jsx";
+import InvestmentAllocation from "./components/investmentallocation.jsx";
+import NewScenarioDialog from "./components/newscenariodialog.jsx";
+import NpvAlertStrip from "./components/npvalertstrip.jsx";
+import ParameterConsole from "./components/parameterconsole.jsx";
 import RequestBuilder from "./components/requestbuilder.jsx";
-import ScenarioSummary from "./components/ScenarioSummary.jsx";
-import ScrollToTop from "./components/ScrollToTop.jsx";
-import SectionFallback from "./components/SectionFallback.jsx";
-import SidebarCalendar from "./components/SidebarCalendar.jsx";
+import ScenarioSummary from "./components/scenariosummary.jsx";
+import ScrollToTop from "./components/scrolltotop.jsx";
+import SectionFallback from "./components/sectionfallback.jsx";
+
 import {
   SidebarBreakpointSync,
   SidebarEdgeTrigger,
   SidebarShell,
-} from "./components/SidebarChrome.jsx";
-import SidebarSection from "./components/SidebarSection.jsx";
-import SpreadsheetGrid from "./components/SpreadsheetGrid.jsx";
-import UtilityRail from "./components/UtilityRail.jsx";
-import ForgotPassword from "./pages/ForgotPassword.jsx";
-import LogIn from "./pages/LogIn.jsx";
-import PageNotFound from "./pages/PageNotFound.jsx";
-import Register from "./pages/Register.jsx";
-import ResetPassword from "./pages/ResetPassword.jsx";
+} from "./components/sidebarchrome.jsx";
 
-import FlowForgeWordmark from "./assets/FlowForgeWordmark.svg";
-import InvestmentImage from "./assets/Logotype-3.svg";
-import TechnologyGreenLinesBackground from "./assets/technology-green-lines-background.jpg";
+import SpreadsheetGrid from "./components/spreadsheetgrid.jsx";
+import UtilityRail from "./components/utilityrail.jsx";
+import ForgotPassword from "./pages/forgotpassword.jsx";
+import LogIn from "./pages/login.jsx";
+import PageNotFound from "./pages/pagenotfound.jsx";
+import Register from "./pages/register.jsx";
+import ResetPassword from "./pages/resetpassword.jsx";
 
-const ValuationMatrix = lazy(() => import("./components/ValuationMatrix.jsx"));
-const LoanWorkbench = lazy(() => import("./components/LoanWorkbench.jsx"));
-const LoanSpotlight = lazy(() => import("./components/LoanSpotlight.jsx"));
-const CapitalStudio = lazy(() => import("./components/CapitalStudio.jsx"));
+const ValuationMatrix = lazy(() => import("./components/valuationmatrix.jsx"));
+const LoanWorkbench = lazy(() => import("./components/loanworkbench.jsx"));
+const LoanSpotlight = lazy(() => import("./components/loanspotlight.jsx"));
+const CapitalStudio = lazy(() => import("./components/capitalstudio.jsx"));
 
 const HERO_SCENARIO = {
-  subtitle: "Evaluate investment decisions",
-  description: "Explore how timing and compounding affect capital.",
+  en: {
+    subtitle: "Evaluate investment decisions",
+    description: "Explore how timing and compounding affect capital.",
+  },
+  sv: {
+    subtitle: "Utvärdera investeringsbeslut",
+    description: "Utforska hur tidpunkt och ränta-på-ränta påverkar kapitalet.",
+  },
 };
 
 const DEFAULT_LOAN = {
@@ -170,7 +116,31 @@ const WORKSPACE_TABS = [
   { value: "studio", label: "Capital Studio" },
 ];
 
-const makeId = () => crypto.randomUUID();
+// One meaningful document title per view (the app has a single index.html).
+const PAGE_TITLES = {
+  "/": "FlowForge – Financial planning dashboard",
+  "/login": "Log in – FlowForge",
+  "/register": "Create account – FlowForge",
+  "/forgot-password": "Forgot password – FlowForge",
+  "/reset-password": "Reset password – FlowForge",
+};
+
+function makeId() {
+  return crypto.randomUUID();
+}
+
+// Picks an element in the DOM and gives it a class for a moment, so the
+// visitor can see where a shortcut or link took them. The look of the class
+// is in index.css (.is-highlighted).
+function highlightTarget(id) {
+  const target = document.getElementById(id);
+  if (!target) return;
+
+  target.classList.add("is-highlighted");
+  window.setTimeout(function removeHighlight() {
+    target.classList.remove("is-highlighted");
+  }, 1600);
+}
 
 function App() {
   const navigate = useNavigate();
@@ -236,21 +206,23 @@ function App() {
     document.documentElement.lang = language;
   }, [language]);
 
-  const handleCreateScenario = (scenario) => {
+  useEffect(() => {
+    // Unknown paths: PageNotFound sets its own (translated) title.
+    if (PAGE_TITLES[pathname]) document.title = PAGE_TITLES[pathname];
+  }, [pathname]);
+
+  function handleCreateScenario(scenario) {
     setCurrency(scenario.currency);
     if (scenario.notes) setNotes(scenario.notes);
-  };
+  }
 
-  // Opens the location dialog once per browser, right after login/registration.
-  const promptForLocation = () => {
-    let answered = false;
-    try {
-      answered = localStorage.getItem(GEO_ANSWERED_KEY) === "1";
-    } catch {
-      // Storage can be blocked; treat as not answered.
-    }
-    if (!answered) setLocationOpen(true);
-  };
+  // Opens the location dialog every time the user signs in or registers.
+  function promptForLocation() {
+    setLocationOpen(true);
+  }
+
+  // Numbers are written in the chosen language and currency (fmtCurrency etc.).
+  setFormatLocale(language, currency);
 
   const annualRate = Number(params.discountRate) || 0;
   const isContinuous = params.compounding === "continuous";
@@ -280,38 +252,39 @@ function App() {
   const isForgotPasswordPage = pathname === "/forgot-password";
   const isResetPasswordPage = pathname === "/reset-password";
 
-  const handleSaveScenario = () => {
+  function handleSaveScenario() {
     toast.success("Scenario saved", {
       description: "Your changes have been saved.",
     });
-  };
+  }
 
-  const handleExportJSON = () => {
+  function handleExportJSON() {
     exportJSON("flowforge-scenario.json", {
       params,
       cashflows,
       notes,
       loan: selectedLoan ?? DEFAULT_LOAN,
     });
-  };
+  }
 
-  const handleExportExcel = () => {
+  function handleExportExcel() {
     exportCSV(
       datedFilename("flowforge-cashflows", "csv"),
       buildCashflowRows(cashflows, params.discountRate, language),
+      language,
     );
     toast.success(language === "sv" ? "CSV exporterad" : "CSV exported");
-  };
+  }
 
-  const handleEditCashflow = (index) => {
+  function handleEditCashflow(index) {
     setEditDraft({
       t: String(cashflows[index].t),
       amount: String(cashflows[index].amount),
     });
     setEditingIndex(index);
-  };
+  }
 
-  const handleSaveCashflow = (event) => {
+  function handleSaveCashflow(event) {
     event.preventDefault();
     const t = Number(editDraft.t);
     const amount = Number(editDraft.amount);
@@ -324,9 +297,9 @@ function App() {
     );
     setEditingIndex(null);
     toast.success("Cash flow updated");
-  };
+  }
 
-  const handleAddCashflow = () => {
+  function handleAddCashflow() {
     const taken = new Set(cashflows.map((row) => row.t));
     let t = 0;
     while (taken.has(t)) t += 1;
@@ -337,9 +310,9 @@ function App() {
     setCashflows(sorted);
     setEditDraft({ t: String(t), amount: "0" });
     setEditingIndex(sorted.findIndex((row) => row.t === t));
-  };
+  }
 
-  const handleDuplicateCashflow = (index) => {
+  function handleDuplicateCashflow(index) {
     setCashflows((rows) => {
       const source = rows[index];
       if (!source) return rows;
@@ -354,18 +327,18 @@ function App() {
     });
 
     toast.success("Cash flow duplicated");
-  };
+  }
 
-  const handleDeleteCashflow = (index) => {
+  function handleDeleteCashflow(index) {
     setCashflows((rows) => rows.filter((_, i) => i !== index));
     toast.success("Cash flow deleted");
-  };
+  }
 
   const initialInvestmentAmount = Math.abs(
     Number(cashflows.find((flow) => Number(flow.t) === 0)?.amount) || 0,
   );
 
-  const navigateFromCommand = (workspace, targetId) => {
+  function navigateFromCommand(workspace, targetId) {
     setActiveWorkspace(workspace);
     setCommandOpen(false);
 
@@ -375,13 +348,38 @@ function App() {
           behavior: "smooth",
           block: "start",
         });
+        highlightTarget(targetId);
       });
     });
-  };
+  }
 
-  const handleMockPayment = (payment) => {
+  function openCommands() {
+    setCommandOpen(true);
+  }
+
+  function openNewScenario() {
+    setNewScenarioOpen(true);
+  }
+
+  function openCapitalPlanning() {
+    setActiveWorkspace("studio");
+    setActiveStudioSection("overview");
+  }
+
+  function adjustCapitalFromCommand() {
+    setActiveStudioSection("overview");
+    navigateFromCommand("studio", "capital-studio-sections");
+  }
+
+  function handleLogout() {
+    setUser(null);
+    setSignedIn(false);
+    navigate("/login", { replace: true });
+  }
+
+  function handleMockPayment(payment) {
     setMockPayments((payments) => [...payments, { ...payment, id: makeId() }]);
-  };
+  }
 
   useEffect(() => {
     if (activeWorkspace === "studio" && activeStudioSection === "overview") {
@@ -393,12 +391,12 @@ function App() {
   }, [activeWorkspace, activeStudioSection]);
 
   useEffect(() => {
-    const onKeyDown = (event) => {
+    function onKeyDown(event) {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         setCommandOpen((open) => !open);
       }
-    };
+    }
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -407,6 +405,7 @@ function App() {
   if (isRegisterPage) {
     return (
       <Register
+        language={language}
         onRegister={(nextUser) => {
           setUser(nextUser);
           setSignedIn(true);
@@ -419,11 +418,18 @@ function App() {
   }
 
   if (isResetPasswordPage) {
-    return <ResetPassword onResetPassword={resetPassword} />;
+    return (
+      <ResetPassword language={language} onResetPassword={resetPassword} />
+    );
   }
 
   if (isForgotPasswordPage) {
-    return <ForgotPassword onBackToLogin={() => navigate("/login")} />;
+    return (
+      <ForgotPassword
+        language={language}
+        onBackToLogin={() => navigate("/login")}
+      />
+    );
   }
 
   if (!isDashboardPage && !isLoginPage) {
@@ -445,6 +451,7 @@ function App() {
       cashflows={cashflows}
       showGrid={showGrid}
       viewDensity={viewDensity}
+      language={language}
       setCashflows={setCashflows}
       params={params}
       marketRates={{
@@ -457,6 +464,7 @@ function App() {
   if (isLoginPage || !signedIn) {
     return (
       <LogIn
+        language={language}
         onLogin={(nextUser) => {
           setUser(nextUser);
           setSignedIn(true);
@@ -476,285 +484,44 @@ function App() {
       <Toaster theme="dark" />
       <SidebarBreakpointSync mobile={isMobile} />
 
-      <SidebarShell mobile={isMobile}>
-        <div className="sb__menubar-row">
-          <Menubar
-            aria-label="Application menu"
-            className="sb__menubar sb__menubar--top"
-          >
-            <MenubarMenu>
-              <MenubarTrigger>File</MenubarTrigger>
-              <MenubarContent className="sb__menu-content">
-                <MenubarLabel>Scenario</MenubarLabel>
-                <MenubarItem onSelect={() => setNewScenarioOpen(true)}>
-                  New scenario <MenubarShortcut>Ctrl+N</MenubarShortcut>
-                </MenubarItem>
-                <MenubarItem onSelect={handleSaveScenario}>
-                  Save scenario <MenubarShortcut>Ctrl+S</MenubarShortcut>
-                </MenubarItem>
-                <MenubarSeparator />
-                <MenubarSub>
-                  <MenubarSubTrigger>Export</MenubarSubTrigger>
-                  <MenubarSubContent className="sb__menu-content">
-                    <MenubarItem onSelect={handleExportExcel}>CSV</MenubarItem>
-                    <MenubarItem onSelect={handleExportJSON}>JSON</MenubarItem>
-                  </MenubarSubContent>
-                </MenubarSub>
-              </MenubarContent>
-            </MenubarMenu>
+      <SidebarShell mobile={isMobile} language={language}>
+        <AppMenubar
+          language={language}
+          showGrid={showGrid}
+          onShowGridChange={setShowGrid}
+          viewDensity={viewDensity}
+          onViewDensityChange={setViewDensity}
+          commandOpen={commandOpen}
+          onOpenCommands={openCommands}
+          onNewScenario={openNewScenario}
+          onSaveScenario={handleSaveScenario}
+          onExportCsv={handleExportExcel}
+          onExportJson={handleExportJSON}
+        />
 
-            <MenubarMenu>
-              <MenubarTrigger>View</MenubarTrigger>
-              <MenubarContent className="sb__menu-content">
-                <MenubarCheckboxItem
-                  checked={showGrid}
-                  onCheckedChange={setShowGrid}
-                  onSelect={(event) => event.preventDefault()}
-                >
-                  Show grid
-                </MenubarCheckboxItem>
-                <MenubarSeparator />
-                <MenubarLabel>Density</MenubarLabel>
-                <MenubarRadioGroup
-                  value={viewDensity}
-                  onValueChange={setViewDensity}
-                >
-                  <MenubarRadioItem
-                    value="comfortable"
-                    onSelect={(event) => event.preventDefault()}
-                  >
-                    Comfortable
-                  </MenubarRadioItem>
-                  <MenubarRadioItem
-                    value="compact"
-                    onSelect={(event) => event.preventDefault()}
-                  >
-                    Compact
-                  </MenubarRadioItem>
-                </MenubarRadioGroup>
-              </MenubarContent>
-            </MenubarMenu>
-
-            <MenubarMenu>
-              <MenubarTrigger
-                onPointerDown={(event) => {
-                  event.preventDefault();
-                  setCommandOpen(true);
-                }}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault();
-                    setCommandOpen(true);
-                  }
-                }}
-                aria-haspopup="dialog"
-                aria-expanded={commandOpen}
-              >
-                Actions
-              </MenubarTrigger>
-            </MenubarMenu>
-          </Menubar>
-        </div>
-
-        <SidebarHeader className="flex-row items-center justify-start px-2">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button
-                type="button"
-                aria-label="Scroll to top"
-                onClick={() =>
-                  window.scrollTo({ top: 0, left: 0, behavior: "smooth" })
-                }
-                className="mr-auto cursor-pointer border-0 bg-transparent p-0"
-              >
-                <Image
-                  src={FlowForgeWordmark}
-                  alt="FlowForge"
-                  width={240}
-                  height={40}
-                  className="h-10 w-48 object-contain object-left"
-                />
-              </button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom">Scroll to top</TooltipContent>
-          </Tooltip>
-        </SidebarHeader>
-
-        <SidebarContent className="sb">
-          <SidebarGroup>
-            <SidebarGroupLabel className="sb__workspace">
-              Workspace
-            </SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarSection title="Personal Settings" defaultOpen>
-                <label className="sb__field">
-                  <span>Language Settings</span>
-                  <Select value={language} onValueChange={setLanguage}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="en">English</SelectItem>
-                      <SelectItem value="sv">Svenska</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </label>
-
-                <label className="sb__field">
-                  <span>Currency Settings</span>
-                  <Select value={currency} onValueChange={setCurrency}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="SEK">SEK</SelectItem>
-                      <SelectItem value="USD">USD</SelectItem>
-                      <SelectItem value="EUR">EUR</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </label>
-
-                <label className="sb__switch-row">
-                  <span>Show grid</span>
-                  <Switch checked={showGrid} onCheckedChange={setShowGrid} />
-                </label>
-
-                <div className="sb__field">
-                  <span id="density-label">Density</span>
-                  <ToggleGroup
-                    variant="outline"
-                    size="sm"
-                    aria-labelledby="density-label"
-                    value={viewDensity}
-                    onValueChange={setViewDensity}
-                  >
-                    <ToggleGroupItem value="comfortable">
-                      Comfortable
-                    </ToggleGroupItem>
-                    <ToggleGroupItem value="compact">Compact</ToggleGroupItem>
-                  </ToggleGroup>
-                </div>
-
-                <span className="sb__field-label sb__calendar-label">
-                  Calendar
-                </span>
-                <SidebarCalendar
-                  range={period}
-                  onChange={setPeriod}
-                  locale={language}
-                  focusDate={locatedAt}
-                />
-
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="sb__save"
-                  onClick={handleSaveScenario}
-                >
-                  Save settings
-                </Button>
-              </SidebarSection>
-
-              <SidebarSection title="Scenarios">
-                <a
-                  className="sb__link"
-                  href="#capital-studio-sections"
-                  onClick={() => {
-                    setActiveWorkspace("studio");
-                    setActiveStudioSection("overview");
-                  }}
-                >
-                  Capital Planning
-                </a>
-                <a className="sb__link" href="#cash-flow">
-                  Cash Flow Analysis
-                </a>
-              </SidebarSection>
-
-              <SidebarSection title="Resources">
-                <a className="sb__link" href="#loan-chart">
-                  Loan Chart
-                </a>
-                <a className="sb__link" href="#help">
-                  Help
-                </a>
-              </SidebarSection>
-            </SidebarGroupContent>
-          </SidebarGroup>
-
-          <SidebarGroup>
-            <SidebarGroupLabel className="sb__workspace">
-              Scenario notes
-            </SidebarGroupLabel>
-            <SidebarGroupContent>
-              <div className="sb__notes-wrap">
-                <Textarea
-                  id="sidebar-scenario-notes"
-                  aria-label="Scenario notes"
-                  placeholder="Add notes..."
-                  rows={3}
-                  maxLength={NOTES_MAX}
-                  value={notes}
-                  onChange={(event) => setNotes(event.target.value)}
-                  className="sb__notes"
-                />
-                <span className="sb__notes-count" aria-live="polite">
-                  {notes.length} / {NOTES_MAX}
-                </span>
-              </div>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        </SidebarContent>
-
-        <SidebarFooter>
-          <SidebarSeparator />
-          <Breadcrumb className="sb__breadcrumb flex items-center gap-2">
-            <Image
-              src={InvestmentImage}
-              alt="FlowForge"
-              width={24}
-              height={24}
-              className="h-6 w-6 shrink-0 object-contain"
-            />
-            <BreadcrumbList>
-              <BreadcrumbItem>
-                <BreadcrumbLink
-                  href="/login"
-                  onClick={(event) => {
-                    event.preventDefault();
-                    setUser(null);
-                    setSignedIn(false);
-                    navigate("/login", { replace: true });
-                  }}
-                >
-                  Logout
-                </BreadcrumbLink>
-              </BreadcrumbItem>
-              <BreadcrumbSeparator />
-              <BreadcrumbItem>
-                <BreadcrumbPage>Dashboard</BreadcrumbPage>
-              </BreadcrumbItem>
-            </BreadcrumbList>
-          </Breadcrumb>
-        </SidebarFooter>
+        <AppSidebar
+          language={language}
+          onLanguageChange={setLanguage}
+          currency={currency}
+          onCurrencyChange={setCurrency}
+          showGrid={showGrid}
+          onShowGridChange={setShowGrid}
+          viewDensity={viewDensity}
+          onViewDensityChange={setViewDensity}
+          period={period}
+          onPeriodChange={setPeriod}
+          locatedAt={locatedAt}
+          onSaveSettings={handleSaveScenario}
+          onOpenCapitalPlanning={openCapitalPlanning}
+          onOpenWorkspace={setActiveWorkspace}
+          notes={notes}
+          onNotesChange={setNotes}
+          onLogout={handleLogout}
+        />
       </SidebarShell>
 
-      <SidebarInset
-        style={{
-          flex: "1 1 0%",
-          width: "auto",
-          maxWidth: "100%",
-          minWidth: 0,
-          padding: "0 0.75rem 0.75rem",
-          boxSizing: "border-box",
-          backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.82)), url(${TechnologyGreenLinesBackground})`,
-          backgroundSize: "cover",
-          backgroundPosition: "center top",
-          backgroundRepeat: "no-repeat",
-        }}
-      >
-        <SidebarEdgeTrigger mobile={isMobile} />
+      <SidebarInset className="app-inset">
+        <SidebarEdgeTrigger mobile={isMobile} language={language} />
         <UtilityRail
           branding={<AppBranding language={language} user={user} />}
           menu={<DashboardMenu loan={DEFAULT_LOAN} />}
@@ -770,18 +537,16 @@ function App() {
         <section
           id="npv-alerts"
           aria-label="NPV alerts and compounding settings"
-          className="my-4 w-full min-w-0 rounded-xl border border-border glass p-3 shadow-soft"
+          className="npv-alerts glass shadow-soft"
         >
-          <div
-            className="flex min-w-0 items-center gap-3 overflow-x-auto whitespace-nowrap"
-            style={{ fontFamily: "'Fredoka', sans-serif" }}
-          >
+          <div className="npv-alerts__row">
             <ToggleGroup
               variant="outline"
               aria-label="Compounding mode"
-              className="shrink-0"
+              className="npv-alerts__mode"
               value={params.compounding}
               onValueChange={(mode) =>
+                mode &&
                 setParams((current) => ({
                   ...current,
                   compounding: mode,
@@ -808,7 +573,7 @@ function App() {
               </ToggleGroupItem>
             </ToggleGroup>
 
-            <div className="flex shrink-0 items-center gap-3 text-[10px]">
+            <div className="npv-alerts__rates">
               {[
                 [
                   "EAR",
@@ -828,7 +593,7 @@ function App() {
               ].map(([label, value, hint]) => (
                 <Tooltip key={label}>
                   <TooltipTrigger asChild>
-                    <span tabIndex={0} className="cursor-help">
+                    <span tabIndex={0} className="rate-metric">
                       <span className="rate-metric-label">{label}</span>{" "}
                       <strong className="rate-metric-value">{value}</strong>
                     </span>
@@ -841,13 +606,14 @@ function App() {
         </section>
 
         <HeroHeader
-          scenario={HERO_SCENARIO}
+          scenario={HERO_SCENARIO[language] ?? HERO_SCENARIO.en}
           npvValue={heroNpvValue}
           ear={heroEar}
           compounding={isContinuous ? Infinity : periodsPerYear}
+          language={language}
         />
 
-        <div id="capital">
+        <section id="capital" aria-label="Capital workspaces">
           {/* The Loan Spotlight tab shows its own gold strip at the top. */}
           {activeWorkspace !== "spotlight" && (
             <GoldCurrencyStrip
@@ -859,12 +625,12 @@ function App() {
           <Tabs
             value={activeWorkspace}
             onValueChange={setActiveWorkspace}
-            className="my-4 w-full min-w-0"
+            className="workspace-tabs"
           >
-            <div className="w-full min-w-0 rounded-xl border border-border glass p-3 shadow-soft">
+            <div className="workspace-panel glass shadow-soft">
               <TabsList
                 aria-label="Financial workspaces"
-                className="bg-transparent p-0"
+                className="workspace-tabs__list"
               >
                 {WORKSPACE_TABS.map(({ value, label }) => (
                   <TabsTrigger
@@ -877,12 +643,19 @@ function App() {
                 ))}
               </TabsList>
 
-              <TabsContent value="valuation" className="mt-4">
-                <div className="space-y-4">
+              <TabsContent
+                value="valuation"
+                className="workspace-tabs__content"
+              >
+                <div className="workspace-tabs__stack">
                   <div className="valuation-console">
-                    <ParameterConsole params={params} setParams={setParams} />
+                    <ParameterConsole
+                      params={params}
+                      setParams={setParams}
+                      language={language}
+                    />
                   </div>
-                  <NpvAlertStrip />
+                  <NpvAlertStrip language={language} />
                   {isMobile ? (
                     <>
                       {cashflowTimeline}
@@ -927,7 +700,7 @@ function App() {
                 </div>
               </TabsContent>
 
-              <TabsContent value="loan" className="mt-4">
+              <TabsContent value="loan" className="workspace-tabs__content">
                 <div>
                   <Suspense
                     fallback={
@@ -943,7 +716,10 @@ function App() {
                 </div>
               </TabsContent>
 
-              <TabsContent value="spotlight" className="mt-4">
+              <TabsContent
+                value="spotlight"
+                className="workspace-tabs__content"
+              >
                 <Suspense
                   fallback={<SectionFallback label="Loading loan spotlight" />}
                 >
@@ -957,7 +733,7 @@ function App() {
                 </Suspense>
               </TabsContent>
 
-              <TabsContent value="studio" className="mt-4">
+              <TabsContent value="studio" className="workspace-tabs__content">
                 <ScenarioSummary
                   id="capital-studio-sections"
                   language={language}
@@ -972,9 +748,10 @@ function App() {
                 <InvestmentAllocation
                   initialAmount={initialInvestmentAmount}
                   currency={currency}
+                  language={language}
                 />
 
-                <div className="mt-4">
+                <div className="workspace-tabs__block">
                   <Suspense
                     fallback={
                       <SectionFallback label="Loading capital studio" />
@@ -988,45 +765,67 @@ function App() {
                   </Suspense>
                 </div>
 
-                <Card
-                  className="lb mt-4"
+                <article
+                  className="ff-article"
                   aria-labelledby="payment-request-title"
                 >
-                  <header className="lb__header">
-                    <span className="lb__pipe" aria-hidden="true" />
-                    <h3 id="payment-request-title" className="lb__title">
-                      Request funding
-                    </h3>
-                    <span className="lb__subtitle">Capital Studio</span>
-                  </header>
+                  <Card className="lb">
+                    <header className="lb__header">
+                      <span className="lb__pipe" aria-hidden="true" />
+                      <h3 id="payment-request-title" className="lb__title">
+                        Request funding
+                      </h3>
+                      <span className="lb__subtitle">Capital Studio</span>
+                    </header>
 
-                  <div className="lb__body">
-                    <p className="text-sm text-muted-foreground">
-                      Turn the capital needs in this plan into a payment
-                      request. Submitting simulates sending a request; no
-                      payment is processed.
-                    </p>
-                    <div className="mt-4">
-                      <RequestBuilder onSend={handleMockPayment} />
+                    <div className="lb__body">
+                      <p className="lb__intro">
+                        Turn the capital needs in this plan into a payment
+                        request. Submitting simulates sending a request; no
+                        payment is processed.
+                      </p>
+                      <div className="lb__builder">
+                        <RequestBuilder
+                          onSend={handleMockPayment}
+                          language={language}
+                        />
+                      </div>
+                      <DataTable
+                        payments={mockPayments}
+                        period={period}
+                        onClearPeriod={() =>
+                          setPeriod({ start: null, end: null })
+                        }
+                      />
                     </div>
-                    <DataTable
-                      payments={mockPayments}
-                      period={period}
-                      onClearPeriod={() =>
-                        setPeriod({ start: null, end: null })
-                      }
-                    />
-                  </div>
-                </Card>
+                  </Card>
+                </article>
               </TabsContent>
             </div>
           </Tabs>
-        </div>
+        </section>
+
+        <footer className="app-footer">
+          <p className="app-footer__text">
+            {language === "sv"
+              ? "© 2026 FlowForge. Ingen riktig betalning genomförs."
+              : "© 2026 FlowForge. No real payments are processed."}
+          </p>
+          <nav className="app-footer__nav" aria-label="Footer">
+            <a className="app-footer__link" href="#capital">
+              {language === "sv" ? "Till kapitalvyn" : "Back to capital"}
+            </a>
+            <a className="app-footer__link" href="#help">
+              {language === "sv" ? "Hjälp" : "Help"}
+            </a>
+          </nav>
+        </footer>
 
         <NewScenarioDialog
           open={newScenarioOpen}
           onOpenChange={setNewScenarioOpen}
           onCreate={handleCreateScenario}
+          language={language}
         />
 
         <LocationDialog
@@ -1040,44 +839,14 @@ function App() {
           }}
         />
 
-        <Sheet open={commandOpen} onOpenChange={setCommandOpen}>
-          <SheetContent side="top" className="cmd-sheet">
-            <SheetHeader className="sr-only">
-              <SheetTitle>Quick actions</SheetTitle>
-              <SheetDescription>Search and run an action.</SheetDescription>
-            </SheetHeader>
-
-            <Command className="cmd-sheet__command">
-              <CommandInput
-                aria-label="Search actions"
-                placeholder="Search actions..."
-              />
-              <CommandList>
-                <CommandEmpty>No actions found.</CommandEmpty>
-                <CommandGroup heading="Actions">
-                  <CommandItem
-                    onSelect={() => navigateFromCommand("valuation", "capital")}
-                  >
-                    Open dashboard
-                  </CommandItem>
-                  <CommandItem
-                    onSelect={() => {
-                      setActiveStudioSection("overview");
-                      navigateFromCommand("studio", "capital-studio-sections");
-                    }}
-                  >
-                    Adjust capital
-                  </CommandItem>
-                  <CommandItem
-                    onSelect={() => navigateFromCommand("loan", "capital")}
-                  >
-                    View loan chart
-                  </CommandItem>
-                </CommandGroup>
-              </CommandList>
-            </Command>
-          </SheetContent>
-        </Sheet>
+        <CommandPalette
+          open={commandOpen}
+          onOpenChange={setCommandOpen}
+          language={language}
+          onOpenDashboard={() => navigateFromCommand("valuation", "capital")}
+          onAdjustCapital={adjustCapitalFromCommand}
+          onViewLoanChart={() => navigateFromCommand("loan", "capital")}
+        />
       </SidebarInset>
     </SidebarProvider>
   );

@@ -1,6 +1,17 @@
 import { useState } from "react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./UI/tooltip.jsx";
 
+const TERM_TEXT = {
+  en: {
+    ask: (name) => `What does ${name} mean?`,
+    fallback: "this term",
+  },
+  sv: {
+    ask: (name) => `Vad betyder ${name}?`,
+    fallback: "den här termen",
+  },
+};
+
 export function Field({
   id,
   label,
@@ -40,7 +51,10 @@ export function Field({
           if (raw !== "" && Number.isFinite(next)) onChange(clamp(next));
         }}
         onBlur={() => {
-          if (draft !== null && (draft === "" || !Number.isFinite(Number(draft)))) {
+          if (
+            draft !== null &&
+            (draft === "" || !Number.isFinite(Number(draft)))
+          ) {
             onChange(clamp(min));
           }
           setDraft(null);
@@ -65,7 +79,12 @@ export function PercentField({ id, label, value, onChange }) {
   );
 }
 
-export function Term({ label, hint }) {
+// language: "en" | "sv". Controls the screen-reader label of the "?" button.
+// name: short term used in that label (falls back to label when it is a string).
+export function Term({ label, hint, name, language = "en" }) {
+  const text = TERM_TEXT[language] ?? TERM_TEXT.en;
+  const termName = name ?? (typeof label === "string" ? label : text.fallback);
+
   return (
     <>
       {label}
@@ -73,7 +92,7 @@ export function Term({ label, hint }) {
         <TooltipTrigger asChild>
           <button
             type="button"
-            aria-label="What is this?"
+            aria-label={text.ask(termName)}
             className="cs__term"
           >
             ?

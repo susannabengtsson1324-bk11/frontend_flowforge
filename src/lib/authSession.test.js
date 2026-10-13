@@ -6,7 +6,7 @@ import {
   userFromEmail,
   writeSignedIn,
   writeUser,
-} from "./authSession.js";
+} from "./auth-session.js";
 
 const makeStorage = () => {
   const data = new Map();
@@ -53,6 +53,29 @@ test("storage that throws is treated as signed out", () => {
 test("missing storage is treated as signed out", () => {
   assert.equal(readSignedIn(null), false);
   assert.doesNotThrow(() => writeSignedIn(true, null));
+});
+
+test("a browser that blocks sessionStorage itself does not crash", () => {
+  // Reading window.sessionStorage throws in some private modes. The default
+  // storage lookup must catch that, so these calls use no argument.
+  const hadWindow = "window" in globalThis;
+  const previous = globalThis.window;
+
+  globalThis.window = {
+    get sessionStorage() {
+      throw new Error("blocked");
+    },
+  };
+
+  try {
+    assert.equal(readSignedIn(), false);
+    assert.equal(readUser(), null);
+    assert.doesNotThrow(() => writeSignedIn(true));
+    assert.doesNotThrow(() => writeUser({ name: "A" }));
+  } finally {
+    if (hadWindow) globalThis.window = previous;
+    else delete globalThis.window;
+  }
 });
 
 test("userFromEmail derives a display name from the email", () => {

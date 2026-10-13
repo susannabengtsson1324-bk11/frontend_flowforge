@@ -3,7 +3,16 @@ import { cn } from "../../lib/utils.js";
 
 // layout: "auto" | "fixed"; collapse: "collapse" | "separate"; captionSide: "top" | "bottom"
 const Table = React.forwardRef(
-  ({ className, layout = "auto", collapse = "collapse", captionSide = "bottom", ...props }, ref) => (
+  (
+    {
+      className,
+      layout = "auto",
+      collapse = "collapse",
+      captionSide = "bottom",
+      ...props
+    },
+    ref,
+  ) => (
     <div className="table-wrap">
       <table
         ref={ref}

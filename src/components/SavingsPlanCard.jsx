@@ -1,22 +1,63 @@
+import { useId } from "react";
 import { fmtCurrency, fmtPct, sinkingFundPMT } from "../lib/finance.js";
-import { Field, PercentField, Term } from "./CapitalStudioParts.jsx";
+import { Field, PercentField, Term } from "./capitalstudioparts.jsx";
 import { useSyncedState } from "./hooks/use-synced-state.jsx";
 import { ToggleGroup, ToggleGroupItem } from "./UI/togglegroup.jsx";
 
-const FREQUENCIES = [
-  { label: "Monthly", value: 12 },
-  { label: "Quarterly", value: 4 },
-  { label: "Annual", value: 1 },
-];
+const FREQUENCY_VALUES = [12, 4, 1];
 
-export default function SavingsPlanCard({ defaultRate = 0.05 }) {
+const TEXT = {
+  en: {
+    title: "Savings Plan",
+    inputs: "Savings plan inputs",
+    target: "Target future value",
+    years: "Years",
+    rate: "Annual rate (%)",
+    frequencyLabel: "Deposit frequency",
+    frequencies: { 12: "Monthly", 4: "Quarterly", 1: "Annual" },
+    periodic: "Periodic",
+    deposit: (frequency) => `${frequency} deposit`,
+    termName: "sinking fund payment",
+    hint: "The regular deposit (a sinking fund payment) needed to reach the target. Deposits are made at the end of each period.",
+    count: "Number of deposits",
+    contributed: "Total contributed",
+    interest: "Estimated interest earned",
+    share: "Share of target from interest",
+    note: "Deposits are made at the end of each period.",
+  },
+  sv: {
+    title: "Sparplan",
+    inputs: "Värden för sparplanen",
+    target: "Målbelopp (framtida värde)",
+    years: "År",
+    rate: "Årlig ränta (%)",
+    frequencyLabel: "Insättningsfrekvens",
+    frequencies: { 12: "Månadsvis", 4: "Kvartalsvis", 1: "Årsvis" },
+    periodic: "Periodisk",
+    deposit: (frequency) => `${frequency} insättning`,
+    termName: "sparfondsbetalning",
+    hint: "Den regelbundna insättningen (en sparfondsbetalning) som krävs för att nå målet. Insättningarna görs i slutet av varje period.",
+    count: "Antal insättningar",
+    contributed: "Totalt insatt",
+    interest: "Beräknad ränteintäkt",
+    share: "Andel av målet från ränta",
+    note: "Insättningarna görs i slutet av varje period.",
+  },
+};
+
+export default function SavingsPlanCard({
+  defaultRate = 0.05,
+  language = "en",
+}) {
+  const t = TEXT[language] ?? TEXT.en;
+  const titleId = useId();
+
   const [target, setTarget] = useSyncedState(1_000_000);
   const [years, setYears] = useSyncedState(20);
   const [rate, setRate] = useSyncedState(defaultRate);
   const [frequency, setFrequency] = useSyncedState(12);
 
-  const frequencyLabel =
-    FREQUENCIES.find((item) => item.value === frequency)?.label ?? "Periodic";
+  const frequencyLabel = t.frequencies[frequency] ?? t.periodic;
   const periods = Math.floor(years * frequency);
   const periodRate = rate / frequency;
   const deposit = sinkingFundPMT(target, periodRate, periods);
@@ -25,27 +66,29 @@ export default function SavingsPlanCard({ defaultRate = 0.05 }) {
   const interestShare = target > 0 ? interestEarned / target : 0;
 
   return (
-    <div className="cs__card">
-      <div className="cs__header">
-        <span className="cs__pipe" />
-        <h3 className="cs__title">Savings Plan</h3>
-      </div>
+    <article className="cs__card" aria-labelledby={titleId}>
+      <header className="cs__header">
+        <span className="cs__pipe" aria-hidden="true" />
+        <h3 id={titleId} className="cs__title">
+          {t.title}
+        </h3>
+      </header>
 
       <div className="cs__body">
         <fieldset className="cs__fieldset">
-          <legend className="sr-only">Savings plan inputs</legend>
+          <legend className="sr-only">{t.inputs}</legend>
 
           <div className="cs__inputs">
             <Field
               id="savings-target"
-              label="Target future value"
+              label={t.target}
               value={target}
               onChange={setTarget}
               step={1000}
             />
             <Field
               id="savings-years"
-              label="Years"
+              label={t.years}
               value={years}
               onChange={setYears}
               min={1}
@@ -54,7 +97,7 @@ export default function SavingsPlanCard({ defaultRate = 0.05 }) {
             />
             <PercentField
               id="savings-rate"
-              label="Annual rate (%)"
+              label={t.rate}
               value={rate}
               onChange={setRate}
             />
@@ -63,62 +106,67 @@ export default function SavingsPlanCard({ defaultRate = 0.05 }) {
 
         <ToggleGroup
           variant="outline"
-          aria-label="Deposit frequency"
+          aria-label={t.frequencyLabel}
           className="cs__freq"
           value={String(frequency)}
           onValueChange={(next) => {
             if (next) setFrequency(Number(next));
           }}
         >
-          {FREQUENCIES.map((item) => (
+          {FREQUENCY_VALUES.map((value) => (
             <ToggleGroupItem
-              key={item.value}
-              value={String(item.value)}
+              key={value}
+              value={String(value)}
               className="utility-rail__scenario"
             >
-              {item.label.toUpperCase()}
+              {t.frequencies[value].toUpperCase()}
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
 
-        <dl className="cs__results" aria-live="polite">
+        {/* No aria-live: the results change on every keystroke. */}
+        <dl className="cs__results">
           <div className="cs__row">
             <dt className="cs__label">
               <Term
-                label={`${frequencyLabel} deposit`}
-                hint="The regular deposit (a sinking fund payment) needed to reach the target. Deposits are made at the end of each period."
+                label={t.deposit(frequencyLabel)}
+                name={t.termName}
+                language={language}
+                hint={t.hint}
               />
             </dt>
             <dd className="cs__value cs__value--in">{fmtCurrency(deposit)}</dd>
           </div>
 
           <div className="cs__row">
-            <dt className="cs__label">Number of deposits</dt>
+            <dt className="cs__label">{t.count}</dt>
             <dd className="cs__value cs__value--neutral">{periods}</dd>
           </div>
 
           <div className="cs__row">
-            <dt className="cs__label">Total contributed</dt>
+            <dt className="cs__label">{t.contributed}</dt>
             <dd className="cs__value cs__value--neutral">
               {fmtCurrency(totalContributed)}
             </dd>
           </div>
 
           <div className="cs__row">
-            <dt className="cs__label">Estimated interest earned</dt>
+            <dt className="cs__label">{t.interest}</dt>
             <dd className="cs__value cs__value--in">
               {fmtCurrency(interestEarned)}
             </dd>
           </div>
 
           <div className="cs__row">
-            <dt className="cs__label">Share of target from interest</dt>
-            <dd className="cs__value cs__value--in">{fmtPct(interestShare, 1)}</dd>
+            <dt className="cs__label">{t.share}</dt>
+            <dd className="cs__value cs__value--in">
+              {fmtPct(interestShare, 1)}
+            </dd>
           </div>
         </dl>
 
-        <p className="cs__note">Deposits are made at the end of each period.</p>
+        <p className="cs__note">{t.note}</p>
       </div>
-    </div>
+    </article>
   );
 }

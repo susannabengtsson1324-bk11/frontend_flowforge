@@ -9,10 +9,7 @@ import { Command as CommandPrimitive } from "cmdk";
 
 const joinClasses = (...classes) => classes.filter(Boolean).join(" ");
 
-const Command = forwardRef(function Command(
-  { className = "", ...props },
-  ref,
-) {
+const Command = forwardRef(function Command({ className = "", ...props }, ref) {
   return (
     <CommandPrimitive
       ref={ref}

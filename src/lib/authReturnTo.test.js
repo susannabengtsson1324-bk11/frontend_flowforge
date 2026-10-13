@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { safeReturnTo } from "./authReturnTo.js";
+import { safeReturnTo } from "./auth-return-to.js";
 
 const origin = "https://app.example.com";
 
@@ -30,6 +30,10 @@ test("rejects protocol-relative URLs", () => {
   assert.equal(at("//evil.example.com"), "/");
 });
 
+test("rejects protocol-relative URLs hidden behind a dot segment", () => {
+  assert.equal(at("/.//evil.example.com"), "/");
+});
+
 test("rejects javascript: URLs", () => {
   assert.equal(at("javascript:alert(1)"), "/");
 });
@@ -43,4 +47,15 @@ test("strips access_token and from_url from the target", () => {
     at("/consent?ctx=1&access_token=abc&from_url=%2Fx"),
     "/consent?ctx=1",
   );
+});
+
+test("does not send a signed-in visitor back to a sign-in page", () => {
+  for (const path of [
+    "/login",
+    "/register",
+    "/forgot-password",
+    "/reset-password?token=abc",
+  ]) {
+    assert.equal(at(path), "/");
+  }
 });
