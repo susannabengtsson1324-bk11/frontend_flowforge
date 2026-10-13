@@ -2,6 +2,17 @@ import { userFromEmail } from "./auth-session.js";
 
 export const MIN_PASSWORD_LENGTH = 8;
 
+export const isPasswordLongEnough = (password) =>
+  String(password ?? "").length >= MIN_PASSWORD_LENGTH;
+
+// Used by the register and reset-password forms, so the rules live in one
+// place. Returns "tooShort", "mismatch" or null when the password is fine.
+export function checkNewPassword(password, confirmPassword) {
+  if (!isPasswordLongEnough(password)) return "tooShort";
+  if (password !== confirmPassword) return "mismatch";
+  return null;
+}
+
 // Messages shown to the visitor. Every function takes an optional
 // `language` ("en" | "sv") so the pages can pass the app language.
 const MESSAGES = {
@@ -39,7 +50,7 @@ function checkCredentials(email, password, text) {
     throw new Error(text.credentialsRequired);
   }
 
-  if (String(password).length < MIN_PASSWORD_LENGTH) {
+  if (!isPasswordLongEnough(password)) {
     throw new Error(text.passwordTooShort(MIN_PASSWORD_LENGTH));
   }
 }
@@ -104,7 +115,7 @@ export async function resetPassword({
     throw new Error(text.resetFieldsRequired);
   }
 
-  if (String(newPassword).length < MIN_PASSWORD_LENGTH) {
+  if (!isPasswordLongEnough(newPassword)) {
     throw new Error(text.passwordTooShort(MIN_PASSWORD_LENGTH));
   }
 

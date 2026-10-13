@@ -1,17 +1,50 @@
-import { useCallback, useRef, useState } from "react";
-import { presentValue, fmtCurrency } from "../lib/finance.js";
+import { useCallback, useId, useRef, useState } from "react";
+import { discountFactor, fmtCurrency } from "../lib/finance.js";
 import { Popover, PopoverAnchor, PopoverContent } from "./UI/popover.jsx";
 import { Button } from "./UI/button.jsx";
 import { Input } from "./UI/input.jsx";
 import { Label } from "./UI/label.jsx";
 
+const TEXT = {
+  en: {
+    title: "Cash Flow Timeline",
+    hint: "Drag nodes to shift t · click a node to edit · rate r =",
+    clickToEdit: "Click to edit",
+    editLabel: (t, amount) => `Edit cash flow at t ${t}, ${amount}`,
+    time: "Time (t)",
+    amount: "Amount",
+    error: "Enter a time of 0 or more and an amount.",
+    delete: "Delete",
+    save: "Save",
+    inflow: "Inflow +FWD",
+    outflow: "Outflow -BWD",
+  },
+  sv: {
+    title: "Kassaflödestidslinje",
+    hint: "Dra noderna för att flytta t · klicka på en nod för att redigera · ränta r =",
+    clickToEdit: "Klicka för att redigera",
+    editLabel: (t, amount) => `Redigera kassaflöde vid t ${t}, ${amount}`,
+    time: "Tid (t)",
+    amount: "Belopp",
+    error: "Ange en tid på 0 eller mer och ett belopp.",
+    delete: "Ta bort",
+    save: "Spara",
+    inflow: "Inbetalning +FWD",
+    outflow: "Utbetalning -BWD",
+  },
+};
+
 export default function CashFlowTimeline({
   cashflows = [],
   setCashflows,
   rate = 0.05,
-  compounding = "annual",
+  compounding = "discrete",
+  frequency = 1,
   maxT = 20,
+  language = "en",
 }) {
+  const text = TEXT[language] ?? TEXT.en;
+  const titleId = useId();
   const trackRef = useRef(null);
   const dragIdx = useRef(null);
   const didDrag = useRef(false);
@@ -21,7 +54,8 @@ export default function CashFlowTimeline({
   const [formError, setFormError] = useState("");
   const maxTime = Math.max(Number(maxT) || 0, 1);
 
-  const periodRate = compounding === "continuous" ? Math.log(1 + rate) : rate;
+  // The same discounting as the hero header, the table and the export.
+  const discounting = { compounding, frequency };
 
   const percentOf = useCallback(
     (time) => `${Math.min(100, Math.max(0, (time / maxTime) * 100))}%`,
@@ -88,7 +122,7 @@ export default function CashFlowTimeline({
       t < 0 ||
       !Number.isFinite(amount)
     ) {
-      setFormError("Enter a time of 0 or more and an amount.");
+      setFormError(text.error);
       return;
     }
 
@@ -105,15 +139,14 @@ export default function CashFlowTimeline({
   }
 
   return (
-    <section className="cft" aria-labelledby="cft-title">
+    <section className="cft" aria-labelledby={titleId}>
       <header className="cft__header">
         <div className="cft__axis" aria-hidden="true" />
-        <h2 id="cft-title" className="cft__title">
-          Cash Flow Timeline
+        <h2 id={titleId} className="cft__title">
+          {text.title}
         </h2>
         <p className="cft__subtitle">
-          Drag nodes to shift t · click a node to edit · rate r ={" "}
-          {(rate * 100).toFixed(2)}%
+          {text.hint} {(rate * 100).toFixed(2)}%
         </p>
       </header>
 
@@ -139,9 +172,7 @@ export default function CashFlowTimeline({
           {cashflows.map((cashflow, index) => {
             const isOutflow = cashflow.amount < 0;
             const pv =
-              compounding === "continuous"
-                ? cashflow.amount * Math.exp(-periodRate * cashflow.t)
-                : presentValue(cashflow.amount, periodRate, cashflow.t);
+              cashflow.amount * discountFactor(rate, cashflow.t, discounting);
 
             return (
               <Popover
@@ -153,7 +184,10 @@ export default function CashFlowTimeline({
                   <div
                     role="button"
                     tabIndex={0}
-                    aria-label={`Edit cash flow at t ${cashflow.t}, ${fmtCurrency(cashflow.amount)}`}
+                    aria-label={text.editLabel(
+                      cashflow.t,
+                      fmtCurrency(cashflow.amount),
+                    )}
                     onPointerDown={(event) => onPointerDown(event, index)}
                     onPointerMove={onPointerMove}
                     onPointerUp={onPointerUp}
@@ -168,7 +202,7 @@ export default function CashFlowTimeline({
                     className="cft__node"
                     style={{ left: percentOf(cashflow.t) }}
                   >
-                    <div className="flex flex-col items-center">
+                    <div className="cft__node-body">
                       <div
                         className={`cft__diamond ${
                           isOutflow ? "cft__diamond--out" : "cft__diamond--in"
@@ -187,7 +221,7 @@ export default function CashFlowTimeline({
 
                       {setCashflows && (
                         <span className="cft__edit-hint" aria-hidden="true">
-                          Click to edit
+                          {text.clickToEdit}
                         </span>
                       )}
                     </div>
@@ -202,7 +236,7 @@ export default function CashFlowTimeline({
                 >
                   <form onSubmit={handleSave} className="cf-edit__form">
                     <div className="cf-edit__field">
-                      <Label htmlFor={`cf-t-${index}`}>Time (t)</Label>
+                      <Label htmlFor={`cf-t-${index}`}>{text.time}</Label>
                       <Input
                         id={`cf-t-${index}`}
                         type="number"
@@ -216,7 +250,9 @@ export default function CashFlowTimeline({
                     </div>
 
                     <div className="cf-edit__field">
-                      <Label htmlFor={`cf-amount-${index}`}>Amount</Label>
+                      <Label htmlFor={`cf-amount-${index}`}>
+                        {text.amount}
+                      </Label>
                       <Input
                         id={`cf-amount-${index}`}
                         type="number"
@@ -240,9 +276,9 @@ export default function CashFlowTimeline({
                         variant="outline"
                         onClick={handleDelete}
                       >
-                        Delete
+                        {text.delete}
                       </Button>
-                      <Button type="submit">Save</Button>
+                      <Button type="submit">{text.save}</Button>
                     </div>
                   </form>
                 </PopoverContent>
@@ -256,11 +292,11 @@ export default function CashFlowTimeline({
         <div className="cft__legend">
           <span className="cft__legend-item">
             <span className="cft__swatch cft__swatch--in" aria-hidden="true" />
-            Inflow +FWD
+            {text.inflow}
           </span>
           <span className="cft__legend-item">
             <span className="cft__swatch cft__swatch--out" aria-hidden="true" />
-            Outflow -BWD
+            {text.outflow}
           </span>
         </div>
         <span className="cft__range">t₀ → t_{Math.ceil(maxTime)}</span>

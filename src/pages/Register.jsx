@@ -4,7 +4,11 @@ import { Button } from "../components/UI/button.jsx";
 import { Input } from "../components/UI/input.jsx";
 import { Label } from "../components/UI/label.jsx";
 // NOTE: authApi.js -> auth-api.js, FlowForge-1.svg -> flowforge-1.svg
-import { MIN_PASSWORD_LENGTH, register } from "../lib/auth-api.js";
+import {
+  checkNewPassword,
+  MIN_PASSWORD_LENGTH,
+  register,
+} from "../lib/auth-api.js";
 import FlowForgeLogo from "../assets/flowforge-1.svg";
 
 const TEXT = {
@@ -58,12 +62,14 @@ export default function Register({
 
     setError("");
 
-    if (password.length < MIN_PASSWORD_LENGTH) {
+    const problem = checkNewPassword(password, confirmPassword);
+
+    if (problem === "tooShort") {
       setError(t.tooShort(MIN_PASSWORD_LENGTH));
       return;
     }
 
-    if (password !== confirmPassword) {
+    if (problem === "mismatch") {
       setError(t.mismatch);
       return;
     }

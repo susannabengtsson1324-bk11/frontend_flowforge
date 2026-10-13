@@ -1,4 +1,4 @@
-const toFiniteNumber = (value, fallback = 0) => {
+export const toFiniteNumber = (value, fallback = 0) => {
   const number = Number(value);
   return Number.isFinite(number) ? number : fallback;
 };
@@ -6,7 +6,7 @@ const toFiniteNumber = (value, fallback = 0) => {
 // How numbers are written. The app calls setFormatLocale() whenever the
 // visitor changes language or currency; before that the defaults are English
 // and US dollars, which is what fmtCurrency always used.
-const LOCALES = { en: "en-US", sv: "sv-SE" };
+export const LOCALES = { en: "en-US", sv: "sv-SE" };
 let formatLocale = LOCALES.en;
 let formatCurrency = "USD";
 
@@ -56,17 +56,55 @@ export function afterTaxRate(rate, taxRate) {
 const cashflowTime = (cashflow, index) =>
   Number.isFinite(Number(cashflow.t)) ? Math.max(0, Number(cashflow.t)) : index;
 
-export function calculateNpv(rate, cashflows) {
-  const discountRate = toFiniteNumber(rate);
+// How many compounding periods a year. Anything unusable counts as yearly.
+const periodsPerYear = (frequency) => {
+  const periods = toFiniteNumber(frequency, 1);
+  return periods > 0 ? periods : 1;
+};
 
-  if (discountRate <= -1) return NaN;
+// One place for the discounting maths. Used by the NPV, the hero header,
+// the cash-flow table and the Excel export, so they always agree.
+// options: { compounding: "discrete" | "continuous", frequency: periods/year }
+export function discountFactor(rate, time, options = {}) {
+  const r = toFiniteNumber(rate);
+  const t = toFiniteNumber(time);
+
+  if (options.compounding === "continuous") return Math.exp(-r * t);
+
+  const n = periodsPerYear(options.frequency);
+  const base = 1 + r / n;
+
+  return base > 0 ? base ** (-n * t) : NaN;
+}
+
+// The yearly rate that matches the stated rate and its compounding (EAR).
+export function effectiveAnnualRate(rate, options = {}) {
+  if (options.compounding === "continuous") {
+    return Math.exp(toFiniteNumber(rate)) - 1;
+  }
+
+  return earFromAPR(rate, periodsPerYear(options.frequency));
+}
+
+export function calculateNpv(rate, cashflows, options = {}) {
+  if (Number.isNaN(discountFactor(rate, 0, options))) return NaN;
 
   return cashflows.reduce((total, cashflow, index) => {
     const time = cashflowTime(cashflow, index);
     const amount = toFiniteNumber(cashflow.amount);
 
-    return total + amount / (1 + discountRate) ** time;
+    return total + amount * discountFactor(rate, time, options);
   }, 0);
+}
+
+// The first whole year that no cash flow uses yet, counting up from `start`.
+export function nextFreeYear(cashflows, start = 0) {
+  const taken = new Set(cashflows.map((flow) => flow.t));
+  let year = start;
+
+  while (taken.has(year)) year += 1;
+
+  return year;
 }
 
 export function calculateIrr(cashflows) {

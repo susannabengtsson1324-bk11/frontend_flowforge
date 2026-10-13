@@ -20,7 +20,13 @@ import {
   writeUser,
 } from "./lib/auth-session.js";
 import { safeReturnTo } from "./lib/auth-return-to.js";
-import { fmtPct, setFormatLocale } from "./lib/finance.js";
+import {
+  calculateNpv,
+  effectiveAnnualRate,
+  fmtPct,
+  nextFreeYear,
+  setFormatLocale,
+} from "./lib/finance.js";
 import { LOAN_PRESETS } from "./lib/loan-presets.js";
 import { readNotes, writeNotes } from "./lib/scenario-notes.js";
 
@@ -230,21 +236,13 @@ function App() {
     Number.isFinite(params.frequency) && params.frequency > 0
       ? params.frequency
       : 1;
+  const discounting = {
+    compounding: params.compounding,
+    frequency: params.frequency,
+  };
 
-  const heroEar = isContinuous
-    ? Math.exp(annualRate) - 1
-    : Math.pow(1 + annualRate / periodsPerYear, periodsPerYear) - 1;
-
-  const heroNpvValue = cashflows.reduce((total, flow) => {
-    const amount = Number(flow.amount) || 0;
-    const time = Number(flow.t) || 0;
-
-    const discountFactor = isContinuous
-      ? Math.exp(-annualRate * time)
-      : Math.pow(1 + annualRate / periodsPerYear, -periodsPerYear * time);
-
-    return total + amount * discountFactor;
-  }, 0);
+  const heroEar = effectiveAnnualRate(annualRate, discounting);
+  const heroNpvValue = calculateNpv(annualRate, cashflows, discounting);
 
   const isDashboardPage = pathname === "/";
   const isLoginPage = pathname === "/login";
@@ -300,9 +298,7 @@ function App() {
   }
 
   function handleAddCashflow() {
-    const taken = new Set(cashflows.map((row) => row.t));
-    let t = 0;
-    while (taken.has(t)) t += 1;
+    const t = nextFreeYear(cashflows);
 
     const sorted = [...cashflows, { id: makeId(), t, amount: 0 }].sort(
       (a, b) => a.t - b.t,
@@ -317,9 +313,7 @@ function App() {
       const source = rows[index];
       if (!source) return rows;
 
-      const taken = new Set(rows.map((row) => row.t));
-      let t = source.t + 1;
-      while (taken.has(t)) t += 1;
+      const t = nextFreeYear(rows, source.t + 1);
 
       return [...rows, { ...source, id: makeId(), t }].sort(
         (a, b) => a.t - b.t,
@@ -442,6 +436,8 @@ function App() {
       setCashflows={setCashflows}
       rate={annualRate}
       compounding={params.compounding}
+      frequency={params.frequency}
+      language={language}
       maxT={Math.max(10, ...cashflows.map((flow) => Number(flow.t) || 0))}
     />
   );

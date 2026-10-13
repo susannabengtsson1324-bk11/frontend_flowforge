@@ -7,6 +7,7 @@ import {
   earFromAPR,
   fmtCurrency,
   fmtPct,
+  toFiniteNumber,
 } from "../lib/finance.js";
 import { ScrollArea } from "./UI/scrollarea.jsx";
 
@@ -49,11 +50,6 @@ const TEXT = {
     placeholder: (n) => `Kassaflöde ${n}`,
     jsonRegion: "Scenariodata som JSON",
   },
-};
-
-const toFiniteNumber = (value, fallback = 0) => {
-  const number = Number(value);
-  return Number.isFinite(number) ? number : fallback;
 };
 
 function getCompoundingPeriods(marketRates) {

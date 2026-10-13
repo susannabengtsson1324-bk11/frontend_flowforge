@@ -4,7 +4,7 @@ import { AlertTriangle, Loader2, Lock } from "lucide-react";
 import { Input } from "../components/UI/input.jsx";
 import { Label } from "../components/UI/label.jsx";
 import AuthLayout from "../components/authlayout.jsx";
-import { MIN_PASSWORD_LENGTH } from "../lib/auth-api.js";
+import { checkNewPassword, MIN_PASSWORD_LENGTH } from "../lib/auth-api.js";
 
 const TEXT = {
   en: {
@@ -69,12 +69,14 @@ export default function ResetPassword({ onResetPassword, language = "en" }) {
     event.preventDefault();
     setError("");
 
-    if (newPassword.length < MIN_PASSWORD_LENGTH) {
+    const problem = checkNewPassword(newPassword, confirmPassword);
+
+    if (problem === "tooShort") {
       setError(t.tooShort(MIN_PASSWORD_LENGTH));
       return;
     }
 
-    if (newPassword !== confirmPassword) {
+    if (problem === "mismatch") {
       setError(t.mismatch);
       return;
     }

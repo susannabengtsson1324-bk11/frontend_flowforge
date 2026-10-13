@@ -1,4 +1,4 @@
-const LOCALES = { en: "en-US", sv: "sv-SE" };
+import { LOCALES } from "./finance.js";
 
 // Returns format(value, digits) for the chosen language and currency.
 // Creating an Intl.NumberFormat is slow, so one is made per number of digits

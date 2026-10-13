@@ -5269,6 +5269,12 @@ legend {
   transform: translate(-50%, 0);
 }
 
+.cft__node-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
 /* No hover on touch devices, so hide the hint there */
 @media (hover: none) {
   .cft__edit-hint {

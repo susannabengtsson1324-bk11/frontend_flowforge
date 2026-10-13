@@ -1,19 +1,18 @@
 import { useState } from "react";
 import { Card, CardContent } from "./UI/card.jsx";
 import { Slider } from "./UI/slider.jsx";
+import { makeCurrencyFormatter } from "../lib/currency-formatter.js";
 
 const TEXT = {
   en: {
     title: "Investment allocation",
     allocated: "Allocated",
     remaining: "Remaining",
-    locale: "en-US",
   },
   sv: {
     title: "Investeringsfördelning",
     allocated: "Allokerat",
     remaining: "Återstår",
-    locale: "sv-SE",
   },
 };
 
@@ -27,12 +26,7 @@ export default function InvestmentAllocation({
 
   const allocated = (initialAmount * (sliderValue[0] || 0)) / 100;
   const remaining = initialAmount - allocated;
-  const formatAmount = (amount) =>
-    new Intl.NumberFormat(text.locale, {
-      style: "currency",
-      currency,
-      maximumFractionDigits: 0,
-    }).format(amount);
+  const formatAmount = makeCurrencyFormatter(language, currency);
 
   return (
     <section aria-label={text.title} className="ia">

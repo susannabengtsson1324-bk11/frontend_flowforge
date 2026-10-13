@@ -1,4 +1,4 @@
-import { calculateNpv } from "./finance.js";
+import { calculateNpv, discountFactor } from "./finance.js";
 
 const HEADERS = {
   en: {
@@ -46,8 +46,7 @@ export function buildCashflowRows(cashflows, rate, language = "en") {
   let running = 0;
   const body = sorted.map((flow) => {
     const amount = Number(flow.amount) || 0;
-    const factor =
-      discountRate > -1 ? (1 + discountRate) ** -(Number(flow.t) || 0) : NaN;
+    const factor = discountFactor(discountRate, flow.t);
     running += amount;
 
     const type =
