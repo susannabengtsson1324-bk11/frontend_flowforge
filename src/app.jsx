@@ -88,7 +88,7 @@ import ResetPassword from "./pages/resetpassword.jsx";
 
 const ValuationMatrix = lazy(() => import("./components/valuationmatrix.jsx"));
 const LoanWorkbench = lazy(() => import("./components/loanworkbench.jsx"));
-const LoanSpotlight = lazy(() => import("./components/loanspotlight.jsx"));
+const LoanSpotlight = lazy(() => import("./components/loan-spotlight.jsx"));
 const CapitalStudio = lazy(() => import("./components/capitalstudio.jsx"));
 
 const HERO_SCENARIO = {

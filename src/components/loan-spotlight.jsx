@@ -11,7 +11,7 @@ import {
 // NOTE: these two files must be renamed to lowercase with hyphens:
 //   loanMath.js          -> loan-math.js
 //   loanSpotlightData.js -> loan-spotlight-data.js
-import { makeCurrencyFormatter } from "../lib/loan-math.js";
+import { makeCurrencyFormatter } from "../lib/currency-formatter.js";
 import { loanText } from "../lib/loan-presets.js";
 import { LOAN_SCENARIOS, scenarioName } from "../lib/loan-spotlight-data.js";
 import { ToggleGroup, ToggleGroupItem } from "./UI/togglegroup.jsx";
