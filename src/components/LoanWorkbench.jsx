@@ -74,18 +74,22 @@ const TEXT = {
 // Stat tile. Rendered as a term/description pair, so it must sit inside a <dl>.
 function Stat({ label, value, tone = "in" }) {
   return (
-    <div className="lw__stat">
-      <dt className="lw__label">{label}</dt>
-      <dd className={`lw__value lw__value--${tone}`}>{value}</dd>
+    <div className="loan-workbench__stat">
+      <dt className="loan-workbench__label">{label}</dt>
+      <dd className={`loan-workbench__value loan-workbench__value--${tone}`}>
+        {value}
+      </dd>
     </div>
   );
 }
 
 function Field({ label, value, tone }) {
   return (
-    <div className="lw__field">
-      <dt className="lw__label">{label}</dt>
-      <dd className={`lw__text ${tone ? `lw__value--${tone}` : ""}`}>
+    <div className="loan-workbench__field">
+      <dt className="loan-workbench__label">{label}</dt>
+      <dd
+        className={`loan-workbench__text ${tone ? `loan-workbench__value--${tone}` : ""}`}
+      >
         {value}
       </dd>
     </div>
@@ -113,9 +117,9 @@ export default function LoanWorkbench({
 
   if (!loan) {
     return (
-      <section className="lw" aria-label={text.title}>
-        <div className="lw__card">
-          <p className="lw__note">{text.empty}</p>
+      <section className="loan-workbench" aria-label={text.title}>
+        <div className="loan-workbench__card">
+          <p className="loan-workbench__note">{text.empty}</p>
         </div>
       </section>
     );
@@ -163,15 +167,15 @@ export default function LoanWorkbench({
     : 0;
 
   return (
-    <section className="lw" aria-labelledby={titleId}>
-      <header className="lw__bar">
-        <span className="lw__pipe" aria-hidden="true" />
-        <h2 id={titleId} className="lw__title">
+    <section className="loan-workbench" aria-labelledby={titleId}>
+      <header className="loan-workbench__bar">
+        <span className="loan-workbench__pipe" aria-hidden="true" />
+        <h2 id={titleId} className="loan-workbench__title">
           {text.title}
         </h2>
 
         <div
-          className="lw__scenarios"
+          className="loan-workbench__scenarios"
           role="group"
           aria-label={text.selectLoan}
         >
@@ -181,7 +185,7 @@ export default function LoanWorkbench({
               type="button"
               aria-pressed={loan.id === scenario.id}
               onClick={() => setLoan(scenario)}
-              className="lw__button"
+              className="loan-workbench__button"
             >
               {loanText(scenario, language).name}
             </button>
@@ -189,7 +193,7 @@ export default function LoanWorkbench({
         </div>
       </header>
 
-      <dl className="lw__stats">
+      <dl className="loan-workbench__stats">
         <Stat
           label={text.annualPayment}
           value={fmtCurrency(annual, 0)}
@@ -208,10 +212,10 @@ export default function LoanWorkbench({
         />
       </dl>
 
-      <div className="lw__grid">
-        <section className="lw__card">
-          <h3 className="lw__card-title">{text.purchaseCard}</h3>
-          <dl className="lw__list">
+      <div className="loan-workbench__grid">
+        <section className="loan-workbench__card">
+          <h3 className="loan-workbench__card-title">{text.purchaseCard}</h3>
+          <dl className="loan-workbench__list">
             <Field label={text.purchase} value={copy.purchase} />
             <Field label={text.use} value={copy.use} />
             <Field
@@ -232,9 +236,9 @@ export default function LoanWorkbench({
           </dl>
         </section>
 
-        <section className="lw__card">
-          <h3 className="lw__card-title">{text.spendingCard}</h3>
-          <dl className="lw__list">
+        <section className="loan-workbench__card">
+          <h3 className="loan-workbench__card-title">{text.spendingCard}</h3>
+          <dl className="loan-workbench__list">
             <Field
               label={text.monthlyIncome}
               value={fmtCurrency(monthlyIncome, 0)}
@@ -258,14 +262,16 @@ export default function LoanWorkbench({
           </dl>
         </section>
 
-        <section className="lw__card">
-          <h3 className="lw__card-title">{text.comfortCard}</h3>
-          <div className={`lw__big lw__value--${bandTone}`}>
+        <section className="loan-workbench__card">
+          <h3 className="loan-workbench__card-title">{text.comfortCard}</h3>
+          <div
+            className={`loan-workbench__big loan-workbench__value--${bandTone}`}
+          >
             {comfort.band} · {fmtPct(comfort.ratio, 3)}
           </div>
 
           <Meter
-            className="lw__meter"
+            className="loan-workbench__meter"
             aria-label={text.comfortMeter}
             value={comfortPercent}
             min={0}
@@ -276,13 +282,13 @@ export default function LoanWorkbench({
             title={text.comfortTitle(comfortPercent.toFixed(1), comfort.band)}
           />
 
-          <p className="lw__note">{text.comfortLegend}</p>
+          <p className="loan-workbench__note">{text.comfortLegend}</p>
 
-          <div className="lw__risk">
-            <div className="lw__label">{text.risk}</div>
-            <div className="lw__risk-row">
+          <div className="loan-workbench__risk">
+            <div className="loan-workbench__label">{text.risk}</div>
+            <div className="loan-workbench__risk-row">
               <Meter
-                className="lw__meter lw__meter--grow"
+                className="loan-workbench__meter loan-workbench__meter--grow"
                 aria-label={text.risk}
                 value={riskWidth}
                 min={0}
@@ -291,11 +297,11 @@ export default function LoanWorkbench({
                 high={66}
                 optimum={0}
               />
-              <span className="lw__value lw__value--out">
+              <span className="loan-workbench__value loan-workbench__value--out">
                 {fmtPct(risk, 1)}
               </span>
             </div>
-            <p className="lw__note">{copy.riskNote}</p>
+            <p className="loan-workbench__note">{copy.riskNote}</p>
           </div>
         </section>
       </div>

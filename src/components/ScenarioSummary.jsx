@@ -56,9 +56,13 @@ const LABELS = {
 
 function Stat({ label, value, tone = "neutral" }) {
   return (
-    <div className="ss__stat">
-      <dt className="ss__label">{label}</dt>
-      <dd className={`ss__value ss__value--${tone}`}>{value}</dd>
+    <div className="scenario-summary__stat">
+      <dt className="scenario-summary__label">{label}</dt>
+      <dd
+        className={`scenario-summary__value scenario-summary__value--${tone}`}
+      >
+        {value}
+      </dd>
     </div>
   );
 }
@@ -107,7 +111,7 @@ export default function ScenarioSummary({
         id={id}
         value={section}
         onValueChange={onSectionChange}
-        className="ss"
+        className="scenario-summary"
       >
         <TabsList aria-label={text.nav}>
           {sections.map(({ value, label }) => (
@@ -121,9 +125,9 @@ export default function ScenarioSummary({
           ))}
         </TabsList>
 
-        <TabsContent value="overview" className="ss__panel">
-          <p className="ss__intro">{text.overviewIntro}</p>
-          <dl className="ss__stats">
+        <TabsContent value="overview" className="scenario-summary__panel">
+          <p className="scenario-summary__intro">{text.overviewIntro}</p>
+          <dl className="scenario-summary__stats">
             <Stat label={text.npv} value={fmtCurrency(npv)} tone={tone(npv)} />
             <Stat label={text.net} value={fmtCurrency(net)} tone={tone(net)} />
             {loan && (
@@ -136,8 +140,8 @@ export default function ScenarioSummary({
           </dl>
         </TabsContent>
 
-        <TabsContent value="cash-flow" className="ss__panel">
-          <dl className="ss__stats">
+        <TabsContent value="cash-flow" className="scenario-summary__panel">
+          <dl className="scenario-summary__stats">
             <Stat
               label={text.entries}
               value={String(cashflows.length)}
@@ -154,7 +158,7 @@ export default function ScenarioSummary({
           </dl>
           <button
             type="button"
-            className="ss__link"
+            className="scenario-summary__link"
             onClick={() => onOpenWorkspace?.("valuation")}
           >
             {text.openValuation}
@@ -162,9 +166,9 @@ export default function ScenarioSummary({
           </button>
         </TabsContent>
 
-        <TabsContent value="loan" className="ss__panel">
+        <TabsContent value="loan" className="scenario-summary__panel">
           {loan ? (
-            <dl className="ss__stats">
+            <dl className="scenario-summary__stats">
               <Stat
                 label={text.principal}
                 value={fmtCurrency(loan.principal)}
@@ -189,7 +193,7 @@ export default function ScenarioSummary({
           ) : null}
           <button
             type="button"
-            className="ss__link"
+            className="scenario-summary__link"
             onClick={() => onOpenWorkspace?.("loan")}
           >
             {text.openLoan}

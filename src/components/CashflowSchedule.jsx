@@ -86,7 +86,7 @@ const LABELS = {
 };
 
 function amountClass(amount) {
-  return amount < 0 ? "cf-amount--out" : "cf-amount--in";
+  return amount < 0 ? "cash-flow-amount--out" : "cash-flow-amount--in";
 }
 
 export default function CashflowSchedule({
@@ -125,24 +125,28 @@ export default function CashflowSchedule({
   return (
     <section
       aria-labelledby={headingId}
-      className="my-6 w-full min-w-0 cf-schedule"
+      className="my-6 w-full min-w-0 cash-flow-schedule"
     >
-      <header className="cf-schedule__header">
-        <span className="cf-schedule__pipe" aria-hidden="true" />
+      <header className="cash-flow-schedule__header">
+        <span className="cash-flow-schedule__pipe" aria-hidden="true" />
         <div>
-          <h2 id={headingId} className="cf-heading">
+          <h2 id={headingId} className="cash-flow-heading">
             {text.title}
           </h2>
-          <p className="cf-schedule__description">{text.description}</p>
+          <p className="cash-flow-schedule__description">{text.description}</p>
         </div>
-        <button type="button" className="cf-schedule__add" onClick={onAdd}>
+        <button
+          type="button"
+          className="cash-flow-schedule__add"
+          onClick={onAdd}
+        >
           <Plus size={14} aria-hidden="true" />
           {text.add}
         </button>
       </header>
 
-      <div className="cf-schedule__table-wrap">
-        <Table className="cf-table" layout="fixed" collapse="separate">
+      <div className="cash-flow-schedule__table-wrap">
+        <Table className="cash-flow-table" layout="fixed" collapse="separate">
           <TableCaption>{text.caption}</TableCaption>
           <TableHeader>
             <TableRow>
@@ -157,13 +161,13 @@ export default function CashflowSchedule({
             {rows.map((row) => (
               <ContextMenu key={row.id}>
                 <ContextMenuTrigger asChild>
-                  <TableRow className="cf-row">
+                  <TableRow className="cash-flow-row">
                     <TableCell>{row.t}</TableCell>
                     <TableCell>{typeLabel(row)}</TableCell>
                     <TableCell
                       className={`table__right ${amountClass(row.amount)}`}
                     >
-                      <span className="cf-sr">
+                      <span className="cash-flow-sr">
                         {row.amount < 0 ? text.negative : text.positive}{" "}
                       </span>
                       {fmtCurrency(row.amount, 0)}
@@ -174,10 +178,10 @@ export default function CashflowSchedule({
                       {fmtCurrency(row.cumulative, 0)}
                     </TableCell>
                     <TableCell className="table__right">
-                      <div className="cf-actions">
+                      <div className="cash-flow-actions">
                         <button
                           type="button"
-                          className="cf-actions__button"
+                          className="cash-flow-actions__button"
                           aria-label={`${text.edit}: ${text.rowLabel(row.t)}`}
                           title={text.edit}
                           onClick={() => onEdit?.(row.index)}
@@ -186,7 +190,7 @@ export default function CashflowSchedule({
                         </button>
                         <button
                           type="button"
-                          className="cf-actions__button"
+                          className="cash-flow-actions__button"
                           aria-label={`${text.duplicate}: ${text.rowLabel(row.t)}`}
                           title={text.duplicate}
                           onClick={() => onDuplicate?.(row.index)}
@@ -195,7 +199,7 @@ export default function CashflowSchedule({
                         </button>
                         <button
                           type="button"
-                          className="cf-actions__button cf-actions__button--danger"
+                          className="cash-flow-actions__button cash-flow-actions__button--danger"
                           aria-label={`${text.remove}: ${text.rowLabel(row.t)}`}
                           title={text.remove}
                           disabled={cashflows.length <= 1}

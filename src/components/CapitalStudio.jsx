@@ -18,16 +18,16 @@ export default function CapitalStudio({ rate, amount, language = "en" }) {
   const text = TEXT[language] ?? TEXT.en;
 
   return (
-    <section className="cs" aria-labelledby="capital-studio-title">
-      <header className="cs__bar">
-        <span className="cs__pipe" aria-hidden="true" />
-        <h2 id="capital-studio-title" className="cs__title">
+    <section className="capital-studio" aria-labelledby="capital-studio-title">
+      <header className="capital-studio__bar">
+        <span className="capital-studio__pipe" aria-hidden="true" />
+        <h2 id="capital-studio-title" className="capital-studio__title">
           {text.title}
         </h2>
-        <span className="cs__hint">— {text.hint}</span>
+        <span className="capital-studio__hint">— {text.hint}</span>
       </header>
 
-      <div className="cs__grid">
+      <div className="capital-studio__grid">
         <FutureValueCard
           defaultAmount={amount}
           defaultRate={rate}

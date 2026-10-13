@@ -68,19 +68,19 @@ export default function PresentValueCompareCard({
   }
 
   return (
-    <article className="cs__card" aria-labelledby={titleId}>
-      <header className="cs__header">
-        <span className="cs__pipe" aria-hidden="true" />
-        <h3 id={titleId} className="cs__title">
+    <article className="capital-studio__card" aria-labelledby={titleId}>
+      <header className="capital-studio__header">
+        <span className="capital-studio__pipe" aria-hidden="true" />
+        <h3 id={titleId} className="capital-studio__title">
           {t.title}
         </h3>
       </header>
 
-      <div className="cs__body">
-        <fieldset className="cs__fieldset">
+      <div className="capital-studio__body">
+        <fieldset className="capital-studio__fieldset">
           <legend className="sr-only">{t.inputs}</legend>
 
-          <div className="cs__inputs">
+          <div className="capital-studio__inputs">
             <Field
               id="today-later-amount"
               label={t.amountX}
@@ -113,16 +113,16 @@ export default function PresentValueCompareCard({
 
         {/* No aria-live here: the results change on every keystroke and
             would be announced over and over. */}
-        <dl className="cs__results">
-          <div className="cs__row">
-            <dt className="cs__label">{t.grows(years)}</dt>
-            <dd className="cs__value cs__value--neutral">
+        <dl className="capital-studio__results">
+          <div className="capital-studio__row">
+            <dt className="capital-studio__label">{t.grows(years)}</dt>
+            <dd className="capital-studio__value capital-studio__value--neutral">
               {fmtCurrency(fvToday)}
             </dd>
           </div>
 
-          <div className="cs__row">
-            <dt className="cs__label">
+          <div className="capital-studio__row">
+            <dt className="capital-studio__label">
               <Term
                 label={t.worth(years)}
                 name={t.termName}
@@ -130,21 +130,27 @@ export default function PresentValueCompareCard({
                 hint={t.hint}
               />
             </dt>
-            <dd className="cs__value cs__value--neutral">
+            <dd className="capital-studio__value capital-studio__value--neutral">
               {fmtCurrency(pvLater)}
             </dd>
           </div>
 
-          <div className="cs__row">
-            <dt className="cs__label">{t.difference}</dt>
-            <dd className={`cs__value cs__value--${tone}`}>
+          <div className="capital-studio__row">
+            <dt className="capital-studio__label">{t.difference}</dt>
+            <dd
+              className={`capital-studio__value capital-studio__value--${tone}`}
+            >
               {fmtCurrency(difference)}
             </dd>
           </div>
 
-          <div className="cs__row">
-            <dt className="cs__label">{t.better}</dt>
-            <dd className={`cs__value cs__value--${tone}`}>{verdict}</dd>
+          <div className="capital-studio__row">
+            <dt className="capital-studio__label">{t.better}</dt>
+            <dd
+              className={`capital-studio__value capital-studio__value--${tone}`}
+            >
+              {verdict}
+            </dd>
           </div>
         </dl>
       </div>

@@ -68,42 +68,46 @@ function Row({ label, value, formula, reason, positive = true, text }) {
   const sign = positive ? "▲" : "▼";
 
   return (
-    <div className="vm__row">
+    <div className="valuation-matrix__row">
       <button
         type="button"
         aria-expanded={open}
         aria-controls={detailsId}
         onClick={() => setOpen((current) => !current)}
-        className={`vm__button ${open ? "vm__button--open" : ""}`}
+        className={`valuation-matrix__button ${open ? "valuation-matrix__button--open" : ""}`}
       >
         <ChevronRight
           aria-hidden="true"
-          className={`vm__chevron ${open ? "vm__chevron--open" : ""}`}
+          className={`valuation-matrix__chevron ${open ? "valuation-matrix__chevron--open" : ""}`}
         />
-        <span className="vm__label">{label}</span>
+        <span className="valuation-matrix__label">{label}</span>
         {available ? (
           <span
-            className={`vm__value ${
-              positive ? "vm__value--in" : "vm__value--out"
+            className={`valuation-matrix__value ${
+              positive
+                ? "valuation-matrix__value--in"
+                : "valuation-matrix__value--out"
             }`}
           >
-            <span aria-hidden="true" className="vm__sign">
+            <span aria-hidden="true" className="valuation-matrix__sign">
               {sign}
             </span>
-            <span className="vm__sr">
+            <span className="valuation-matrix__sr">
               {positive ? text.positive : text.negative}{" "}
             </span>
             {value}
           </span>
         ) : (
-          <span className="vm__value vm__value--na">{text.na}</span>
+          <span className="valuation-matrix__value valuation-matrix__value--na">
+            {text.na}
+          </span>
         )}
       </button>
 
       {/* Always rendered, so aria-controls points at an element that exists. */}
-      <div id={detailsId} className="vm__details" hidden={!open}>
-        {formula && <p className="vm__formula">{formula}</p>}
-        {reason && <p className="vm__reason">{reason}</p>}
+      <div id={detailsId} className="valuation-matrix__details" hidden={!open}>
+        {formula && <p className="valuation-matrix__formula">{formula}</p>}
+        {reason && <p className="valuation-matrix__reason">{reason}</p>}
       </div>
     </div>
   );
@@ -143,15 +147,15 @@ export default function ValuationMatrix({
   const periodsReason = periods > 0 ? "" : text.needsPeriods;
 
   return (
-    <section className="vm" aria-labelledby={titleId}>
-      <header className="vm__header">
-        <span className="vm__pipe" aria-hidden="true" />
-        <h2 id={titleId} className="vm__title">
+    <section className="valuation-matrix" aria-labelledby={titleId}>
+      <header className="valuation-matrix__header">
+        <span className="valuation-matrix__pipe" aria-hidden="true" />
+        <h2 id={titleId} className="valuation-matrix__title">
           {text.title}
         </h2>
       </header>
 
-      <div className="vm__body">
+      <div className="valuation-matrix__body">
         <Row
           text={text}
           label={text.npv}

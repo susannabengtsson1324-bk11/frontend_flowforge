@@ -96,16 +96,16 @@ export default function LoanBalanceCurve({
       : text.noData;
 
   return (
-    <section className="lb" aria-labelledby={titleId}>
-      <header className="lb__header">
-        <span className="lb__pipe" aria-hidden="true" />
-        <h3 id={titleId} className="lb__title">
+    <section className="loan-builder" aria-labelledby={titleId}>
+      <header className="loan-builder__header">
+        <span className="loan-builder__pipe" aria-hidden="true" />
+        <h3 id={titleId} className="loan-builder__title">
           {text.title}
         </h3>
-        <span className="lb__subtitle">{text.subtitle}</span>
+        <span className="loan-builder__subtitle">{text.subtitle}</span>
       </header>
 
-      <div className="lb__body">
+      <div className="loan-builder__body">
         {/* The SVG has no text alternative of its own, so the chart is exposed
             as one image with a written summary. */}
         <div className="flowforge-chart" role="img" aria-label={summary}>

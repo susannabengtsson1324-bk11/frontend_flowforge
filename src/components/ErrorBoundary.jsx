@@ -16,14 +16,14 @@ export default class ErrorBoundary extends React.Component {
     if (!this.state.failed) return this.props.children;
 
     return (
-      <main className="eb">
-        <h1 className="eb__title">Something went wrong</h1>
-        <p className="eb__text" role="alert">
+      <main className="error-boundary">
+        <h1 className="error-boundary__title">Something went wrong</h1>
+        <p className="error-boundary__text" role="alert">
           An unexpected error stopped the page from loading.
         </p>
         <button
           type="button"
-          className="eb__button"
+          className="error-boundary__button"
           onClick={() => window.location.reload()}
         >
           Reload page

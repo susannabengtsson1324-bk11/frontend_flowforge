@@ -31,8 +31,8 @@ export function Field({
   };
 
   return (
-    <label htmlFor={id} className="cs__field">
-      <span className="cs__label">{label}</span>
+    <label htmlFor={id} className="capital-studio__field">
+      <span className="capital-studio__label">{label}</span>
 
       <input
         id={id}
@@ -59,7 +59,7 @@ export function Field({
           }
           setDraft(null);
         }}
-        className="cs__input"
+        className="capital-studio__input"
       />
     </label>
   );
@@ -93,7 +93,7 @@ export function Term({ label, hint, name, language = "en" }) {
           <button
             type="button"
             aria-label={text.ask(termName)}
-            className="cs__term"
+            className="capital-studio__term"
           >
             ?
           </button>

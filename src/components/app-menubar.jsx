@@ -76,14 +76,14 @@ export default function AppMenubar({
   }
 
   return (
-    <nav className="sb__menubar-row" aria-label={text.nav}>
+    <nav className="sidebar__menubar-row" aria-label={text.nav}>
       <Menubar
         aria-label={text.menubar}
-        className="sb__menubar sb__menubar--top"
+        className="sidebar__menubar sidebar__menubar--top"
       >
         <MenubarMenu>
           <MenubarTrigger>{text.file}</MenubarTrigger>
-          <MenubarContent className="sb__menu-content">
+          <MenubarContent className="sidebar__menu-content">
             <MenubarLabel>{text.scenario}</MenubarLabel>
             <MenubarItem onSelect={onNewScenario}>
               {text.newScenario}
@@ -94,7 +94,7 @@ export default function AppMenubar({
             <MenubarSeparator />
             <MenubarSub>
               <MenubarSubTrigger>{text.export}</MenubarSubTrigger>
-              <MenubarSubContent className="sb__menu-content">
+              <MenubarSubContent className="sidebar__menu-content">
                 <MenubarItem onSelect={onExportCsv}>CSV</MenubarItem>
                 <MenubarItem onSelect={onExportJson}>JSON</MenubarItem>
               </MenubarSubContent>
@@ -104,7 +104,7 @@ export default function AppMenubar({
 
         <MenubarMenu>
           <MenubarTrigger>{text.view}</MenubarTrigger>
-          <MenubarContent className="sb__menu-content">
+          <MenubarContent className="sidebar__menu-content">
             <MenubarCheckboxItem
               checked={showGrid}
               onCheckedChange={onShowGridChange}

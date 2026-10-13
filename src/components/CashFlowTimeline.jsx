@@ -139,32 +139,32 @@ export default function CashFlowTimeline({
   }
 
   return (
-    <section className="cft" aria-labelledby={titleId}>
-      <header className="cft__header">
-        <div className="cft__axis" aria-hidden="true" />
-        <h2 id={titleId} className="cft__title">
+    <section className="cash-flow-timeline" aria-labelledby={titleId}>
+      <header className="cash-flow-timeline__header">
+        <div className="cash-flow-timeline__axis" aria-hidden="true" />
+        <h2 id={titleId} className="cash-flow-timeline__title">
           {text.title}
         </h2>
-        <p className="cft__subtitle">
+        <p className="cash-flow-timeline__subtitle">
           {text.hint} {(rate * 100).toFixed(2)}%
         </p>
       </header>
 
-      <div className="cft__body">
-        <div ref={trackRef} className="cft__track">
-          <div className="cft__axis" />
+      <div className="cash-flow-timeline__body">
+        <div ref={trackRef} className="cash-flow-timeline__track">
+          <div className="cash-flow-timeline__axis" />
 
           {Array.from(
             { length: Math.min(Math.ceil(maxTime) + 1, 21) },
             (_, index) => (
               <div
                 key={index}
-                className="cft__tick"
+                className="cash-flow-timeline__tick"
                 aria-hidden="true"
                 style={{ left: percentOf(index) }}
               >
-                <div className="cft__tick-line" />
-                <span className="cft__tick-label">t{index}</span>
+                <div className="cash-flow-timeline__tick-line" />
+                <span className="cash-flow-timeline__tick-label">t{index}</span>
               </div>
             ),
           )}
@@ -199,28 +199,37 @@ export default function CashFlowTimeline({
                         openEditor(index);
                       }
                     }}
-                    className="cft__node"
+                    className="cash-flow-timeline__node"
                     style={{ left: percentOf(cashflow.t) }}
                   >
-                    <div className="cft__node-body">
+                    <div className="cash-flow-timeline__node-body">
                       <div
-                        className={`cft__diamond ${
-                          isOutflow ? "cft__diamond--out" : "cft__diamond--in"
+                        className={`cash-flow-timeline__diamond ${
+                          isOutflow
+                            ? "cash-flow-timeline__diamond--out"
+                            : "cash-flow-timeline__diamond--in"
                         }`}
                       />
 
                       <div
-                        className={`cft__amount ${
-                          isOutflow ? "cft__amount--out" : "cft__amount--in"
+                        className={`cash-flow-timeline__amount ${
+                          isOutflow
+                            ? "cash-flow-timeline__amount--out"
+                            : "cash-flow-timeline__amount--in"
                         }`}
                       >
                         {fmtCurrency(cashflow.amount)}
                       </div>
 
-                      <div className="cft__pv">PV {fmtCurrency(pv)}</div>
+                      <div className="cash-flow-timeline__pv">
+                        PV {fmtCurrency(pv)}
+                      </div>
 
                       {setCashflows && (
-                        <span className="cft__edit-hint" aria-hidden="true">
+                        <span
+                          className="cash-flow-timeline__edit-hint"
+                          aria-hidden="true"
+                        >
                           {text.clickToEdit}
                         </span>
                       )}
@@ -232,13 +241,15 @@ export default function CashFlowTimeline({
                   align="center"
                   side="bottom"
                   collisionPadding={8}
-                  className="cf-edit"
+                  className="cash-flow-edit"
                 >
-                  <form onSubmit={handleSave} className="cf-edit__form">
-                    <div className="cf-edit__field">
-                      <Label htmlFor={`cf-t-${index}`}>{text.time}</Label>
+                  <form onSubmit={handleSave} className="cash-flow-edit__form">
+                    <div className="cash-flow-edit__field">
+                      <Label htmlFor={`cash-flow-t-${index}`}>
+                        {text.time}
+                      </Label>
                       <Input
-                        id={`cf-t-${index}`}
+                        id={`cash-flow-t-${index}`}
                         type="number"
                         min="0"
                         step="any"
@@ -249,12 +260,12 @@ export default function CashFlowTimeline({
                       />
                     </div>
 
-                    <div className="cf-edit__field">
-                      <Label htmlFor={`cf-amount-${index}`}>
+                    <div className="cash-flow-edit__field">
+                      <Label htmlFor={`cash-flow-amount-${index}`}>
                         {text.amount}
                       </Label>
                       <Input
-                        id={`cf-amount-${index}`}
+                        id={`cash-flow-amount-${index}`}
                         type="number"
                         step="any"
                         value={draft.amount}
@@ -265,12 +276,12 @@ export default function CashFlowTimeline({
                     </div>
 
                     {formError && (
-                      <p className="cf-edit__error" role="alert">
+                      <p className="cash-flow-edit__error" role="alert">
                         {formError}
                       </p>
                     )}
 
-                    <div className="cf-edit__actions">
+                    <div className="cash-flow-edit__actions">
                       <Button
                         type="button"
                         variant="outline"
@@ -288,18 +299,26 @@ export default function CashFlowTimeline({
         </div>
       </div>
 
-      <footer className="cft__footer">
-        <div className="cft__legend">
-          <span className="cft__legend-item">
-            <span className="cft__swatch cft__swatch--in" aria-hidden="true" />
+      <footer className="cash-flow-timeline__footer">
+        <div className="cash-flow-timeline__legend">
+          <span className="cash-flow-timeline__legend-item">
+            <span
+              className="cash-flow-timeline__swatch cash-flow-timeline__swatch--in"
+              aria-hidden="true"
+            />
             {text.inflow}
           </span>
-          <span className="cft__legend-item">
-            <span className="cft__swatch cft__swatch--out" aria-hidden="true" />
+          <span className="cash-flow-timeline__legend-item">
+            <span
+              className="cash-flow-timeline__swatch cash-flow-timeline__swatch--out"
+              aria-hidden="true"
+            />
             {text.outflow}
           </span>
         </div>
-        <span className="cft__range">t₀ → t_{Math.ceil(maxTime)}</span>
+        <span className="cash-flow-timeline__range">
+          t₀ → t_{Math.ceil(maxTime)}
+        </span>
       </footer>
     </section>
   );

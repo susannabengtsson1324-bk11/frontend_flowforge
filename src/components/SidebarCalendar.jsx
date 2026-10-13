@@ -118,23 +118,23 @@ function SidebarCalendar({
   };
 
   return (
-    <div className="sb-cal" role="group" aria-label={text.group}>
-      <div className="sb-cal__header">
+    <div className="sidebar-calendar" role="group" aria-label={text.group}>
+      <div className="sidebar-calendar__header">
         <button
           type="button"
-          className="sb-cal__nav"
+          className="sidebar-calendar__nav"
           aria-label={text.previous}
           onClick={() => changeMonth(-1)}
         >
           <span aria-hidden="true">‹</span>
         </button>
         {/* Announced politely when the month changes. */}
-        <span className="sb-cal__title" aria-live="polite">
+        <span className="sidebar-calendar__title" aria-live="polite">
           {monthLabel}
         </span>
         <button
           type="button"
-          className="sb-cal__nav"
+          className="sidebar-calendar__nav"
           aria-label={text.next}
           onClick={() => changeMonth(1)}
         >
@@ -142,9 +142,9 @@ function SidebarCalendar({
         </button>
       </div>
 
-      <div className="sb-cal__grid">
+      <div className="sidebar-calendar__grid">
         {weekdays.map((weekday) => (
-          <span key={weekday.long} className="sb-cal__weekday">
+          <span key={weekday.long} className="sidebar-calendar__weekday">
             {/* abbr + title gives the full name; aria-label on abbr is not needed. */}
             <abbr title={weekday.long}>{weekday.short}</abbr>
           </span>
@@ -161,10 +161,10 @@ function SidebarCalendar({
             <button
               key={dayKey(day)}
               type="button"
-              className={`sb-cal__day${selected ? " sb-cal__day--selected" : ""}${
-                inRange ? " sb-cal__day--range" : ""
-              }${isSameDay(day, located) ? " sb-cal__day--located" : ""}${
-                isSameDay(day, today) ? " sb-cal__day--today" : ""
+              className={`sidebar-calendar__day${selected ? " sidebar-calendar__day--selected" : ""}${
+                inRange ? " sidebar-calendar__day--range" : ""
+              }${isSameDay(day, located) ? " sidebar-calendar__day--located" : ""}${
+                isSameDay(day, today) ? " sidebar-calendar__day--today" : ""
               }`}
               aria-pressed={selected || Boolean(inRange)}
               aria-current={isSameDay(day, today) ? "date" : undefined}
@@ -178,14 +178,14 @@ function SidebarCalendar({
       </div>
 
       {range.start && (
-        <div className="sb-cal__footer">
-          <p className="sb-cal__summary">
+        <div className="sidebar-calendar__footer">
+          <p className="sidebar-calendar__summary">
             {range.start.toLocaleDateString(locale)}
             {range.end ? ` – ${range.end.toLocaleDateString(locale)}` : ""}
           </p>
           <button
             type="button"
-            className="sb-cal__clear"
+            className="sidebar-calendar__clear"
             onClick={() => onChange?.({ start: null, end: null })}
           >
             {text.clear}

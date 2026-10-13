@@ -77,20 +77,20 @@ export default function WithdrawalCostCard({
   const lostPerYear = years > 0 ? lostFV / years : 0;
 
   return (
-    <article className="cs__card" aria-labelledby={titleId}>
-      <header className="cs__header">
-        <span className="cs__pipe" aria-hidden="true" />
-        <h3 id={titleId} className="cs__title">
+    <article className="capital-studio__card" aria-labelledby={titleId}>
+      <header className="capital-studio__header">
+        <span className="capital-studio__pipe" aria-hidden="true" />
+        <h3 id={titleId} className="capital-studio__title">
           {text.title}
         </h3>
       </header>
 
-      <div className="cs__body">
+      <div className="capital-studio__body">
         <form onSubmit={(event) => event.preventDefault()}>
-          <fieldset className="cs__fieldset">
+          <fieldset className="capital-studio__fieldset">
             <legend className="sr-only">{text.inputs}</legend>
 
-            <div className="cs__inputs">
+            <div className="capital-studio__inputs">
               <Field
                 id="withdrawal-amount"
                 label={text.amount}
@@ -122,9 +122,9 @@ export default function WithdrawalCostCard({
         </form>
 
         {/* No aria-live: the results change on every keystroke. */}
-        <dl className="cs__results">
-          <div className="cs__row">
-            <dt className="cs__label">
+        <dl className="capital-studio__results">
+          <div className="capital-studio__row">
+            <dt className="capital-studio__label">
               <Term
                 label={text.keep}
                 name={text.keepName}
@@ -132,23 +132,27 @@ export default function WithdrawalCostCard({
                 hint={text.keepHint}
               />
             </dt>
-            <dd className="cs__value cs__value--neutral">
+            <dd className="capital-studio__value capital-studio__value--neutral">
               {fmtCurrency(keepToday)}
             </dd>
           </div>
 
-          <div className="cs__row">
-            <dt className="cs__label">{text.taxPaid}</dt>
-            <dd className="cs__value cs__value--out">{fmtCurrency(taxPaid)}</dd>
+          <div className="capital-studio__row">
+            <dt className="capital-studio__label">{text.taxPaid}</dt>
+            <dd className="capital-studio__value capital-studio__value--out">
+              {fmtCurrency(taxPaid)}
+            </dd>
           </div>
 
-          <div className="cs__row">
-            <dt className="cs__label">{text.compound}</dt>
-            <dd className="cs__value cs__value--in">{fmtCurrency(fvLeft)}</dd>
+          <div className="capital-studio__row">
+            <dt className="capital-studio__label">{text.compound}</dt>
+            <dd className="capital-studio__value capital-studio__value--in">
+              {fmtCurrency(fvLeft)}
+            </dd>
           </div>
 
-          <div className="cs__row">
-            <dt className="cs__label">
+          <div className="capital-studio__row">
+            <dt className="capital-studio__label">
               <Term
                 label={text.growth(years)}
                 name={text.growthName}
@@ -156,18 +160,20 @@ export default function WithdrawalCostCard({
                 hint={text.growthHint}
               />
             </dt>
-            <dd className="cs__value cs__value--out">{fmtCurrency(lostFV)}</dd>
+            <dd className="capital-studio__value capital-studio__value--out">
+              {fmtCurrency(lostFV)}
+            </dd>
           </div>
 
-          <div className="cs__row">
-            <dt className="cs__label">{text.perYear}</dt>
-            <dd className="cs__value cs__value--neutral">
+          <div className="capital-studio__row">
+            <dt className="capital-studio__label">{text.perYear}</dt>
+            <dd className="capital-studio__value capital-studio__value--neutral">
               {fmtCurrency(lostPerYear)}
             </dd>
           </div>
 
-          <div className="cs__row">
-            <dt className="cs__label">
+          <div className="capital-studio__row">
+            <dt className="capital-studio__label">
               <Term
                 label={text.total}
                 name={text.totalName}
@@ -175,20 +181,20 @@ export default function WithdrawalCostCard({
                 hint={text.totalHint}
               />
             </dt>
-            <dd className="cs__value cs__value--out">
+            <dd className="capital-studio__value capital-studio__value--out">
               {fmtCurrency(totalCost)}
             </dd>
           </div>
 
-          <div className="cs__row">
-            <dt className="cs__label">{text.share}</dt>
-            <dd className="cs__value cs__value--neutral">
+          <div className="capital-studio__row">
+            <dt className="capital-studio__label">{text.share}</dt>
+            <dd className="capital-studio__value capital-studio__value--neutral">
               {fmtPct(lostShare, 1)}
             </dd>
           </div>
         </dl>
 
-        <p className="cs__note">{text.note}</p>
+        <p className="capital-studio__note">{text.note}</p>
       </div>
     </article>
   );

@@ -121,21 +121,21 @@ export default function AppSidebar({
 
   return (
     <>
-      <SidebarHeader className="sb__header">
+      <SidebarHeader className="sidebar__header">
         <Tooltip>
           <TooltipTrigger asChild>
             <button
               type="button"
               aria-label={text.scrollTop}
               onClick={scrollToTop}
-              className="sb__logo-button"
+              className="sidebar__logo-button"
             >
               <Image
                 src={FlowForgeWordmark}
                 alt={text.wordmarkAlt}
                 width={240}
                 height={40}
-                className="sb__logo"
+                className="sidebar__logo"
               />
             </button>
           </TooltipTrigger>
@@ -143,14 +143,14 @@ export default function AppSidebar({
         </Tooltip>
       </SidebarHeader>
 
-      <SidebarContent className="sb">
+      <SidebarContent className="sidebar">
         <SidebarGroup>
-          <SidebarGroupLabel className="sb__workspace">
+          <SidebarGroupLabel className="sidebar__workspace">
             {text.workspace}
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarSection id="personal" title={text.personal} defaultOpen>
-              <label className="sb__field">
+              <label className="sidebar__field">
                 <span>{text.languageSettings}</span>
                 <Select value={language} onValueChange={onLanguageChange}>
                   <SelectTrigger>
@@ -163,7 +163,7 @@ export default function AppSidebar({
                 </Select>
               </label>
 
-              <label className="sb__field">
+              <label className="sidebar__field">
                 <span>{text.currencySettings}</span>
                 <Select value={currency} onValueChange={onCurrencyChange}>
                   <SelectTrigger>
@@ -177,12 +177,12 @@ export default function AppSidebar({
                 </Select>
               </label>
 
-              <label className="sb__switch-row">
+              <label className="sidebar__switch-row">
                 <span>{text.showGrid}</span>
                 <Switch checked={showGrid} onCheckedChange={onShowGridChange} />
               </label>
 
-              <div className="sb__field">
+              <div className="sidebar__field">
                 <span id="density-label">{text.density}</span>
                 <ToggleGroup
                   variant="outline"
@@ -201,7 +201,7 @@ export default function AppSidebar({
                 </ToggleGroup>
               </div>
 
-              <span className="sb__field-label sb__calendar-label">
+              <span className="sidebar__field-label sidebar__calendar-label">
                 {text.calendar}
               </span>
               <SidebarCalendar
@@ -215,7 +215,7 @@ export default function AppSidebar({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="sb__save"
+                className="sidebar__save"
                 onClick={onSaveSettings}
               >
                 {text.saveSettings}
@@ -223,16 +223,16 @@ export default function AppSidebar({
             </SidebarSection>
 
             <SidebarSection id="scenarios" title={text.scenarios}>
-              <nav className="sb__nav" aria-label={text.scenarios}>
+              <nav className="sidebar__nav" aria-label={text.scenarios}>
                 <a
-                  className="sb__link"
+                  className="sidebar__link"
                   href="#capital-studio-sections"
                   onClick={onOpenCapitalPlanning}
                 >
                   {text.capitalPlanning}
                 </a>
                 <a
-                  className="sb__link"
+                  className="sidebar__link"
                   href="#capital"
                   onClick={() => onOpenWorkspace("valuation")}
                 >
@@ -242,15 +242,15 @@ export default function AppSidebar({
             </SidebarSection>
 
             <SidebarSection id="resources" title={text.resources}>
-              <nav className="sb__nav" aria-label={text.resources}>
+              <nav className="sidebar__nav" aria-label={text.resources}>
                 <a
-                  className="sb__link"
+                  className="sidebar__link"
                   href="#capital"
                   onClick={() => onOpenWorkspace("loan")}
                 >
                   {text.loanChart}
                 </a>
-                <a className="sb__link" href="#help">
+                <a className="sidebar__link" href="#help">
                   {text.help}
                 </a>
               </nav>
@@ -259,11 +259,11 @@ export default function AppSidebar({
         </SidebarGroup>
 
         <SidebarGroup>
-          <SidebarGroupLabel className="sb__workspace">
+          <SidebarGroupLabel className="sidebar__workspace">
             {text.notes}
           </SidebarGroupLabel>
           <SidebarGroupContent>
-            <div className="sb__notes-wrap">
+            <div className="sidebar__notes-wrap">
               <Textarea
                 id="sidebar-scenario-notes"
                 aria-label={text.notes}
@@ -272,9 +272,9 @@ export default function AppSidebar({
                 maxLength={NOTES_MAX}
                 value={notes}
                 onChange={(event) => onNotesChange(event.target.value)}
-                className="sb__notes"
+                className="sidebar__notes"
               />
-              <span className="sb__notes-count">
+              <span className="sidebar__notes-count">
                 {notes.length} / {NOTES_MAX}
               </span>
             </div>
@@ -284,13 +284,13 @@ export default function AppSidebar({
 
       <SidebarFooter>
         <SidebarSeparator />
-        <Breadcrumb className="sb__breadcrumb">
+        <Breadcrumb className="sidebar__breadcrumb">
           <Image
             src={InvestmentImage}
             alt={text.logotypeAlt}
             width={24}
             height={24}
-            className="sb__logotype"
+            className="sidebar__logotype"
           />
           <BreadcrumbList>
             <BreadcrumbItem>

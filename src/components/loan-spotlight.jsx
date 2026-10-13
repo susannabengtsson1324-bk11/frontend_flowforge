@@ -83,10 +83,14 @@ const TEXT = {
 // Rendered as a term/description pair, so it must sit inside a <dl>.
 function Stat({ label, value, tone, sub }) {
   return (
-    <div className="lw__stat">
-      <dt className="lw__label">{label}</dt>
-      <dd className={`lw__big${tone ? ` lw__value--${tone}` : ""}`}>{value}</dd>
-      {sub && <dd className="lw__note">{sub}</dd>}
+    <div className="loan-workbench__stat">
+      <dt className="loan-workbench__label">{label}</dt>
+      <dd
+        className={`loan-workbench__big${tone ? ` loan-workbench__value--${tone}` : ""}`}
+      >
+        {value}
+      </dd>
+      {sub && <dd className="loan-workbench__note">{sub}</dd>}
     </div>
   );
 }
@@ -104,17 +108,21 @@ function RangeField({
   tone = "in",
 }) {
   return (
-    <div className="pc__slider">
-      <div className="pc__slider-head">
-        <label htmlFor={id} className="pc__label">
+    <div className="parameter-console__slider">
+      <div className="parameter-console__slider-head">
+        <label htmlFor={id} className="parameter-console__label">
           {label}
         </label>
-        <span className={`pc__value lw__value--${tone}`}>{format(value)}</span>
+        <span
+          className={`parameter-console__value loan-workbench__value--${tone}`}
+        >
+          {format(value)}
+        </span>
       </div>
       <input
         id={id}
         type="range"
-        className={`thin-range ls__range${tone === "out" ? " ls__range--orange" : ""}`}
+        className={`thin-range loan-spotlight__range${tone === "out" ? " loan-spotlight__range--orange" : ""}`}
         min={min}
         max={max}
         step={step}
@@ -233,7 +241,7 @@ export default function LoanSpotlight({
   }, [n, pmt, periodRate, rCont, annualPaymentRate, F, compounding]);
 
   return (
-    <section className="lw" aria-labelledby={titleId}>
+    <section className="loan-workbench" aria-labelledby={titleId}>
       {/* Gold standard strip, sized to the loan being looked at */}
       <GoldCurrencyStrip
         gold={goldRates}
@@ -242,14 +250,14 @@ export default function LoanSpotlight({
       />
 
       {/* Top bar: title + loan selector */}
-      <header className="lw__bar">
-        <span className="lw__pipe" aria-hidden="true" />
-        <h2 id={titleId} className="lw__title">
+      <header className="loan-workbench__bar">
+        <span className="loan-workbench__pipe" aria-hidden="true" />
+        <h2 id={titleId} className="loan-workbench__title">
           {text.title}
         </h2>
-        <span className="ls__hint">{text.hint}</span>
+        <span className="loan-spotlight__hint">{text.hint}</span>
         <div
-          className="lw__scenarios"
+          className="loan-workbench__scenarios"
           role="group"
           aria-label={text.selectLoan}
         >
@@ -257,7 +265,7 @@ export default function LoanSpotlight({
             <button
               key={l.id}
               type="button"
-              className="lw__button"
+              className="loan-workbench__button"
               aria-pressed={loan.id === l.id}
               onClick={() => setLoanId(l.id)}
             >
@@ -268,7 +276,7 @@ export default function LoanSpotlight({
       </header>
 
       {/* Derivation chain: APR → period rate → EAR → payment */}
-      <dl className="lw__stats">
+      <dl className="loan-workbench__stats">
         <Stat
           label={text.statedApr}
           value={fmtPct(apr, 4)}
@@ -298,11 +306,17 @@ export default function LoanSpotlight({
       </dl>
 
       {/* Dynamic query controls */}
-      <section className="lw__card" aria-labelledby="ls-controls-title">
-        <h3 id="ls-controls-title" className="lw__card-title">
+      <section
+        className="loan-workbench__card"
+        aria-labelledby="loan-spotlight-controls-title"
+      >
+        <h3
+          id="loan-spotlight-controls-title"
+          className="loan-workbench__card-title"
+        >
           {text.dynamicQuery}
         </h3>
-        <div className="pc__sliders">
+        <div className="parameter-console__sliders">
           <RangeField
             id="spotlight-apr"
             label={text.statedApr}
@@ -329,8 +343,8 @@ export default function LoanSpotlight({
           />
         </div>
 
-        <div className="ls__mode">
-          <span className="lw__label">{text.discounting}</span>
+        <div className="loan-spotlight__mode">
+          <span className="loan-workbench__label">{text.discounting}</span>
           <ToggleGroup
             variant="outline"
             aria-label={text.discountingMode}
@@ -352,7 +366,7 @@ export default function LoanSpotlight({
               {text.continuous}
             </ToggleGroupItem>
           </ToggleGroup>
-          <span className="ls__formula">
+          <span className="loan-spotlight__formula">
             {compounding === "continuous"
               ? "PV = (P / r) · [1 − e^{−rT}]"
               : "PV = pmt · [1 − (1+r)^{−(n−k)}] / r"}
@@ -361,8 +375,14 @@ export default function LoanSpotlight({
       </section>
 
       {/* Balance scrubber */}
-      <section className="lw__card" aria-labelledby="ls-scrubber-title">
-        <h3 id="ls-scrubber-title" className="lw__card-title">
+      <section
+        className="loan-workbench__card"
+        aria-labelledby="loan-spotlight-scrubber-title"
+      >
+        <h3
+          id="loan-spotlight-scrubber-title"
+          className="loan-workbench__card-title"
+        >
           {text.scrubber}
         </h3>
         <RangeField
@@ -377,7 +397,7 @@ export default function LoanSpotlight({
           format={() => `${k} / ${n}`}
         />
 
-        <dl className="lw__stats">
+        <dl className="loan-workbench__stats">
           <Stat
             label={text.outstanding}
             value={fmtMoney(balance, 0)}

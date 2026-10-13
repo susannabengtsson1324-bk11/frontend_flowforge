@@ -660,14 +660,16 @@ function App() {
                   ) : (
                     <ResizablePanelGroup
                       orientation="vertical"
-                      className="cf-split"
+                      className="cash-flow-split"
                     >
                       <ResizablePanel defaultSize="50%" minSize="25%">
-                        <div className="cf-split__pane">{cashflowTimeline}</div>
+                        <div className="cash-flow-split__pane">
+                          {cashflowTimeline}
+                        </div>
                       </ResizablePanel>
                       <ResizableHandle withHandle aria-label="Resize panels" />
                       <ResizablePanel defaultSize="50%" minSize="25%">
-                        <div className="cf-split__pane">
+                        <div className="cash-flow-split__pane">
                           {cashflowSpreadsheet}
                         </div>
                       </ResizablePanel>
@@ -765,22 +767,27 @@ function App() {
                   className="ff-article"
                   aria-labelledby="payment-request-title"
                 >
-                  <Card className="lb">
-                    <header className="lb__header">
-                      <span className="lb__pipe" aria-hidden="true" />
-                      <h3 id="payment-request-title" className="lb__title">
+                  <Card className="loan-builder">
+                    <header className="loan-builder__header">
+                      <span className="loan-builder__pipe" aria-hidden="true" />
+                      <h3
+                        id="payment-request-title"
+                        className="loan-builder__title"
+                      >
                         Request funding
                       </h3>
-                      <span className="lb__subtitle">Capital Studio</span>
+                      <span className="loan-builder__subtitle">
+                        Capital Studio
+                      </span>
                     </header>
 
-                    <div className="lb__body">
-                      <p className="lb__intro">
+                    <div className="loan-builder__body">
+                      <p className="loan-builder__intro">
                         Turn the capital needs in this plan into a payment
                         request. Submitting simulates sending a request; no
                         payment is processed.
                       </p>
-                      <div className="lb__builder">
+                      <div className="loan-builder__builder">
                         <RequestBuilder
                           onSend={handleMockPayment}
                           language={language}

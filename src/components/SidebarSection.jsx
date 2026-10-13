@@ -39,13 +39,13 @@ function SidebarSection({ id, title, defaultOpen = false, children }) {
     <Collapsible
       open={open}
       onOpenChange={handleOpenChange}
-      className="sb__section"
+      className="sidebar__section"
     >
-      <CollapsibleTrigger className="sb__trigger">
+      <CollapsibleTrigger className="sidebar__trigger">
         <span>{title}</span>
-        <ChevronRight className="sb__chevron" aria-hidden="true" />
+        <ChevronRight className="sidebar__chevron" aria-hidden="true" />
       </CollapsibleTrigger>
-      <CollapsibleContent className="sb__content">
+      <CollapsibleContent className="sidebar__content">
         {children}
       </CollapsibleContent>
     </Collapsible>

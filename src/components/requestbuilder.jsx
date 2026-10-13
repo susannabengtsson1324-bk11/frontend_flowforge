@@ -77,21 +77,24 @@ export default function RequestBuilder({ onSend, language = "en" }) {
   // longer part of the label text (it was inside the <label> before, which
   // made screen readers read the error as part of the field's name).
   return (
-    <form className="rb" onSubmit={handleSubmit} noValidate>
-      <h4 className="rb__title">{t.title}</h4>
-      <p className="rb__endpoint">
+    <form className="request-builder" onSubmit={handleSubmit} noValidate>
+      <h4 className="request-builder__title">{t.title}</h4>
+      <p className="request-builder__endpoint">
         {t.simulatesBefore}
         <code>POST {ENDPOINT}</code>
         {t.simulatesAfter}
       </p>
 
-      <div className="rb__fields">
-        <div className="rb__field">
-          <label className="rb__label" htmlFor="rb-amount">
+      <div className="request-builder__fields">
+        <div className="request-builder__field">
+          <label
+            className="request-builder__label"
+            htmlFor="request-builder-amount"
+          >
             {t.amount}
           </label>
           <input
-            id="rb-amount"
+            id="request-builder-amount"
             type="number"
             inputMode="decimal"
             min="0"
@@ -100,21 +103,30 @@ export default function RequestBuilder({ onSend, language = "en" }) {
             value={amount}
             onChange={(event) => setAmount(event.target.value)}
             aria-invalid={Boolean(errors.amount)}
-            aria-describedby={errors.amount ? "rb-amount-error" : undefined}
+            aria-describedby={
+              errors.amount ? "request-builder-amount-error" : undefined
+            }
           />
           {errors.amount && (
-            <span id="rb-amount-error" className="rb__error" role="alert">
+            <span
+              id="request-builder-amount-error"
+              className="request-builder__error"
+              role="alert"
+            >
               {errors.amount}
             </span>
           )}
         </div>
 
-        <div className="rb__field">
-          <label className="rb__label" htmlFor="rb-currency">
+        <div className="request-builder__field">
+          <label
+            className="request-builder__label"
+            htmlFor="request-builder-currency"
+          >
             {t.currency}
           </label>
           <input
-            id="rb-currency"
+            id="request-builder-currency"
             type="text"
             maxLength={3}
             autoComplete="off"
@@ -123,21 +135,30 @@ export default function RequestBuilder({ onSend, language = "en" }) {
             value={currency}
             onChange={(event) => setCurrency(event.target.value)}
             aria-invalid={Boolean(errors.currency)}
-            aria-describedby={errors.currency ? "rb-currency-error" : undefined}
+            aria-describedby={
+              errors.currency ? "request-builder-currency-error" : undefined
+            }
           />
           {errors.currency && (
-            <span id="rb-currency-error" className="rb__error" role="alert">
+            <span
+              id="request-builder-currency-error"
+              className="request-builder__error"
+              role="alert"
+            >
               {errors.currency}
             </span>
           )}
         </div>
 
-        <div className="rb__field">
-          <label className="rb__label" htmlFor="rb-status">
+        <div className="request-builder__field">
+          <label
+            className="request-builder__label"
+            htmlFor="request-builder-status"
+          >
             {t.status}
           </label>
           <select
-            id="rb-status"
+            id="request-builder-status"
             value={status}
             onChange={(event) => setStatus(event.target.value)}
           >
@@ -150,7 +171,7 @@ export default function RequestBuilder({ onSend, language = "en" }) {
         </div>
       </div>
 
-      <button type="submit" className="rb__submit">
+      <button type="submit" className="request-builder__submit">
         {t.submit}
       </button>
     </form>

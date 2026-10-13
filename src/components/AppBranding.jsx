@@ -8,24 +8,32 @@ export default function AppBranding({ language, user }) {
   const tooltipId = useId();
 
   return (
-    <div className="ab">
+    <div className="app-branding">
       <Image
         id="profile-mini"
         src={ProfileMini}
         alt="FlowForge profile logotype"
         width={15}
         height={15}
-        className="ab__avatar"
+        className="app-branding__avatar"
       />
 
-      <p className="ab__welcome">
+      <p className="app-branding__welcome">
         {language === "sv" ? "Välkommen" : "Welcome"}
         {user ? `, ${user.name}` : ""}
       </p>
 
-      <span className="ab__presence" tabIndex={0} aria-describedby={tooltipId}>
-        <span className="ab__dot" role="img" aria-label={PRESENCE_LABEL} />
-        <span role="tooltip" id={tooltipId} className="ab__tooltip">
+      <span
+        className="app-branding__presence"
+        tabIndex={0}
+        aria-describedby={tooltipId}
+      >
+        <span
+          className="app-branding__dot"
+          role="img"
+          aria-label={PRESENCE_LABEL}
+        />
+        <span role="tooltip" id={tooltipId} className="app-branding__tooltip">
           {PRESENCE_LABEL}
         </span>
       </span>

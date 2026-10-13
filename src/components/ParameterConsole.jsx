@@ -68,7 +68,7 @@ const TEXT = {
 const FREQUENCY_VALUES = [12, 4, 1, Infinity];
 
 // `tone` replaces the old inline `color` prop. The colours now live in CSS
-// (.pc__slider--orange / --green / --white).
+// (.parameter-console__slider--orange / --green / --white).
 function Slider({
   id,
   label,
@@ -83,9 +83,11 @@ function Slider({
   tone = "orange",
 }) {
   return (
-    <div className={`pc__slider pc__slider--${tone}`}>
-      <div className="pc__slider-head">
-        <label htmlFor={id} className="pc__label">
+    <div
+      className={`parameter-console__slider parameter-console__slider--${tone}`}
+    >
+      <div className="parameter-console__slider-head">
+        <label htmlFor={id} className="parameter-console__label">
           {label}
         </label>
         {hint && (
@@ -94,7 +96,7 @@ function Slider({
               <button
                 type="button"
                 aria-label={aboutLabel}
-                className="pc__hint"
+                className="parameter-console__hint"
               >
                 ?
               </button>
@@ -102,7 +104,7 @@ function Slider({
             <TooltipContent>{hint}</TooltipContent>
           </Tooltip>
         )}
-        <span className="pc__value">{format(value)}</span>
+        <span className="parameter-console__value">{format(value)}</span>
       </div>
 
       <input
@@ -153,16 +155,19 @@ export default function ParameterConsole({
   ];
 
   return (
-    <section className="pc" aria-labelledby="pc-title">
-      <header className="pc__header">
-        <span className="pc__bar" aria-hidden="true" />
-        <h2 id="pc-title" className="pc__title">
+    <section
+      className="parameter-console"
+      aria-labelledby="parameter-console-title"
+    >
+      <header className="parameter-console__header">
+        <span className="parameter-console__bar" aria-hidden="true" />
+        <h2 id="parameter-console-title" className="parameter-console__title">
           {t.title}
         </h2>
       </header>
 
-      <div className="pc__body">
-        <div className="pc__sliders">
+      <div className="parameter-console__body">
+        <div className="parameter-console__sliders">
           <Slider
             id="discount-rate"
             label={t.discountRate}
@@ -220,13 +225,15 @@ export default function ParameterConsole({
           />
         </div>
 
-        <fieldset className="pc__fieldset">
-          <legend className="pc__label">{t.frequencyLegend}</legend>
+        <fieldset className="parameter-console__fieldset">
+          <legend className="parameter-console__label">
+            {t.frequencyLegend}
+          </legend>
 
           <ToggleGroup
             variant="outline"
             aria-label={t.frequencyLabel}
-            className="pc__frequency"
+            className="parameter-console__frequency"
             value={String(params.frequency)}
             onValueChange={(next) => {
               if (!next) return;
@@ -249,12 +256,14 @@ export default function ParameterConsole({
           </ToggleGroup>
         </fieldset>
 
-        <dl className="pc__derived">
+        <dl className="parameter-console__derived">
           {derived.map((row) => (
-            <div key={row.key} className="pc__derived-row">
+            <div key={row.key} className="parameter-console__derived-row">
               <dt>
                 {row.label}
-                <span className="pc__derived-detail">{row.detail}</span>
+                <span className="parameter-console__derived-detail">
+                  {row.detail}
+                </span>
               </dt>
               <dd>{fmtPct(row.value, 3)}</dd>
             </div>

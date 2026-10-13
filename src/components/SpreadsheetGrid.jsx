@@ -151,21 +151,25 @@ export default function SpreadsheetGrid({
   return (
     <section
       aria-labelledby={titleId}
-      className={`sg ${showGrid ? "sg--grid" : ""} ${
-        viewDensity === "compact" ? "sg--compact" : ""
+      className={`spreadsheet-grid ${showGrid ? "spreadsheet-grid--grid" : ""} ${
+        viewDensity === "compact" ? "spreadsheet-grid--compact" : ""
       }`}
     >
-      <header className="sg__header">
-        <div className="sg__heading">
-          <span className="sg__pipe" aria-hidden="true" />
-          <h2 id={titleId} className="sg__title">
+      <header className="spreadsheet-grid__header">
+        <div className="spreadsheet-grid__heading">
+          <span className="spreadsheet-grid__pipe" aria-hidden="true" />
+          <h2 id={titleId} className="spreadsheet-grid__title">
             {text.title}
           </h2>
         </div>
 
-        <div className="sg__actions">
+        <div className="spreadsheet-grid__actions">
           {showJSON && (
-            <button type="button" className="sg__button" onClick={copyJson}>
+            <button
+              type="button"
+              className="spreadsheet-grid__button"
+              onClick={copyJson}
+            >
               {text.copyJson}
             </button>
           )}
@@ -173,27 +177,29 @@ export default function SpreadsheetGrid({
             type="button"
             aria-expanded={showJSON}
             onClick={() => setShowJSON((visible) => !visible)}
-            className={`sg__button ${showJSON ? "sg__button--open" : ""}`}
+            className={`spreadsheet-grid__button ${showJSON ? "spreadsheet-grid__button--open" : ""}`}
           >
             {showJSON ? text.hideJson : text.showJson}
           </button>
         </div>
       </header>
 
-      <dl className="sg__stats">
+      <dl className="spreadsheet-grid__stats">
         {stats.map((stat) => (
-          <div key={stat.label} className="sg__stat">
-            <dt className="sg__stat-label">{stat.label}</dt>
-            <dd className={`sg__value sg__value--${stat.tone}`}>
+          <div key={stat.label} className="spreadsheet-grid__stat">
+            <dt className="spreadsheet-grid__stat-label">{stat.label}</dt>
+            <dd
+              className={`spreadsheet-grid__value spreadsheet-grid__value--${stat.tone}`}
+            >
               {stat.value}
             </dd>
           </div>
         ))}
       </dl>
 
-      <ScrollArea horizontal className="sg__scroll">
+      <ScrollArea horizontal className="spreadsheet-grid__scroll">
         <table
-          className="sg__table"
+          className="spreadsheet-grid__table"
           data-layout="auto"
           data-collapse="collapse"
         >
@@ -202,10 +208,10 @@ export default function SpreadsheetGrid({
             <tr>
               <th scope="col">t</th>
               <th scope="col">{text.colLabel}</th>
-              <th scope="col" className="sg__num">
+              <th scope="col" className="spreadsheet-grid__num">
                 {text.colCashFlow}
               </th>
-              <th scope="col" className="sg__num">
+              <th scope="col" className="spreadsheet-grid__num">
                 {text.colPv}
               </th>
             </tr>
@@ -231,7 +237,7 @@ export default function SpreadsheetGrid({
                       step="0.5"
                       value={cashflow.t ?? 0}
                       onChange={(next) => updateCell(index, "t", next)}
-                      className="sg__input sg__input--year"
+                      className="spreadsheet-grid__input spreadsheet-grid__input--year"
                     />
                   </td>
 
@@ -247,11 +253,11 @@ export default function SpreadsheetGrid({
                         updateCell(index, "label", event.target.value)
                       }
                       placeholder={text.placeholder(index + 1)}
-                      className="sg__input sg__input--label"
+                      className="spreadsheet-grid__input spreadsheet-grid__input--label"
                     />
                   </td>
 
-                  <td className="sg__num">
+                  <td className="spreadsheet-grid__num">
                     <label className="sr-only" htmlFor={`${rowId}-amount`}>
                       {text.amount(index + 1)}
                     </label>
@@ -260,13 +266,15 @@ export default function SpreadsheetGrid({
                       step="any"
                       value={cashflow.amount ?? 0}
                       onChange={(next) => updateCell(index, "amount", next)}
-                      className={`sg__input sg__input--amount ${
-                        amount < 0 ? "sg__value--out" : "sg__value--in"
+                      className={`spreadsheet-grid__input spreadsheet-grid__input--amount ${
+                        amount < 0
+                          ? "spreadsheet-grid__value--out"
+                          : "spreadsheet-grid__value--in"
                       }`}
                     />
                   </td>
 
-                  <td className="sg__num sg__pv">
+                  <td className="spreadsheet-grid__num spreadsheet-grid__pv">
                     {fmtCurrency(presentValue, 0)}
                   </td>
                 </tr>
@@ -279,7 +287,7 @@ export default function SpreadsheetGrid({
       {/* Scrollable, so it is focusable and named for keyboard users. */}
       {showJSON && (
         <pre
-          className="sg__json"
+          className="spreadsheet-grid__json"
           tabIndex={0}
           role="region"
           aria-label={text.jsonRegion}

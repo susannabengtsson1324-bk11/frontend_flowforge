@@ -46,20 +46,20 @@ export default function FutureValueCard({
   const growth = amount > 0 ? gain / amount : 0;
 
   return (
-    <article className="cs__card" aria-labelledby={titleId}>
-      <header className="cs__header">
-        <span className="cs__pipe" aria-hidden="true" />
-        <h3 id={titleId} className="cs__title">
+    <article className="capital-studio__card" aria-labelledby={titleId}>
+      <header className="capital-studio__header">
+        <span className="capital-studio__pipe" aria-hidden="true" />
+        <h3 id={titleId} className="capital-studio__title">
           {t.title}
         </h3>
       </header>
 
-      <div className="cs__body">
+      <div className="capital-studio__body">
         <form onSubmit={(event) => event.preventDefault()}>
-          <fieldset className="cs__fieldset">
+          <fieldset className="capital-studio__fieldset">
             <legend className="sr-only">{t.inputs}</legend>
 
-            <div className="cs__inputs">
+            <div className="capital-studio__inputs">
               <Field
                 id="future-value-amount"
                 label={t.amount}
@@ -85,9 +85,9 @@ export default function FutureValueCard({
         </form>
 
         {/* No aria-live: the results change on every keystroke. */}
-        <dl className="cs__results">
-          <div className="cs__row">
-            <dt className="cs__label">
+        <dl className="capital-studio__results">
+          <div className="capital-studio__row">
+            <dt className="capital-studio__label">
               <Term
                 label={t.fvAfter(years)}
                 name={t.termName}
@@ -95,17 +95,21 @@ export default function FutureValueCard({
                 hint={t.hint}
               />
             </dt>
-            <dd className="cs__value cs__value--in">{fmtCurrency(fv, 0)}</dd>
+            <dd className="capital-studio__value capital-studio__value--in">
+              {fmtCurrency(fv, 0)}
+            </dd>
           </div>
 
-          <div className="cs__row">
-            <dt className="cs__label">{t.gain}</dt>
-            <dd className="cs__value cs__value--in">{fmtCurrency(gain, 0)}</dd>
+          <div className="capital-studio__row">
+            <dt className="capital-studio__label">{t.gain}</dt>
+            <dd className="capital-studio__value capital-studio__value--in">
+              {fmtCurrency(gain, 0)}
+            </dd>
           </div>
 
-          <div className="cs__row">
-            <dt className="cs__label">{t.growth}</dt>
-            <dd className="cs__value cs__value--neutral">
+          <div className="capital-studio__row">
+            <dt className="capital-studio__label">{t.growth}</dt>
+            <dd className="capital-studio__value capital-studio__value--neutral">
               {fmtPct(growth, 2)}
             </dd>
           </div>

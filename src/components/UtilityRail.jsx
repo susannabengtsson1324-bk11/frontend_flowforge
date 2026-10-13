@@ -62,21 +62,21 @@ export default function UtilityRail({
   };
 
   return (
-    <nav aria-label={text.nav} className="ur">
-      <div className="ur__row">
-        <div className="ur__brand">{branding}</div>
+    <nav aria-label={text.nav} className="utility-rail-bar">
+      <div className="utility-rail-bar__row">
+        <div className="utility-rail-bar__brand">{branding}</div>
 
-        <div className="ur__actions">
+        <div className="utility-rail-bar__actions">
           <button
             type="button"
             onClick={onExportJSON}
             disabled={!onExportJSON}
             aria-label={text.json}
             title={text.json}
-            className="utility-action-button ur__action"
+            className="utility-action-button utility-rail-bar__action"
           >
             <FileJson size={16} aria-hidden="true" />
-            <span className="ur__action-label">JSON</span>
+            <span className="utility-rail-bar__action-label">JSON</span>
           </button>
 
           <button
@@ -85,24 +85,26 @@ export default function UtilityRail({
             disabled={!onExportExcel}
             aria-label={text.excel}
             title={text.excel}
-            className="utility-action-button ur__action ur__action--primary"
+            className="utility-action-button utility-rail-bar__action utility-rail-bar__action--primary"
           >
             <Download size={16} aria-hidden="true" />
-            <span className="ur__action-label">CSV</span>
+            <span className="utility-rail-bar__action-label">CSV</span>
           </button>
 
           {menu}
         </div>
 
-        <div className="ur__scenario-box">
-          <span className="ur__scenario-label">{text.scenario}</span>
+        <div className="utility-rail-bar__scenario-box">
+          <span className="utility-rail-bar__scenario-label">
+            {text.scenario}
+          </span>
 
           <div
             ref={groupRef}
             role="group"
             aria-label={text.scenarios}
             onKeyDown={handleKeyDown}
-            className="utility-rail__scenarios ur__scenarios"
+            className="utility-rail__scenarios utility-rail-bar__scenarios"
           >
             {scenarios.map((scenario) => (
               <button
@@ -111,7 +113,7 @@ export default function UtilityRail({
                 aria-pressed={activeKey === scenario.key}
                 title={scenario.name}
                 onClick={() => onSelect?.(scenario.key)}
-                className={`utility-rail__scenario ur__scenario${
+                className={`utility-rail__scenario utility-rail-bar__scenario${
                   activeKey === scenario.key
                     ? " utility-rail__scenario--active"
                     : ""
@@ -125,15 +127,24 @@ export default function UtilityRail({
 
         {ticker.length > 0 && (
           // aria-label is not allowed on a plain div, so the group has a role.
-          <div className="ur__ticker" role="group" aria-label={text.rates}>
+          <div
+            className="utility-rail-bar__ticker"
+            role="group"
+            aria-label={text.rates}
+          >
             {ticker.map((item, index) => (
-              <span key={`${item.label}-${index}`} className="ur__ticker-item">
-                <span className="ur__ticker-label">{item.label}</span>
+              <span
+                key={`${item.label}-${index}`}
+                className="utility-rail-bar__ticker-item"
+              >
+                <span className="utility-rail-bar__ticker-label">
+                  {item.label}
+                </span>
                 <span
                   className={
                     item.kind === "ear"
-                      ? "ur__ticker-value ur__ticker-value--ear"
-                      : "ur__ticker-value"
+                      ? "utility-rail-bar__ticker-value utility-rail-bar__ticker-value--ear"
+                      : "utility-rail-bar__ticker-value"
                   }
                 >
                   {fmtPct(item.value, 3)}

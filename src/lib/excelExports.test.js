@@ -87,7 +87,7 @@ test("uses Swedish headers when asked", () => {
   assert.equal(rows[0][0], "År");
   assert.equal(rows[1][1], "Startinvestering");
   assert.equal(rows[0][2], "Belopp");
-  assert.equal(rows[0][3], "Kumulativt");
+  assert.equal(rows[0][3], "Ackumulerat");
   assert.equal(rows[0][4], "Diskonteringsfaktor");
   assert.equal(rows[0][5], "Nuvärde");
 });

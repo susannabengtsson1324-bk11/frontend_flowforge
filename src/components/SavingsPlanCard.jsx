@@ -66,19 +66,19 @@ export default function SavingsPlanCard({
   const interestShare = target > 0 ? interestEarned / target : 0;
 
   return (
-    <article className="cs__card" aria-labelledby={titleId}>
-      <header className="cs__header">
-        <span className="cs__pipe" aria-hidden="true" />
-        <h3 id={titleId} className="cs__title">
+    <article className="capital-studio__card" aria-labelledby={titleId}>
+      <header className="capital-studio__header">
+        <span className="capital-studio__pipe" aria-hidden="true" />
+        <h3 id={titleId} className="capital-studio__title">
           {t.title}
         </h3>
       </header>
 
-      <div className="cs__body">
-        <fieldset className="cs__fieldset">
+      <div className="capital-studio__body">
+        <fieldset className="capital-studio__fieldset">
           <legend className="sr-only">{t.inputs}</legend>
 
-          <div className="cs__inputs">
+          <div className="capital-studio__inputs">
             <Field
               id="savings-target"
               label={t.target}
@@ -107,7 +107,7 @@ export default function SavingsPlanCard({
         <ToggleGroup
           variant="outline"
           aria-label={t.frequencyLabel}
-          className="cs__freq"
+          className="capital-studio__freq"
           value={String(frequency)}
           onValueChange={(next) => {
             if (next) setFrequency(Number(next));
@@ -125,9 +125,9 @@ export default function SavingsPlanCard({
         </ToggleGroup>
 
         {/* No aria-live: the results change on every keystroke. */}
-        <dl className="cs__results">
-          <div className="cs__row">
-            <dt className="cs__label">
+        <dl className="capital-studio__results">
+          <div className="capital-studio__row">
+            <dt className="capital-studio__label">
               <Term
                 label={t.deposit(frequencyLabel)}
                 name={t.termName}
@@ -135,37 +135,41 @@ export default function SavingsPlanCard({
                 hint={t.hint}
               />
             </dt>
-            <dd className="cs__value cs__value--in">{fmtCurrency(deposit)}</dd>
+            <dd className="capital-studio__value capital-studio__value--in">
+              {fmtCurrency(deposit)}
+            </dd>
           </div>
 
-          <div className="cs__row">
-            <dt className="cs__label">{t.count}</dt>
-            <dd className="cs__value cs__value--neutral">{periods}</dd>
+          <div className="capital-studio__row">
+            <dt className="capital-studio__label">{t.count}</dt>
+            <dd className="capital-studio__value capital-studio__value--neutral">
+              {periods}
+            </dd>
           </div>
 
-          <div className="cs__row">
-            <dt className="cs__label">{t.contributed}</dt>
-            <dd className="cs__value cs__value--neutral">
+          <div className="capital-studio__row">
+            <dt className="capital-studio__label">{t.contributed}</dt>
+            <dd className="capital-studio__value capital-studio__value--neutral">
               {fmtCurrency(totalContributed)}
             </dd>
           </div>
 
-          <div className="cs__row">
-            <dt className="cs__label">{t.interest}</dt>
-            <dd className="cs__value cs__value--in">
+          <div className="capital-studio__row">
+            <dt className="capital-studio__label">{t.interest}</dt>
+            <dd className="capital-studio__value capital-studio__value--in">
               {fmtCurrency(interestEarned)}
             </dd>
           </div>
 
-          <div className="cs__row">
-            <dt className="cs__label">{t.share}</dt>
-            <dd className="cs__value cs__value--in">
+          <div className="capital-studio__row">
+            <dt className="capital-studio__label">{t.share}</dt>
+            <dd className="capital-studio__value capital-studio__value--in">
               {fmtPct(interestShare, 1)}
             </dd>
           </div>
         </dl>
 
-        <p className="cs__note">{t.note}</p>
+        <p className="capital-studio__note">{t.note}</p>
       </div>
     </article>
   );

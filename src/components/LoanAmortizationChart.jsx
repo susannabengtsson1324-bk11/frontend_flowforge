@@ -83,11 +83,11 @@ export default function LoanAmortizationChart({ loan, language = "en" }) {
 
   if (!yearly.length) {
     return (
-      <section className="lac" aria-labelledby={titleId}>
+      <section className="loan-amortization-chart" aria-labelledby={titleId}>
         <h3 id={titleId} className="sr-only">
           {text.title}
         </h3>
-        <p className="lac__empty">{text.empty}</p>
+        <p className="loan-amortization-chart__empty">{text.empty}</p>
       </section>
     );
   }
@@ -127,7 +127,7 @@ export default function LoanAmortizationChart({ loan, language = "en" }) {
   return (
     <section
       id="loan-chart"
-      className="lac"
+      className="loan-amortization-chart"
       aria-labelledby={titleId}
       onKeyDown={(event) => {
         if (event.key === "Escape") {
@@ -136,25 +136,25 @@ export default function LoanAmortizationChart({ loan, language = "en" }) {
         }
       }}
     >
-      <header className="lac__header">
-        <div className="lac__heading">
-          <span className="lac__pipe" aria-hidden="true" />
-          <h3 id={titleId} className="lac__title">
+      <header className="loan-amortization-chart__header">
+        <div className="loan-amortization-chart__heading">
+          <span className="loan-amortization-chart__pipe" aria-hidden="true" />
+          <h3 id={titleId} className="loan-amortization-chart__title">
             {text.title}
           </h3>
         </div>
 
-        <div className="lac__legend">
-          <span className="lac__legend-item">
+        <div className="loan-amortization-chart__legend">
+          <span className="loan-amortization-chart__legend-item">
             <span
-              className="lac__swatch lac__swatch--principal"
+              className="loan-amortization-chart__swatch loan-amortization-chart__swatch--principal"
               aria-hidden="true"
             />
             {text.legendPrincipal}
           </span>
-          <span className="lac__legend-item">
+          <span className="loan-amortization-chart__legend-item">
             <span
-              className="lac__swatch lac__swatch--interest"
+              className="loan-amortization-chart__swatch loan-amortization-chart__swatch--interest"
               aria-hidden="true"
             />
             {text.legendInterest}
@@ -162,35 +162,35 @@ export default function LoanAmortizationChart({ loan, language = "en" }) {
         </div>
       </header>
 
-      <div className="lac__plot">
+      <div className="loan-amortization-chart__plot">
         {/* Visual tooltip only: every bar already has a full aria-label, so
             this is hidden from screen readers to avoid reading it twice. */}
         {active && (
           <div
             aria-hidden="true"
-            className="lac__tip"
+            className="loan-amortization-chart__tip"
             style={{ left: `${tipLeft}%` }}
           >
-            <div className="lac__tip-title">
+            <div className="loan-amortization-chart__tip-title">
               {text.year} {active.y}
             </div>
-            <div className="lac__tip-row">
+            <div className="loan-amortization-chart__tip-row">
               <span>{text.payment}</span>
               <span>{fmtCurrency(active.payment, 0)}</span>
             </div>
-            <div className="lac__tip-row lac__tip-row--principal">
+            <div className="loan-amortization-chart__tip-row loan-amortization-chart__tip-row--principal">
               <span>{text.principal}</span>
               <span>{fmtCurrency(active.principal, 0)}</span>
             </div>
-            <div className="lac__tip-row lac__tip-row--interest">
+            <div className="loan-amortization-chart__tip-row loan-amortization-chart__tip-row--interest">
               <span>{text.interest}</span>
               <span>{fmtCurrency(active.interest, 0)}</span>
             </div>
-            <div className="lac__tip-row lac__tip-row--strong">
+            <div className="loan-amortization-chart__tip-row loan-amortization-chart__tip-row--strong">
               <span>{text.balance}</span>
               <span>{fmtCurrency(active.balance, 0)}</span>
             </div>
-            <div className="lac__tip-row">
+            <div className="loan-amortization-chart__tip-row">
               <span>{text.interestShare}</span>
               <span>
                 {fmtPct(
@@ -202,23 +202,23 @@ export default function LoanAmortizationChart({ loan, language = "en" }) {
           </div>
         )}
 
-        <div className="lac__body">
-          <div className="lac__axis" aria-hidden="true">
+        <div className="loan-amortization-chart__body">
+          <div className="loan-amortization-chart__axis" aria-hidden="true">
             {GRID_STEPS.map((step) => (
               <span key={step}>{fmtCurrency(maxPay * step, 0)}</span>
             ))}
           </div>
 
-          <div className="lac__chart">
-            <div className="lac__grid" aria-hidden="true">
+          <div className="loan-amortization-chart__chart">
+            <div className="loan-amortization-chart__grid" aria-hidden="true">
               {GRID_STEPS.map((step) => (
-                <div key={step} className="lac__gridline" />
+                <div key={step} className="loan-amortization-chart__gridline" />
               ))}
             </div>
 
             <div
               ref={barsRef}
-              className="lac__bars"
+              className="loan-amortization-chart__bars"
               role="group"
               aria-label={text.groupLabel}
             >
@@ -243,7 +243,7 @@ export default function LoanAmortizationChart({ loan, language = "en" }) {
                     tabIndex={d.y === tabStop ? 0 : -1}
                     aria-label={label}
                     aria-pressed={isPinned}
-                    className={`lac__bar${isActive ? " is-active" : ""}`}
+                    className={`loan-amortization-chart__bar${isActive ? " is-active" : ""}`}
                     onMouseEnter={() => setHoveredYear(d.y)}
                     onMouseLeave={() => setHoveredYear(null)}
                     onFocus={() => {
@@ -254,24 +254,27 @@ export default function LoanAmortizationChart({ loan, language = "en" }) {
                     onClick={() => setPinnedYear(isPinned ? null : d.y)}
                     onKeyDown={(event) => handleBarKeyDown(event, d)}
                   >
-                    <span className="lac__stack">
+                    <span className="loan-amortization-chart__stack">
                       {/* Heights are computed from the loan data at runtime.
-                          min-height: 2px now lives in CSS (.lac__segment);
+                          min-height: 2px now lives in CSS (.loan-amortization-chart__segment);
                           empty segments are simply not rendered. */}
                       {d.interest > 0 && (
                         <span
-                          className="lac__segment lac__segment--interest"
+                          className="loan-amortization-chart__segment loan-amortization-chart__segment--interest"
                           style={{ height: `${interestH}%` }}
                         />
                       )}
                       {d.principal > 0 && (
                         <span
-                          className="lac__segment lac__segment--principal"
+                          className="loan-amortization-chart__segment loan-amortization-chart__segment--principal"
                           style={{ height: `${principalH}%` }}
                         />
                       )}
                     </span>
-                    <span className="lac__year" aria-hidden="true">
+                    <span
+                      className="loan-amortization-chart__year"
+                      aria-hidden="true"
+                    >
                       {showYearLabel(d.y) || isActive ? d.y : ""}
                     </span>
                   </button>
