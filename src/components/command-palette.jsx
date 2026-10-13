@@ -5,14 +5,14 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from "./UI/command.jsx";
+} from "./ui/command.jsx";
 import {
   Sheet,
   SheetContent,
   SheetDescription,
   SheetHeader,
   SheetTitle,
-} from "./UI/sheet.jsx";
+} from "./ui/sheet.jsx";
 
 const TEXT = {
   en: {

@@ -12,7 +12,7 @@ import {
   MenubarSubContent,
   MenubarSubTrigger,
   MenubarTrigger,
-} from "./UI/menu-bar.jsx";
+} from "./ui/menu-bar.jsx";
 
 const TEXT = {
   en: {

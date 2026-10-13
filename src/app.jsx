@@ -1,10 +1,10 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { toast } from "sonner";
-import { Toaster } from "./components/UI/sonner.jsx";
+import { Toaster } from "./components/ui/sonner.jsx";
 import { useIsMobile } from "./components/hooks/use-mobile.jsx";
 import { useGoldRates } from "./components/hooks/use-gold-rates.jsx";
-import LocationDialog from "./components/locationdialog.jsx";
+import LocationDialog from "./components/location-dialog.jsx";
 
 import {
   buildCashflowRows,
@@ -34,62 +34,62 @@ import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "./components/UI/tooltip.jsx";
-import { ToggleGroup, ToggleGroupItem } from "./components/UI/togglegroup.jsx";
+} from "./components/ui/tooltip.jsx";
+import { ToggleGroup, ToggleGroupItem } from "./components/ui/toggle-group.jsx";
 
-import { Card } from "./components/UI/card.jsx";
+import { Card } from "./components/ui/card.jsx";
 
 import {
   ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
-} from "./components/UI/resizable.jsx";
+} from "./components/ui/resizable.jsx";
 
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "./components/UI/tabs.jsx";
-import { SidebarInset, SidebarProvider } from "./components/UI/sidebar.jsx";
+} from "./components/ui/tabs.jsx";
+import { SidebarInset, SidebarProvider } from "./components/ui/sidebar.jsx";
 
 import AppMenubar from "./components/app-menubar.jsx";
 import AppSidebar from "./components/app-sidebar.jsx";
-import AppBranding from "./components/appbranding.jsx";
+import AppBranding from "./components/app-branding.jsx";
 import CommandPalette from "./components/command-palette.jsx";
-import CashFlowTimeline from "./components/cashflowtimeline.jsx";
-import CashflowSchedule from "./components/cashflowschedule.jsx";
-import DashboardMenu from "./components/dashboardmenu.jsx";
-import DataTable from "./components/datatable.jsx";
-import GoldCurrencyStrip from "./components/goldcurrencystrip.jsx";
-import HeroHeader from "./components/heroheader.jsx";
-import InvestmentAllocation from "./components/investmentallocation.jsx";
-import NewScenarioDialog from "./components/newscenariodialog.jsx";
-import NpvAlertStrip from "./components/npvalertstrip.jsx";
-import ParameterConsole from "./components/parameterconsole.jsx";
-import RequestBuilder from "./components/requestbuilder.jsx";
-import ScenarioSummary from "./components/scenariosummary.jsx";
-import ScrollToTop from "./components/scrolltotop.jsx";
-import SectionFallback from "./components/sectionfallback.jsx";
+import CashFlowTimeline from "./components/cash-flow-timeline.jsx";
+import CashflowSchedule from "./components/cash-flow-schedule.jsx";
+import DashboardMenu from "./components/dashboard-menu.jsx";
+import DataTable from "./components/data-table.jsx";
+import GoldCurrencyStrip from "./components/gold-currency-strip.jsx";
+import HeroHeader from "./components/hero-header.jsx";
+import InvestmentAllocation from "./components/investment-allocation.jsx";
+import NewScenarioDialog from "./components/new-scenario-dialog.jsx";
+import NpvAlertStrip from "./components/npv-alert-strip.jsx";
+import ParameterConsole from "./components/parameter-console.jsx";
+import RequestBuilder from "./components/request-builder.jsx";
+import ScenarioSummary from "./components/scenario-summary.jsx";
+import ScrollToTop from "./components/scroll-to-top.jsx";
+import SectionFallback from "./components/section-fallback.jsx";
 
 import {
   SidebarBreakpointSync,
   SidebarEdgeTrigger,
   SidebarShell,
-} from "./components/sidebarchrome.jsx";
+} from "./components/sidebar-chrome.jsx";
 
-import SpreadsheetGrid from "./components/spreadsheetgrid.jsx";
-import UtilityRail from "./components/utilityrail.jsx";
-import ForgotPassword from "./pages/forgotpassword.jsx";
+import SpreadsheetGrid from "./components/spreadsheet-grid.jsx";
+import UtilityRail from "./components/utility-rail.jsx";
+import ForgotPassword from "./pages/forgot-password.jsx";
 import LogIn from "./pages/login.jsx";
-import PageNotFound from "./pages/pagenotfound.jsx";
+import PageNotFound from "./pages/page-not-found.jsx";
 import Register from "./pages/register.jsx";
-import ResetPassword from "./pages/resetpassword.jsx";
+import ResetPassword from "./pages/reset-password.jsx";
 
-const ValuationMatrix = lazy(() => import("./components/valuationmatrix.jsx"));
-const LoanWorkbench = lazy(() => import("./components/loanworkbench.jsx"));
+const ValuationMatrix = lazy(() => import("./components/valuation-matrix.jsx"));
+const LoanWorkbench = lazy(() => import("./components/loan-workbench.jsx"));
 const LoanSpotlight = lazy(() => import("./components/loan-spotlight.jsx"));
-const CapitalStudio = lazy(() => import("./components/capitalstudio.jsx"));
+const CapitalStudio = lazy(() => import("./components/capital-studio.jsx"));
 
 const HERO_SCENARIO = {
   en: {

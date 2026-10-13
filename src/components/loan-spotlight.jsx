@@ -1,4 +1,4 @@
-// src/components/loanspotlight.jsx
+// src/components/loan-spotlight.jsx
 import { useEffect, useId, useMemo, useState } from "react";
 import {
   continuousOutstandingBalance,
@@ -14,9 +14,9 @@ import {
 import { makeCurrencyFormatter } from "../lib/currency-formatter.js";
 import { loanText } from "../lib/loan-presets.js";
 import { LOAN_SCENARIOS, scenarioName } from "../lib/loan-spotlight-data.js";
-import { ToggleGroup, ToggleGroupItem } from "./UI/togglegroup.jsx";
-import GoldCurrencyStrip from "./goldcurrencystrip.jsx";
-import LoanBalanceCurve from "./loanbalancetab.jsx";
+import { ToggleGroup, ToggleGroupItem } from "./ui/toggle-group.jsx";
+import GoldCurrencyStrip from "./gold-currency-strip.jsx";
+import LoanBalanceCurve from "./loan-balance-tab.jsx";
 
 const TEXT = {
   en: {

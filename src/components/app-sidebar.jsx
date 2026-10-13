@@ -1,6 +1,6 @@
 import { NOTES_MAX } from "../lib/scenario-notes.js";
-import { Button } from "./UI/button.jsx";
-import { Image } from "./UI/image.jsx";
+import { Button } from "./ui/button.jsx";
+import { Image } from "./ui/image.jsx";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -8,14 +8,14 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "./UI/breadcrumbs.jsx";
+} from "./ui/breadcrumbs.jsx";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "./UI/select.jsx";
+} from "./ui/select.jsx";
 import {
   SidebarContent,
   SidebarFooter,
@@ -24,15 +24,15 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarSeparator,
-} from "./UI/sidebar.jsx";
-import { Switch } from "./UI/switch.jsx";
-import { Textarea } from "./UI/textarea.jsx";
-import { ToggleGroup, ToggleGroupItem } from "./UI/togglegroup.jsx";
-import { Tooltip, TooltipContent, TooltipTrigger } from "./UI/tooltip.jsx";
-import SidebarCalendar from "./sidebarcalendar.jsx";
-import SidebarSection from "./sidebarsection.jsx";
+} from "./ui/sidebar.jsx";
+import { Switch } from "./ui/switch.jsx";
+import { Textarea } from "./ui/textarea.jsx";
+import { ToggleGroup, ToggleGroupItem } from "./ui/toggle-group.jsx";
+import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip.jsx";
+import SidebarCalendar from "./sidebar-calendar.jsx";
+import SidebarSection from "./sidebar-section.jsx";
 
-import FlowForgeWordmark from "../assets/flowforgewordmark.svg";
+import FlowForgeWordmark from "../assets/flowforge-wordmark.svg";
 import InvestmentImage from "../assets/logotype-3.svg";
 
 const TEXT = {
