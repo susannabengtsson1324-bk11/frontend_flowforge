@@ -24,7 +24,7 @@ export default function CapitalStudio({ rate, amount, language = "en" }) {
         <h2 id="capital-studio-title" className="capital-studio__title">
           {text.title}
         </h2>
-        <span className="capital-studio__hint">— {text.hint}</span>
+        <span className="capital-studio__hint">{text.hint}</span>
       </header>
 
       <div className="capital-studio__grid">

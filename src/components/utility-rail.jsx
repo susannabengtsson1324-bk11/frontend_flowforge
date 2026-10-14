@@ -132,25 +132,46 @@ export default function UtilityRail({
             role="group"
             aria-label={text.rates}
           >
-            {ticker.map((item, index) => (
-              <span
-                key={`${item.label}-${index}`}
-                className="utility-rail-bar__ticker-item"
-              >
-                <span className="utility-rail-bar__ticker-label">
-                  {item.label}
-                </span>
+            {ticker.map((item, index) => {
+              const valueClass =
+                item.kind === "ear"
+                  ? "utility-rail-bar__ticker-value utility-rail-bar__ticker-value--ear"
+                  : "utility-rail-bar__ticker-value";
+
+              // A rate with an onSelect is a button that takes the visitor to
+              // the place where it can be changed.
+              if (item.onSelect) {
+                return (
+                  <button
+                    key={`${item.label}-${index}`}
+                    type="button"
+                    onClick={item.onSelect}
+                    title={item.hint}
+                    className="utility-rail-bar__ticker-item utility-rail-bar__ticker-item--action"
+                  >
+                    <span className="utility-rail-bar__ticker-label">
+                      {item.label}
+                    </span>
+                    <span className={valueClass}>{fmtPct(item.value, 3)}</span>
+                    <span className="utility-rail-bar__ticker-hint">
+                      {item.hint}
+                    </span>
+                  </button>
+                );
+              }
+
+              return (
                 <span
-                  className={
-                    item.kind === "ear"
-                      ? "utility-rail-bar__ticker-value utility-rail-bar__ticker-value--ear"
-                      : "utility-rail-bar__ticker-value"
-                  }
+                  key={`${item.label}-${index}`}
+                  className="utility-rail-bar__ticker-item"
                 >
-                  {fmtPct(item.value, 3)}
+                  <span className="utility-rail-bar__ticker-label">
+                    {item.label}
+                  </span>
+                  <span className={valueClass}>{fmtPct(item.value, 3)}</span>
                 </span>
-              </span>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

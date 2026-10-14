@@ -142,6 +142,7 @@ function highlightTarget(id) {
   const target = document.getElementById(id);
   if (!target) return;
 
+  target.focus?.({ preventScroll: true });
   target.classList.add("is-highlighted");
   window.setTimeout(function removeHighlight() {
     target.classList.remove("is-highlighted");
@@ -365,6 +366,11 @@ function App() {
     navigateFromCommand("studio", "capital-studio-sections");
   }
 
+  // The rate in the top bar: opens the Valuation Lab and the discount-rate slider.
+  function showDiscountRate() {
+    navigateFromCommand("valuation", "discount-rate");
+  }
+
   function handleLogout() {
     setUser(null);
     setSignedIn(false);
@@ -525,7 +531,17 @@ function App() {
           activeKey={activeScenarioKey}
           onSelect={setActiveScenarioKey}
           language={language}
-          ticker={[{ label: "Discount rate", value: params.discountRate }]}
+          ticker={[
+            {
+              label: language === "sv" ? "Diskonteringsränta" : "Discount rate",
+              value: params.discountRate,
+              hint:
+                language === "sv"
+                  ? "Ändra i parameterkonsolen"
+                  : "Change in Parameter Console",
+              onSelect: showDiscountRate,
+            },
+          ]}
           onExportJSON={handleExportJSON}
           onExportExcel={handleExportExcel}
         />
