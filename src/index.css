@@ -748,6 +748,35 @@
   border-color: #00ff66;
 }
 
+/* The dialog version is wider than the small popover */
+.cash-flow-edit--dialog {
+  width: min(24rem, calc(100vw - 2rem));
+}
+
+.cash-flow-edit__title {
+  color: #fff;
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 300;
+}
+
+.cash-flow-edit__description {
+  margin: 0;
+  color: var(--muted-color);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+/* Cancel is neutral; the orange outline is only for Delete */
+.cash-flow-edit__actions .cash-flow-edit__cancel {
+  color: #fff;
+  border-color: rgb(255 255 255 / 30%);
+}
+
+.cash-flow-edit__actions .cash-flow-edit__cancel:hover {
+  background: rgb(255 255 255 / 10%);
+}
+
 /* ==========================================================================
    Sidebar section
    ========================================================================== */

@@ -45,14 +45,18 @@ export default function CashflowEditDialog({
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onCancel()}>
-      <DialogContent className="ff-cashflow-edit">
-        <form onSubmit={onSave} className="ff-cashflow-edit__form">
+      <DialogContent className="cash-flow-edit cash-flow-edit--dialog">
+        <form onSubmit={onSave} className="cash-flow-edit__form">
           <DialogHeader>
-            <DialogTitle>{text.title}</DialogTitle>
-            <DialogDescription>{text.description}</DialogDescription>
+            <DialogTitle className="cash-flow-edit__title">
+              {text.title}
+            </DialogTitle>
+            <DialogDescription className="cash-flow-edit__description">
+              {text.description}
+            </DialogDescription>
           </DialogHeader>
 
-          <div className="ff-cashflow-edit__field">
+          <div className="cash-flow-edit__field">
             <label htmlFor={yearId}>{text.year}</label>
             <Input
               id={yearId}
@@ -68,7 +72,7 @@ export default function CashflowEditDialog({
             />
           </div>
 
-          <div className="ff-cashflow-edit__field">
+          <div className="cash-flow-edit__field">
             <label htmlFor={amountId}>{text.amount}</label>
             <Input
               id={amountId}
@@ -83,8 +87,13 @@ export default function CashflowEditDialog({
             />
           </div>
 
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={onCancel}>
+          <DialogFooter className="cash-flow-edit__actions">
+            <Button
+              type="button"
+              variant="outline"
+              className="cash-flow-edit__cancel"
+              onClick={onCancel}
+            >
               {text.cancel}
             </Button>
             <Button type="submit">{text.save}</Button>
