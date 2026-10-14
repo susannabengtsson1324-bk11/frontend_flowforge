@@ -58,6 +58,7 @@ import AppSidebar from "./components/app-sidebar.jsx";
 import AppBranding from "./components/app-branding.jsx";
 import CommandPalette from "./components/command-palette.jsx";
 import CashFlowTimeline from "./components/cash-flow-timeline.jsx";
+import CashflowEditDialog from "./components/cashflow-edit-dialog.jsx";
 import CashflowSchedule from "./components/cash-flow-schedule.jsx";
 import DashboardMenu from "./components/dashboard-menu.jsx";
 import DataTable from "./components/data-table.jsx";
@@ -839,6 +840,24 @@ function App() {
             </a>
           </nav>
         </footer>
+
+        <CashflowEditDialog
+          open={editingIndex !== null}
+          draft={editDraft}
+          onDraftChange={setEditDraft}
+          onSave={handleSaveCashflow}
+          onCancel={() => setEditingIndex(null)}
+          language={language}
+        />
+
+        <CashflowEditDialog
+          open={editingIndex !== null}
+          draft={editDraft}
+          onDraftChange={setEditDraft}
+          onSave={handleSaveCashflow}
+          onCancel={() => setEditingIndex(null)}
+          language={language}
+        />
 
         <NewScenarioDialog
           open={newScenarioOpen}
