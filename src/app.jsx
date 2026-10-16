@@ -123,7 +123,6 @@ const WORKSPACE_TABS = [
   { value: "studio", label: "Capital Studio" },
 ];
 
-// One meaningful document title per view (the app has a single index.html).
 const PAGE_TITLES = {
   "/": "FlowForge – Financial planning dashboard",
   "/login": "Log in – FlowForge",
@@ -136,9 +135,6 @@ function makeId() {
   return crypto.randomUUID();
 }
 
-// Picks an element in the DOM and gives it a class for a moment, so the
-// visitor can see where a shortcut or link took them. The look of the class
-// is in index.css (.is-highlighted).
 function highlightTarget(id) {
   const target = document.getElementById(id);
   if (!target) return;
@@ -840,15 +836,6 @@ function App() {
             </a>
           </nav>
         </footer>
-
-        <CashflowEditDialog
-          open={editingIndex !== null}
-          draft={editDraft}
-          onDraftChange={setEditDraft}
-          onSave={handleSaveCashflow}
-          onCancel={() => setEditingIndex(null)}
-          language={language}
-        />
 
         <CashflowEditDialog
           open={editingIndex !== null}
