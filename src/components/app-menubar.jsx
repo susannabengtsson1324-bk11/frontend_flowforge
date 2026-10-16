@@ -47,11 +47,9 @@ const TEXT = {
   },
 };
 
-
 function keepOpen(event) {
   event.preventDefault();
 }
-
 
 export default function AppMenubar({
   language = "en",
