@@ -73,9 +73,6 @@ export default function RequestBuilder({ onSend, language = "en" }) {
     setAmount("");
   }
 
-  // Each field is a div with a separate <label>, so the error message is no
-  // longer part of the label text (it was inside the <label> before, which
-  // made screen readers read the error as part of the field's name).
   return (
     <form className="request-builder" onSubmit={handleSubmit} noValidate>
       <h4 className="request-builder__title">{t.title}</h4>

@@ -22,10 +22,10 @@ import {
 import { Input } from "./ui/input.jsx";
 import { Progress } from "./ui/progress.jsx";
 import { RadioGroup, RadioGroupItem } from "./ui/radio-group.jsx";
-// NOTE: the file was spelled "seperator.jsx". Rename it to separator.jsx.
+
 import { Separator } from "./ui/separator.jsx";
 import { Textarea } from "./ui/textarea.jsx";
-// NOTE: rename scenarioNotes.js -> scenario-notes.js
+
 import { NOTES_MAX } from "../lib/scenario-notes.js";
 
 const COMPLETENESS_FIELDS = ["name", "periodFrom", "periodTo"];
@@ -96,7 +96,6 @@ export default function NewScenarioDialog({
   const t = TEXT[language] ?? TEXT.en;
   const currencyLabelId = useId();
 
-  // Built per language (was computed once at module load, English only).
   const nameSuggestions = useMemo(() => {
     const year = new Date().getFullYear() + 1;
     return t.suggestions.map((label) => `${label} ${year}`);
@@ -198,9 +197,6 @@ export default function NewScenarioDialog({
               name="currency"
               render={({ field }) => (
                 <FormItem className="new-scenario__field">
-                  {/* FormLabel renders <label for=...>, and a radio group is
-                      not a labelable element, so the validator rejects it.
-                      A span + aria-labelledby gives the same result. */}
                   <span id={currencyLabelId} className="new-scenario__legend">
                     {t.currency}
                   </span>

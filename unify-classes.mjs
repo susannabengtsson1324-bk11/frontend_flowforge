@@ -1,11 +1,6 @@
-// Renames the abbreviated CSS class prefixes to full words, in every .jsx and
-// .css file under src. Run from the project folder:
-//   node unify-classes.mjs
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { extname, join } from "node:path";
 
-// Longest/most specific first. "ur" becomes utility-rail-bar, because the
-// name utility-rail__scenario already exists for another style.
 const RENAMES = [
   ["sb-cal", "sidebar-calendar"],
   ["sb", "sidebar"],
@@ -39,26 +34,22 @@ function rename(text, extension) {
   let result = text;
 
   for (const [oldName, newName] of RENAMES) {
-    // block__element, block--modifier, block-something (ids and classes)
     result = result.replace(
       new RegExp(`(?<![\\w-])${oldName}(?=__|--[a-z]|-[a-z])`, "g"),
       newName,
     );
 
-    // CSS variables such as --cft-green
     result = result.replace(
       new RegExp(`(?<=--)${oldName}(?=-[a-z])`, "g"),
       newName,
     );
 
     if (extension === ".css") {
-      // .block { ... }, .block:hover, .block, ...
       result = result.replace(
         new RegExp(`\\.${oldName}(?![\\w-])`, "g"),
         `.${newName}`,
       );
     } else {
-      // className="block ...", className={`block ...`}
       result = result.replace(
         new RegExp(
           `(className\\s*=\\s*\\{?\\s*["'\`])${oldName}(?![\\w-])`,
@@ -88,7 +79,6 @@ for (const path of walk("src")) {
 }
 console.log(`Done. ${changed} files updated.`);
 
-// Anything that still looks like an old bare class name is listed for a look.
 const OLD = RENAMES.map(([oldName]) => oldName).join("|");
 const leftover = new RegExp(`(?<![\\w.-])(${OLD})(?![\\w-])`);
 for (const path of walk("src")) {

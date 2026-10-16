@@ -1,7 +1,5 @@
 import { useEffect, useState } from "react";
 
-// `locale` is the app language ("en" or "sv"). It is used both for the date
-// formatting and to pick the texts below, so App.jsx does not need a change.
 const TEXT = {
   en: {
     group: "Choose a period",
@@ -59,7 +57,6 @@ function SidebarCalendar({
     year: "numeric",
   });
 
-  // 2024-01-01 is a Monday, so these are Monday-first weekday names.
   const weekdays = Array.from({ length: 7 }, (_, index) => {
     const date = new Date(2024, 0, 1 + index);
     return {
@@ -68,7 +65,6 @@ function SidebarCalendar({
     };
   });
 
-  // Monday-first offset for the first day of the month
   const firstWeekday = (new Date(year, month, 1).getDay() + 6) % 7;
   const daysInMonth = new Date(year, month + 1, 0).getDate();
 
@@ -86,13 +82,11 @@ function SidebarCalendar({
   const handleSelect = (day) => {
     const { start, end } = range;
 
-    // Start a new range, or restart if a full range already exists
     if (!start || (start && end)) {
       onChange?.({ start: day, end: null });
       return;
     }
 
-    // Second click: order the dates correctly
     if (day < start) {
       onChange?.({ start: day, end: start });
     } else {

@@ -111,8 +111,6 @@ export default function PresentValueCompareCard({
           </div>
         </fieldset>
 
-        {/* No aria-live here: the results change on every keystroke and
-            would be announced over and over. */}
         <dl className="capital-studio__results">
           <div className="capital-studio__row">
             <dt className="capital-studio__label">{t.grows(years)}</dt>

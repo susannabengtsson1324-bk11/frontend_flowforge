@@ -9,7 +9,7 @@ import {
   DialogTitle,
 } from "./ui/dialog.jsx";
 import { ToggleGroup, ToggleGroupItem } from "./ui/toggle-group.jsx";
-// NOTE: rename geoLocale.js -> geo-locale.js
+
 import {
   countryFromCoords,
   getPosition,
@@ -61,12 +61,6 @@ const TEXT = {
   },
 };
 
-/**
- * Props
- *  open, onOpenChange  - controlled dialog state
- *  language            - current app language ("en" | "sv") for the dialog text
- *  onApply({language, currency, timestamp}) - call your existing setters here
- */
 export default function LocationDialog({
   open,
   onOpenChange,
@@ -78,7 +72,6 @@ export default function LocationDialog({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  // The dialog is shown at every sign-in, so start fresh each time it opens.
   useEffect(() => {
     if (open) {
       setChoice("share");
@@ -103,7 +96,6 @@ export default function LocationDialog({
     setLoading(true);
     try {
       const position = await getPosition();
-      // timestamp lives on position, lat/lng on position.coords
       const { latitude, longitude } = position.coords;
       const country = await countryFromCoords(latitude, longitude);
 
@@ -118,8 +110,6 @@ export default function LocationDialog({
       });
       onOpenChange(false);
     } catch (caught) {
-      // GeolocationPositionError: code 1 denied, 2 unavailable, 3 timeout.
-      // The browser's own message is English, so use ours when we have one.
       setError({
         code: caught?.code,
         message: t.codes[caught?.code] ?? caught?.message,
@@ -142,8 +132,6 @@ export default function LocationDialog({
         <ToggleGroup
           type="single"
           value={choice}
-          // Radix sends "" when the active item is clicked again; ignore it
-          // so one option always stays selected.
           onValueChange={(value) => value && setChoice(value)}
           aria-label={t.title}
         >

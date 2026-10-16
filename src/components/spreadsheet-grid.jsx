@@ -11,8 +11,6 @@ import {
 } from "../lib/finance.js";
 import { ScrollArea } from "./ui/scroll-area.jsx";
 
-// The buttons are shown in capitals by CSS (text-transform), so the texts
-// here are written normally.
 const TEXT = {
   en: {
     title: "Spreadsheet & After-Tax Engine",
@@ -58,7 +56,6 @@ function getCompoundingPeriods(marketRates) {
   return Number.isFinite(periods) && periods > 0 ? periods : 1;
 }
 
-// Keeps the raw text while typing so "-", "2." or an empty box isn't rewritten.
 function NumberCell({ id, value, onChange, min, step, className }) {
   const [draft, setDraft] = useState(null);
 
@@ -95,7 +92,7 @@ export default function SpreadsheetGrid({
 }) {
   const text = TEXT[language] ?? TEXT.en;
   const titleId = useId();
-  // Prefix for the input ids, so they stay unique if the grid is used twice.
+
   const idPrefix = useId();
   const [showJSON, setShowJSON] = useState(false);
 
@@ -284,7 +281,6 @@ export default function SpreadsheetGrid({
         </table>
       </ScrollArea>
 
-      {/* Scrollable, so it is focusable and named for keyboard users. */}
       {showJSON && (
         <pre
           className="spreadsheet-grid__json"

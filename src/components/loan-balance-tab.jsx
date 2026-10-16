@@ -43,8 +43,6 @@ const TEXT = {
   },
 };
 
-// Custom tooltip so it is styled with classes instead of Recharts' inline
-// contentStyle / labelStyle / itemStyle props.
 function ChartTooltip({ active, payload, label, format, names, paymentLabel }) {
   if (!active || !payload?.length) return null;
 
@@ -63,9 +61,6 @@ function ChartTooltip({ active, payload, label, format, names, paymentLabel }) {
   );
 }
 
-// Balance trajectory chart, styled like the Loan Workbench chart (.lb panel).
-// Solid area = selected discounting, dashed line = the alternative.
-// `format` lets the parent pass a formatter that follows the sidebar currency/language.
 export default function LoanBalanceCurve({
   data,
   currentMonth,
@@ -106,11 +101,8 @@ export default function LoanBalanceCurve({
       </header>
 
       <div className="loan-builder__body">
-        {/* The SVG has no text alternative of its own, so the chart is exposed
-            as one image with a written summary. */}
         <div className="flowforge-chart" role="img" aria-label={summary}>
           <ResponsiveContainer width="100%" height="100%">
-            {/* ComposedChart so the dashed Line renders next to the Area */}
             <ComposedChart
               data={data}
               margin={{ top: 8, right: 12, bottom: 4, left: 4 }}
@@ -122,8 +114,7 @@ export default function LoanBalanceCurve({
                 </linearGradient>
               </defs>
               <CartesianGrid vertical={false} />
-              {/* Numeric axis, so the current-payment marker works even when it
-                  falls between the sampled points */}
+
               <XAxis
                 dataKey="month"
                 type="number"

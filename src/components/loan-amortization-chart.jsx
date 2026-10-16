@@ -34,7 +34,6 @@ const TEXT = {
   },
 };
 
-// Visualization timeline of the loan from user (equity) vs bank (interest) perspective.
 export default function LoanAmortizationChart({ loan, language = "en" }) {
   const text = TEXT[language] ?? TEXT.en;
   const titleId = useId();
@@ -92,7 +91,6 @@ export default function LoanAmortizationChart({ loan, language = "en" }) {
     );
   }
 
-  // Horizontal datatip position as % of the bar area, clamped to the edges.
   const tipCenter = active ? ((active.y - 0.5) / yearly.length) * 100 : 0;
   const tipLeft = Math.min(Math.max(tipCenter, 18), 82);
 
@@ -108,8 +106,6 @@ export default function LoanAmortizationChart({ loan, language = "en" }) {
     barsRef.current?.querySelector(`[data-year="${next}"]`)?.focus();
   };
 
-  // Enter and Space are handled natively by <button> (they fire onClick),
-  // so only the arrow/Home/End navigation is needed here.
   const handleBarKeyDown = (event, d) => {
     const targets = {
       ArrowRight: d.y + 1,
@@ -163,8 +159,6 @@ export default function LoanAmortizationChart({ loan, language = "en" }) {
       </header>
 
       <div className="loan-amortization-chart__plot">
-        {/* Visual tooltip only: every bar already has a full aria-label, so
-            this is hidden from screen readers to avoid reading it twice. */}
         {active && (
           <div
             aria-hidden="true"
@@ -232,9 +226,6 @@ export default function LoanAmortizationChart({ loan, language = "en" }) {
 
                 const label = `${text.year} ${d.y}: ${text.payment.toLowerCase()} ${fmtCurrency(d.payment, 0)}, ${text.principal.toLowerCase()} ${fmtCurrency(d.principal, 0)}, ${text.interest.toLowerCase()} ${fmtCurrency(d.interest, 0)}, ${text.balance.toLowerCase()} ${fmtCurrency(d.balance, 0)}`;
 
-                // A real <button> replaces div[role=button]. Its children must
-                // be phrasing content, so <span> (display:block in CSS) is used
-                // instead of <div>.
                 return (
                   <button
                     key={d.y}
@@ -255,9 +246,6 @@ export default function LoanAmortizationChart({ loan, language = "en" }) {
                     onKeyDown={(event) => handleBarKeyDown(event, d)}
                   >
                     <span className="loan-amortization-chart__stack">
-                      {/* Heights are computed from the loan data at runtime.
-                          min-height: 2px now lives in CSS (.loan-amortization-chart__segment);
-                          empty segments are simply not rendered. */}
                       {d.interest > 0 && (
                         <span
                           className="loan-amortization-chart__segment loan-amortization-chart__segment--interest"

@@ -8,9 +8,7 @@ import {
   loanPMT,
   outstandingBalance,
 } from "../lib/finance.js";
-// NOTE: these two files must be renamed to lowercase with hyphens:
-//   loanMath.js          -> loan-math.js
-//   loanSpotlightData.js -> loan-spotlight-data.js
+
 import { makeCurrencyFormatter } from "../lib/currency-formatter.js";
 import { loanText } from "../lib/loan-presets.js";
 import { LOAN_SCENARIOS, scenarioName } from "../lib/loan-spotlight-data.js";
@@ -79,8 +77,6 @@ const TEXT = {
   },
 };
 
-// Stat tile (same panel as the Loan Workbench stats).
-// Rendered as a term/description pair, so it must sit inside a <dl>.
 function Stat({ label, value, tone, sub }) {
   return (
     <div className="loan-workbench__stat">
@@ -95,7 +91,6 @@ function Stat({ label, value, tone, sub }) {
   );
 }
 
-// Range input styled like the Parameter Console sliders
 function RangeField({
   id,
   label,
@@ -136,14 +131,6 @@ function RangeField({
   );
 }
 
-/**
- * Props (all come from App.jsx)
- *  loan        - the loan selected elsewhere in the demo (Loan Workbench)
- *  params      - valuation parameters (params.compounding sets the initial mode)
- *  currency    - sidebar currency ("SEK" | "USD" | "EUR")
- *  language    - sidebar language ("en" | "sv")
- *  goldRates   - from useGoldRates(), shown in the strip at the top
- */
 export default function LoanSpotlight({
   loan: appLoan,
   params,
@@ -159,11 +146,10 @@ export default function LoanSpotlight({
     [language, currency],
   );
 
-  // "Current loan" mirrors the loan chosen in the rest of the demo.
   const scenarios = useMemo(() => {
     const current = {
       id: "current",
-      // The app loan keeps its name inside `text` (see loan-presets.js).
+
       name:
         loanText(appLoan, language).name || appLoan?.name || text.currentLoan,
       principal: Number(appLoan?.principal) || 250000,
@@ -185,14 +171,12 @@ export default function LoanSpotlight({
   );
   const [paymentsMade, setPaymentsMade] = useState(0);
 
-  // Reset the sliders when a different loan is selected or the app loan changes.
   useEffect(() => {
     setApr(loan.annualRate);
     setYears(loan.years);
     setPaymentsMade(0);
   }, [loan.id, loan.annualRate, loan.years]);
 
-  // Follow the compounding mode set in the Valuation Lab.
   useEffect(() => {
     setCompounding(
       params?.compounding === "continuous" ? "continuous" : "discrete",
@@ -242,14 +226,12 @@ export default function LoanSpotlight({
 
   return (
     <section className="loan-workbench" aria-labelledby={titleId}>
-      {/* Gold standard strip, sized to the loan being looked at */}
       <GoldCurrencyStrip
         gold={goldRates}
         amount={loan.principal}
         currencyCode={currency}
       />
 
-      {/* Top bar: title + loan selector */}
       <header className="loan-workbench__bar">
         <span className="loan-workbench__pipe" aria-hidden="true" />
         <h2 id={titleId} className="loan-workbench__title">
@@ -275,7 +257,6 @@ export default function LoanSpotlight({
         </div>
       </header>
 
-      {/* Derivation chain: APR → period rate → EAR → payment */}
       <dl className="loan-workbench__stats">
         <Stat
           label={text.statedApr}
@@ -305,7 +286,6 @@ export default function LoanSpotlight({
         />
       </dl>
 
-      {/* Dynamic query controls */}
       <section
         className="loan-workbench__card"
         aria-labelledby="loan-spotlight-controls-title"
@@ -349,8 +329,6 @@ export default function LoanSpotlight({
             variant="outline"
             aria-label={text.discountingMode}
             value={compounding}
-            // Radix single toggle groups send "" when the active item is
-            // clicked again; ignore that so one option always stays selected.
             onValueChange={(v) => v && setCompounding(v)}
           >
             <ToggleGroupItem
@@ -374,7 +352,6 @@ export default function LoanSpotlight({
         </div>
       </section>
 
-      {/* Balance scrubber */}
       <section
         className="loan-workbench__card"
         aria-labelledby="loan-spotlight-scrubber-title"

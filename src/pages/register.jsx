@@ -3,7 +3,7 @@ import AuthLayout from "../components/auth-layout.jsx";
 import { Button } from "../components/ui/button.jsx";
 import { Input } from "../components/ui/input.jsx";
 import { Label } from "../components/ui/label.jsx";
-// NOTE: authApi.js -> auth-api.js, FlowForge-1.svg -> flowforge-1.svg
+
 import {
   checkNewPassword,
   MIN_PASSWORD_LENGTH,
@@ -80,7 +80,6 @@ export default function Register({
       const { user } = await register({ email, password, language });
       onRegister?.(user);
     } catch (caught) {
-      // caught.message comes from the API and may be English-only.
       setError(caught?.message || t.failed);
     } finally {
       setLoading(false);

@@ -124,7 +124,6 @@ export default function SavingsPlanCard({
           ))}
         </ToggleGroup>
 
-        {/* No aria-live: the results change on every keystroke. */}
         <dl className="capital-studio__results">
           <div className="capital-studio__row">
             <dt className="capital-studio__label">

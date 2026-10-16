@@ -88,7 +88,6 @@ const TEXT = {
   },
 };
 
-/** Sidebar body: logo, settings, links, notes and the footer with logout. */
 export default function AppSidebar({
   language = "en",
   onLanguageChange,
@@ -189,7 +188,6 @@ export default function AppSidebar({
                   size="sm"
                   aria-labelledby="density-label"
                   value={viewDensity}
-                  // Radix sends "" when the active item is clicked again.
                   onValueChange={(value) => value && onViewDensityChange(value)}
                 >
                   <ToggleGroupItem value="comfortable">

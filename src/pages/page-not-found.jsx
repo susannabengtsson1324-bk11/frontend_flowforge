@@ -35,7 +35,6 @@ export default function PageNotFound({ language = "en" }) {
 
   useEffect(() => {
     const previous = document.title;
-    // Same "Name – FlowForge" pattern as the other pages.
     document.title = `${copy.title} – FlowForge`;
 
     return () => {
@@ -43,7 +42,6 @@ export default function PageNotFound({ language = "en" }) {
     };
   }, [copy.title]);
 
-  // React Router stores the in-app history position in history.state.idx.
   const canGoBack = (window.history.state?.idx ?? 0) > 0;
 
   return (

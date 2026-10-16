@@ -47,12 +47,12 @@ const TEXT = {
   },
 };
 
-// Keeps a checkbox/radio menu open after it is chosen.
+
 function keepOpen(event) {
   event.preventDefault();
 }
 
-/** File / View / Actions menu bar at the top of the sidebar. */
+
 export default function AppMenubar({
   language = "en",
   showGrid,
@@ -129,7 +129,6 @@ export default function AppMenubar({
         </MenubarMenu>
 
         <MenubarMenu>
-          {/* Opens the command palette instead of a dropdown. */}
           <MenubarTrigger
             onPointerDown={(event) => {
               event.preventDefault();

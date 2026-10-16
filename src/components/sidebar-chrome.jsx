@@ -24,19 +24,16 @@ const TEXT = {
   },
 };
 
-/** Collapses the sidebar on phones and expands it on desktop when the window crosses 768px. */
 export function SidebarBreakpointSync({ mobile }) {
   const { setOpen } = useSidebar();
 
   useEffect(() => {
     setOpen(!mobile);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mobile]);
 
   return null;
 }
 
-/** Renders the sidebar inline on desktop and inside a left sheet on mobile. */
 export function SidebarShell({ mobile, language = "en", children }) {
   const { open, setOpen } = useSidebar();
   const text = TEXT[language] ?? TEXT.en;
@@ -58,12 +55,10 @@ export function SidebarShell({ mobile, language = "en", children }) {
   );
 }
 
-/** Semicircle tab on the sidebar edge that opens and closes it. */
 export function SidebarEdgeTrigger({ mobile, language = "en" }) {
   const { open } = useSidebar();
   const text = TEXT[language] ?? TEXT.en;
 
-  // The position is chosen with a class, so no inline style is needed.
   const position = mobile
     ? "sidebar-edge--mobile"
     : open

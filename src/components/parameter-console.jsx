@@ -67,8 +67,6 @@ const TEXT = {
 
 const FREQUENCY_VALUES = [12, 4, 1, Infinity];
 
-// `tone` replaces the old inline `color` prop. The colours now live in CSS
-// (.parameter-console__slider--orange / --green / --white).
 function Slider({
   id,
   label,

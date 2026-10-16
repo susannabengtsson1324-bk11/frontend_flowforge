@@ -2,8 +2,6 @@ import { useState } from "react";
 import { Lock, LogIn as LogInIcon, Mail, Loader2 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-// NOTE: authApi.js -> auth-api.js, authReturnTo.js -> auth-return-to.js,
-//       (wordmark file keeps its name flowforgewordmark.svg)
 import { signIn } from "../lib/auth-api.js";
 import { safeReturnTo } from "../lib/auth-return-to.js";
 import { Input } from "../components/ui/input.jsx";
@@ -66,7 +64,6 @@ export default function LogIn({ onLogin, onForgotPassword, language = "en" }) {
       onLogin?.(user);
       navigate(returnTo, { replace: true });
     } catch (caught) {
-      // caught.message comes from the API and may be English-only.
       setError(caught?.message || t.error);
     } finally {
       setLoading(false);

@@ -101,7 +101,6 @@ export default function CashflowSchedule({
   const [deleteIndex, setDeleteIndex] = useState(null);
   const headingId = useId();
 
-  // Rows keep their index in the source array so actions target the right entry.
   let running = 0;
   const rows = cashflows
     .map((cashflow, index) => ({ ...cashflow, index }))

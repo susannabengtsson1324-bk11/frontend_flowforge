@@ -152,11 +152,9 @@ function App() {
   const isMobile = useIsMobile();
   const goldRates = useGoldRates();
 
-  // Session
   const [signedIn, setSignedIn] = useState(readSignedIn);
   const [user, setUser] = useState(readUser);
 
-  // Workspace and view settings
   const [language, setLanguage] = useState("en");
   const [currency, setCurrency] = useState("SEK");
   const [showGrid, setShowGrid] = useState(false);
@@ -168,11 +166,9 @@ function App() {
   const [activeStudioSection, setActiveStudioSection] = useState("overview");
   const [period, setPeriod] = useState({ start: null, end: null });
 
-  // Location prompt (shown once after login) and the timestamp it returns
   const [locationOpen, setLocationOpen] = useState(false);
   const [locatedAt, setLocatedAt] = useState(null);
 
-  // Scenario data
   const [params, setParams] = useState({
     discountRate: 0.05,
     taxRate: 0.25,
@@ -211,7 +207,6 @@ function App() {
   }, [language]);
 
   useEffect(() => {
-    // Unknown paths: PageNotFound sets its own (translated) title.
     if (PAGE_TITLES[pathname]) document.title = PAGE_TITLES[pathname];
   }, [pathname]);
 
@@ -220,12 +215,10 @@ function App() {
     if (scenario.notes) setNotes(scenario.notes);
   }
 
-  // Opens the location dialog every time the user signs in or registers.
   function promptForLocation() {
     setLocationOpen(true);
   }
 
-  // Numbers are written in the chosen language and currency (fmtCurrency etc.).
   setFormatLocale(language, currency);
 
   const annualRate = Number(params.discountRate) || 0;
@@ -363,7 +356,6 @@ function App() {
     navigateFromCommand("studio", "capital-studio-sections");
   }
 
-  // The rate in the top bar: opens the Valuation Lab and the discount-rate slider.
   function showDiscountRate() {
     navigateFromCommand("valuation", "discount-rate");
   }
@@ -623,7 +615,6 @@ function App() {
         />
 
         <section id="capital" aria-label="Capital workspaces">
-          {/* The Loan Spotlight tab shows its own gold strip at the top. */}
           {activeWorkspace !== "spotlight" && (
             <GoldCurrencyStrip
               gold={goldRates}

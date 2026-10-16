@@ -17,8 +17,6 @@ function readStored(key, fallback) {
   }
 }
 
-// `id` is the key used for remembering open/closed. It stays the same when the
-// language changes, while `title` is the translated text shown to the user.
 function SidebarSection({ id, title, defaultOpen = false, children }) {
   const storageKey = id ?? title;
   const [open, setOpen] = useState(() => readStored(storageKey, defaultOpen));
@@ -30,9 +28,7 @@ function SidebarSection({ id, title, defaultOpen = false, children }) {
         STORAGE_PREFIX + storageKey,
         next ? "open" : "closed",
       );
-    } catch {
-      // Storage can be blocked; the section still works for this visit.
-    }
+    } catch {}
   };
 
   return (

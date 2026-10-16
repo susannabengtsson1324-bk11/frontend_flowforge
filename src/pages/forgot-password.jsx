@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Loader2, Mail } from "lucide-react";
 import AuthLayout from "../components/auth-layout.jsx";
-// NOTE: authApi.js was renamed to auth-api.js
+
 import { requestPasswordReset } from "../lib/auth-api.js";
 
 const TEXT = {
@@ -82,8 +82,6 @@ export default function ForgotPassword({ onBackToLogin, language = "en" }) {
       }
     >
       {sent ? (
-        // Focus moves here after sending, so the message is read out once.
-        // (role="status" on top of that would announce it twice.)
         <div className="forgot-password-sent" tabIndex={-1} ref={sentRef}>
           <p>
             {t.sentBefore}

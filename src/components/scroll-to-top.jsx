@@ -23,7 +23,6 @@ export default function ScrollToTop() {
   const navigationType = useNavigationType();
 
   useEffect(() => {
-    // Preserve browser scroll restoration when navigating back or forward.
     if (navigationType === "POP") return;
 
     if (!hash) {
@@ -35,7 +34,6 @@ export default function ScrollToTop() {
     let timer;
     let waited = 0;
 
-    // The target may render a moment after navigation, so retry briefly.
     const scrollToTarget = () => {
       const target = document.getElementById(id);
 

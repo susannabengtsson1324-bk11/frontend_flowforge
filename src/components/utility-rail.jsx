@@ -35,7 +35,6 @@ export default function UtilityRail({
   const text = LABELS[language] ?? LABELS.en;
   const groupRef = useRef(null);
 
-  // Keep the active scenario visible when the list scrolls horizontally.
   useEffect(() => {
     const active = groupRef.current?.querySelector('[aria-pressed="true"]');
     active?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
@@ -126,7 +125,6 @@ export default function UtilityRail({
         </div>
 
         {ticker.length > 0 && (
-          // aria-label is not allowed on a plain div, so the group has a role.
           <div
             className="utility-rail-bar__ticker"
             role="group"
@@ -138,8 +136,6 @@ export default function UtilityRail({
                   ? "utility-rail-bar__ticker-value utility-rail-bar__ticker-value--ear"
                   : "utility-rail-bar__ticker-value";
 
-              // A rate with an onSelect is a button that takes the visitor to
-              // the place where it can be changed.
               if (item.onSelect) {
                 return (
                   <button

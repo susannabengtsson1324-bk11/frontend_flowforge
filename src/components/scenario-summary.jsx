@@ -24,7 +24,7 @@ const LABELS = {
     rate: "Interest rate",
     term: "Term",
     years: (n) => `${n} years`,
-    // The value shown is the total paid per year, not a count of payments.
+
     payment: "Annual payment",
     overviewIntro:
       "Your scenario at a glance. Open a section to see the details.",
@@ -99,8 +99,6 @@ export default function ScenarioSummary({
     { value: "loan", label: text.loan },
   ];
 
-  // The block had no heading, so it was missing from the page outline.
-  // The h2 is visually hidden; the tabs below stay as they were.
   return (
     <section aria-labelledby={titleId}>
       <h2 id={titleId} className="sr-only">

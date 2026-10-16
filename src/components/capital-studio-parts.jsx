@@ -79,8 +79,6 @@ export function PercentField({ id, label, value, onChange }) {
   );
 }
 
-// language: "en" | "sv". Controls the screen-reader label of the "?" button.
-// name: short term used in that label (falls back to label when it is a string).
 export function Term({ label, hint, name, language = "en" }) {
   const text = TERM_TEXT[language] ?? TERM_TEXT.en;
   const termName = name ?? (typeof label === "string" ? label : text.fallback);

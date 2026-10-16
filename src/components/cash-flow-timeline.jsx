@@ -54,7 +54,6 @@ export default function CashFlowTimeline({
   const [formError, setFormError] = useState("");
   const maxTime = Math.max(Number(maxT) || 0, 1);
 
-  // The same discounting as the hero header, the table and the export.
   const discounting = { compounding, frequency };
 
   const percentOf = useCallback(

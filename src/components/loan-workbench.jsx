@@ -7,7 +7,7 @@ import {
   fmtCurrency,
   fmtPct,
 } from "../lib/finance.js";
-// NOTE: rename loanPresets.js -> loan-presets.js
+
 import { LOAN_PRESETS, loanText } from "../lib/loan-presets.js";
 import LoanAmortizationChart from "./loan-amortization-chart.jsx";
 import { Meter } from "./ui/meter.jsx";
@@ -71,7 +71,6 @@ const TEXT = {
   },
 };
 
-// Stat tile. Rendered as a term/description pair, so it must sit inside a <dl>.
 function Stat({ label, value, tone = "in" }) {
   return (
     <div className="loan-workbench__stat">
@@ -125,7 +124,6 @@ export default function LoanWorkbench({
     );
   }
 
-  // Moved below the guard so loanText() never receives null.
   const copy = loanText(loan, language);
 
   const monthly = loanSchedule(
@@ -151,7 +149,7 @@ export default function LoanWorkbench({
 
   const payoff = new Date();
   payoff.setMonth(payoff.getMonth() + Math.round(loan.years * 12));
-  // Was hardcoded to "sv-SE" for both languages.
+
   const payoffDate = payoff.toLocaleDateString(text.locale, {
     year: "numeric",
     month: "short",
