@@ -106,7 +106,6 @@
   --font-body: "Literaturnaya", serif;
   --font-heading: "Fredoka", sans-serif;
   --font-ui: "Hanken Grotesk", sans-serif;
-  --font-mono: ui-monospace, Consolas, monospace;
   --font-display: "Limelight", Georgia, serif;
   --background: 0 0% 0%;
   --foreground: 0 0% 100%;
@@ -161,6 +160,7 @@ body {
   color: var(--text-color);
   font-family: var(--font-body);
   font-weight: 400;
+  line-height: 1.5;
 }
 
 main {
@@ -251,6 +251,33 @@ h2 {
 
 h3 {
   font-size: clamp(1.15rem, 4vw, 1.5rem);
+}
+
+.loan-workbench__title,
+.loan-workbench__card-title,
+.loan-workbench__label,
+.loan-builder__title,
+.loan-amortization-chart__title,
+.cash-flow-timeline__title,
+.cash-flow-schedule .cash-flow-heading,
+.spreadsheet-grid__title,
+.spreadsheet-grid__stat-label,
+.valuation-matrix__title,
+.valuation-matrix__label,
+.capital-studio .capital-studio__title,
+.parameter-console__title,
+.parameter-console__label,
+.data-table th,
+.ff-alert-title,
+.flowforge-context-menu__item {
+  word-spacing: 0.08em;
+}
+
+.hero__intro p,
+.flowforge-card__content,
+.loan-builder__intro,
+.chart-caption {
+  word-spacing: 0.03em;
 }
 
 /* ==========================================================================
@@ -3743,7 +3770,7 @@ legend {
   align-items: center;
   gap: 0.5rem;
   margin: 0 0 0.75rem;
-  font-family: var(--font-mono);
+  font-family: "Hanken Grotesk", sans-serif;
   font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -3772,8 +3799,8 @@ legend {
   font-family: var(--font-ui);
   font-size: clamp(2rem, 11vw, 4.5rem);
   font-weight: 700;
-  line-height: 0.95;
-  letter-spacing: -0.02em;
+  line-height: 1.05;
+  word-spacing: -0.03em;
   overflow-wrap: break-word;
 }
 
@@ -3835,7 +3862,7 @@ legend {
   margin: 0;
   overflow-wrap: break-word;
   color: #fff;
-  font-family: var(--font-mono);
+  font-family: "Hanken Grotesk", sans-serif;
   font-weight: 600;
 }
 
@@ -3913,7 +3940,7 @@ legend {
   border: 1px solid rgb(255 255 255 / 18%);
   border-radius: 0.75rem;
   background: rgb(255 255 255 / 4%);
-  font-family: var(--font-mono);
+  font-family: "Fredoka", sans-serif;
 }
 
 .npv-strip__summary {
@@ -4729,7 +4756,7 @@ legend {
 
 .parameter-console__derived-detail {
   color: var(--muted-color);
-  font-family: var(--font-mono);
+  font-family: "Fredoka", sans-serif;
   font-size: 0.6875rem;
 }
 
