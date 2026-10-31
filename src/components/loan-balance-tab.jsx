@@ -1,4 +1,3 @@
-// src/components/loan-balance-tab.jsx
 import { useId } from "react";
 import {
   Area,
@@ -19,7 +18,8 @@ const ORANGE = "#ff6610";
 const TEXT = {
   en: {
     title: "Balance trajectory",
-    subtitle: "outstanding balance over loan term",
+    figureLabel: "Figure:",
+    subtitle: "Outstanding balance over loan term",
     continuous: "Continuous",
     discrete: "Discrete",
     alt: "alt",
@@ -31,7 +31,8 @@ const TEXT = {
   },
   sv: {
     title: "Skuldutveckling",
-    subtitle: "kvarvarande skuld under lånetiden",
+    figureLabel: "Figur:",
+    subtitle: "Kvarvarande skuld under lånetiden",
     continuous: "Kontinuerlig",
     discrete: "Diskret",
     alt: "alt.",
@@ -91,13 +92,12 @@ export default function LoanBalanceCurve({
       : text.noData;
 
   return (
-    <section className="loan-builder" aria-labelledby={titleId}>
+    <figure className="loan-builder" aria-labelledby={titleId}>
       <header className="loan-builder__header">
         <span className="loan-builder__pipe" aria-hidden="true" />
         <h3 id={titleId} className="loan-builder__title">
           {text.title}
         </h3>
-        <span className="loan-builder__subtitle">{text.subtitle}</span>
       </header>
 
       <div className="loan-builder__body">
@@ -187,6 +187,11 @@ export default function LoanBalanceCurve({
           </span>
         </div>
       </div>
-    </section>
+
+      <figcaption className="chart-caption">
+        <span className="chart-caption__label">{text.figureLabel}</span>{" "}
+        {text.subtitle}
+      </figcaption>
+    </figure>
   );
 }

@@ -82,7 +82,7 @@ export default function LogIn({ onLogin, onForgotPassword, language = "en" }) {
           <span>© 2026</span>
           <img
             src={FlowForgeWordmark}
-            alt="FlowForge"
+            alt="Plattformens unika logotyp"
             className="auth-footer-logo"
           />
         </span>

@@ -122,8 +122,6 @@ function RangeField({
         max={max}
         step={step}
         value={value}
-        // Screen readers read the formatted value ("20 y", "12 / 240")
-        // instead of the raw number.
         aria-valuetext={format(value)}
         onChange={(event) => onChange(parseFloat(event.target.value))}
       />
@@ -140,6 +138,8 @@ export default function LoanSpotlight({
 }) {
   const text = TEXT[language] ?? TEXT.en;
   const titleId = useId();
+  const controlsTitleId = useId();
+  const scrubberTitleId = useId();
 
   const fmtMoney = useMemo(
     () => makeCurrencyFormatter(language, currency),
@@ -288,12 +288,9 @@ export default function LoanSpotlight({
 
       <section
         className="loan-workbench__card"
-        aria-labelledby="loan-spotlight-controls-title"
+        aria-labelledby={controlsTitleId}
       >
-        <h3
-          id="loan-spotlight-controls-title"
-          className="loan-workbench__card-title"
-        >
+        <h3 id={controlsTitleId} className="loan-workbench__card-title">
           {text.dynamicQuery}
         </h3>
         <div className="parameter-console__sliders">
@@ -354,12 +351,9 @@ export default function LoanSpotlight({
 
       <section
         className="loan-workbench__card"
-        aria-labelledby="loan-spotlight-scrubber-title"
+        aria-labelledby={scrubberTitleId}
       >
-        <h3
-          id="loan-spotlight-scrubber-title"
-          className="loan-workbench__card-title"
-        >
+        <h3 id={scrubberTitleId} className="loan-workbench__card-title">
           {text.scrubber}
         </h3>
         <RangeField

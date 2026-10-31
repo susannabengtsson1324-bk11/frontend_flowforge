@@ -3586,8 +3586,7 @@ legend {
 }
 
 .app-inset {
-  flex: 1 1 0%;
-  width: auto;
+  flex: 1;
   max-width: 100%;
   min-width: 0;
   padding: 0 0.75rem 0.75rem;
@@ -4974,6 +4973,21 @@ legend {
   margin-top: 1.25rem;
 }
 
+.loan-builder__caption {
+  font-family: "Fredoka", sans-serif;
+  font-weight: 300; /* Light */
+  font-size: 0.875rem;
+  line-height: 1.4;
+  margin-top: 0.5rem; /* close to the chart it describes */
+  max-width: 65ch;
+  padding: 1rem;
+}
+
+.loan-builder__caption-label {
+  color: #66ff10;
+  font-weight: 400; /* optional: slightly heavier than the Light text */
+}
+
 /* ==========================================================================
    48. Loan workbench
    ========================================================================== */
@@ -5291,10 +5305,13 @@ legend {
 
 .loan-amortization-chart {
   min-width: 0;
+  margin: 0;
   border: 1px solid rgb(255 255 255 / 18%);
   border-radius: 0.75rem;
   background: rgb(255 255 255 / 4%);
   font-family: var(--font-mono);
+  --axis-width: 5rem;
+  --axis-gap: 0.5rem;
 }
 
 .loan-amortization-chart__empty {
@@ -5341,14 +5358,34 @@ legend {
 }
 
 .loan-amortization-chart__legend {
+  display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 0.75rem;
-  color: var(--muted-color);
+  gap: 0.5rem 1.25rem;
+  margin: 0 0 0.75rem;
+  padding: 0 1rem 0 calc(1rem + var(--axis-width) + var(--axis-gap));
+  list-style: none;
   font-size: 11px;
 }
 
 .loan-amortization-chart__legend-item {
-  gap: 0.375rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.loan-amortization-chart__legend-item::before {
+  content: "";
+  width: 0.75em;
+  height: 0.75em;
+  border-radius: 2px;
+}
+
+.loan-amortization-chart__legend-item--principal::before {
+  background: #66ff10;
+}
+
+.loan-amortization-chart__legend-item--interest::before {
+  background: #ff6610;
 }
 
 .loan-amortization-chart__swatch {
@@ -5413,7 +5450,7 @@ legend {
 
 .loan-amortization-chart__body {
   display: flex;
-  gap: 0.5rem;
+  gap: var(--axis-gap);
   padding: 1rem;
 }
 
@@ -5428,6 +5465,7 @@ legend {
   color: var(--muted-color);
   font-size: 11px;
   text-align: right;
+  width: var(--axis-width);
 }
 
 .loan-amortization-chart__chart {
@@ -5523,6 +5561,21 @@ legend {
 
 .loan-amortization-chart__bar.is-active .loan-amortization-chart__year {
   color: #fff;
+}
+
+.chart-caption {
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-weight: 300;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  margin: 0;
+  padding: 0.5rem 1rem 2rem;
+  max-width: 65ch;
+}
+
+.chart-caption__label {
+  color: #66ff10;
+  font-weight: 400;
 }
 
 /* ==========================================================================

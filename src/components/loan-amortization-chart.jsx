@@ -17,6 +17,9 @@ const TEXT = {
     interestShare: "Interest share",
     groupLabel:
       "Yearly loan amortization bar chart. Use arrow keys to move between years, Enter to pin one.",
+    figureLabel: "Figure:",
+    description:
+      "Each bar is one year of payments. The lower part is principal, which builds your equity; the upper part is interest paid to the bank.",
   },
   sv: {
     title: "Låntidslinje · Du mot banken",
@@ -31,12 +34,16 @@ const TEXT = {
     interestShare: "Andel ränta",
     groupLabel:
       "Stapeldiagram över årlig amortering. Använd piltangenterna för att byta år och Enter för att fästa ett år.",
+    figureLabel: "Figur:",
+    description:
+      "Varje stapel är ett års betalningar. Den nedre delen är amortering, som bygger ditt eget kapital; den övre delen är ränta till banken.",
   },
 };
 
 export default function LoanAmortizationChart({ loan, language = "en" }) {
   const text = TEXT[language] ?? TEXT.en;
   const titleId = useId();
+  const descId = useId();
   const [hoveredYear, setHoveredYear] = useState(null);
   const [pinnedYear, setPinnedYear] = useState(null);
   const [focusYear, setFocusYear] = useState(1);
@@ -121,10 +128,10 @@ export default function LoanAmortizationChart({ loan, language = "en" }) {
   };
 
   return (
-    <section
-      id="loan-chart"
+    <figure
       className="loan-amortization-chart"
       aria-labelledby={titleId}
+      aria-describedby={descId}
       onKeyDown={(event) => {
         if (event.key === "Escape") {
           setPinnedYear(null);
@@ -138,23 +145,6 @@ export default function LoanAmortizationChart({ loan, language = "en" }) {
           <h3 id={titleId} className="loan-amortization-chart__title">
             {text.title}
           </h3>
-        </div>
-
-        <div className="loan-amortization-chart__legend">
-          <span className="loan-amortization-chart__legend-item">
-            <span
-              className="loan-amortization-chart__swatch loan-amortization-chart__swatch--principal"
-              aria-hidden="true"
-            />
-            {text.legendPrincipal}
-          </span>
-          <span className="loan-amortization-chart__legend-item">
-            <span
-              className="loan-amortization-chart__swatch loan-amortization-chart__swatch--interest"
-              aria-hidden="true"
-            />
-            {text.legendInterest}
-          </span>
         </div>
       </header>
 
@@ -272,6 +262,19 @@ export default function LoanAmortizationChart({ loan, language = "en" }) {
           </div>
         </div>
       </div>
-    </section>
+      <ul className="loan-amortization-chart__legend">
+        <li className="loan-amortization-chart__legend-item loan-amortization-chart__legend-item--principal">
+          {text.legendPrincipal}
+        </li>
+        <li className="loan-amortization-chart__legend-item loan-amortization-chart__legend-item--interest">
+          {text.legendInterest}
+        </li>
+      </ul>
+
+      <figcaption id={descId} className="chart-caption">
+        <span className="chart-caption__label">{text.figureLabel}</span>{" "}
+        {text.description}
+      </figcaption>
+    </figure>
   );
 }
