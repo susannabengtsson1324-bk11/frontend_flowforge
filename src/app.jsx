@@ -520,6 +520,7 @@ function App() {
           activeKey={activeScenarioKey}
           onSelect={setActiveScenarioKey}
           language={language}
+          visibleCount={1}
           ticker={[
             {
               label: language === "sv" ? "Diskonteringsränta" : "Discount rate",

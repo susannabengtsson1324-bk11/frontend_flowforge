@@ -15,11 +15,13 @@ const TEXT = {
     interest: "Interest",
     balance: "Balance left",
     interestShare: "Interest share",
-    groupLabel:
-      "Yearly loan amortization bar chart. Use arrow keys to move between years, Enter to pin one.",
+    groupLabel: "Years",
+    groupHelp:
+      "Use the arrow keys to move between years, Home and End to jump to the first or last, Enter to pin a year and Escape to clear.",
     figureLabel: "Figure:",
-    description:
-      "Each bar is one year of payments. The lower part is principal, which builds your equity; the upper part is interest paid to the bank.",
+    descriptionLead: "Each bar is one year of payments.",
+    descriptionRest:
+      "The lower part is principal, which builds your equity; the upper part is interest paid to the bank.",
   },
   sv: {
     title: "Låntidslinje · Du mot banken",
@@ -32,11 +34,13 @@ const TEXT = {
     interest: "Ränta",
     balance: "Kvarvarande skuld",
     interestShare: "Andel ränta",
-    groupLabel:
-      "Stapeldiagram över årlig amortering. Använd piltangenterna för att byta år och Enter för att fästa ett år.",
+    groupLabel: "År",
+    groupHelp:
+      "Använd piltangenterna för att byta år, Home och End för att hoppa till första eller sista, Enter för att fästa ett år och Escape för att rensa.",
     figureLabel: "Figur:",
-    description:
-      "Varje stapel är ett års betalningar. Den nedre delen är amortering, som bygger ditt eget kapital; den övre delen är ränta till banken.",
+    descriptionLead: "Varje stapel är ett års betalningar.",
+    descriptionRest:
+      "Den nedre delen är amortering, som bygger ditt eget kapital; den övre delen är ränta till banken.",
   },
 };
 
@@ -44,6 +48,7 @@ export default function LoanAmortizationChart({ loan, language = "en" }) {
   const text = TEXT[language] ?? TEXT.en;
   const titleId = useId();
   const descId = useId();
+  const helpId = useId();
   const [hoveredYear, setHoveredYear] = useState(null);
   const [pinnedYear, setPinnedYear] = useState(null);
   const [focusYear, setFocusYear] = useState(1);
@@ -200,11 +205,16 @@ export default function LoanAmortizationChart({ loan, language = "en" }) {
               ))}
             </div>
 
+            <p id={helpId} className="sr-only">
+              {text.groupHelp}
+            </p>
+
             <div
               ref={barsRef}
               className="loan-amortization-chart__bars"
               role="group"
               aria-label={text.groupLabel}
+              aria-describedby={helpId}
             >
               {yearly.map((d) => {
                 const totalH = (d.payment / maxPay) * 100;
@@ -273,7 +283,8 @@ export default function LoanAmortizationChart({ loan, language = "en" }) {
 
       <figcaption id={descId} className="chart-caption">
         <span className="chart-caption__label">{text.figureLabel}</span>{" "}
-        {text.description}
+        {text.descriptionLead}{" "}
+        <span className="chart-caption__line">{text.descriptionRest}</span>
       </figcaption>
     </figure>
   );

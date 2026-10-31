@@ -1,6 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useId, useRef, useState } from "react";
 import { Download, FileJson } from "lucide-react";
 import { fmtPct } from "../lib/finance.js";
+import { Switch } from "./ui/switch.jsx";
 
 const LABELS = {
   en: {
@@ -10,6 +11,8 @@ const LABELS = {
     json: "Export JSON payload",
     excel: "Export CSV",
     rates: "Rates",
+    showAll: "Show all",
+    more: (n) => `+${n}`,
   },
   sv: {
     nav: "Scenariofunktioner",
@@ -18,6 +21,8 @@ const LABELS = {
     json: "Exportera JSON",
     excel: "Exportera CSV",
     rates: "Räntor",
+    showAll: "Visa alla",
+    more: (n) => `+${n}`,
   },
 };
 
@@ -31,14 +36,24 @@ export default function UtilityRail({
   onExportExcel,
   onExportJSON,
   language = "en",
+  visibleCount = 3,
 }) {
   const text = LABELS[language] ?? LABELS.en;
   const groupRef = useRef(null);
+  const groupId = useId();
+  const switchId = useId();
+  const [showAll, setShowAll] = useState(false);
 
-  useEffect(() => {
-    const active = groupRef.current?.querySelector('[aria-pressed="true"]');
-    active?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
-  }, [activeKey]);
+  const hasMore = scenarios.length > visibleCount;
+  let visible =
+    showAll || !hasMore ? scenarios : scenarios.slice(0, visibleCount);
+
+  if (!visible.some((s) => s.key === activeKey)) {
+    const active = scenarios.find((s) => s.key === activeKey);
+    if (active) visible = [...visible.slice(0, visibleCount - 1), active];
+  }
+
+  const hiddenCount = scenarios.length - visible.length;
 
   const handleKeyDown = (event) => {
     const keys = ["ArrowLeft", "ArrowRight", "Home", "End"];
@@ -57,7 +72,7 @@ export default function UtilityRail({
     if (event.key === "End") next = buttons.length - 1;
 
     buttons[next].focus();
-    onSelect?.(scenarios[next].key);
+    onSelect?.(visible[next].key);
   };
 
   return (
@@ -98,14 +113,15 @@ export default function UtilityRail({
             {text.scenario}
           </span>
 
-          <div
+           <div
+            id={groupId}
             ref={groupRef}
             role="group"
             aria-label={text.scenarios}
             onKeyDown={handleKeyDown}
             className="utility-rail__scenarios utility-rail-bar__scenarios"
           >
-            {scenarios.map((scenario) => (
+            {visible.map((scenario) => (
               <button
                 key={scenario.key}
                 type="button"
@@ -122,6 +138,26 @@ export default function UtilityRail({
               </button>
             ))}
           </div>
+
+          {hasMore && (
+            <div className="utility-rail-bar__more">
+              <Switch
+                id={switchId}
+                checked={showAll}
+                onCheckedChange={setShowAll}
+                aria-controls={groupId}
+              />
+              <label htmlFor={switchId} className="utility-rail-bar__more-label">
+                {text.showAll}
+                {!showAll && (
+                  <span className="utility-rail-bar__more-count">
+                    {" "}
+                    {text.more(hiddenCount)}
+                  </span>
+                )}
+              </label>
+            </div>
+          )}
         </div>
 
         {ticker.length > 0 && (
