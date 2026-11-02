@@ -3984,6 +3984,11 @@ legend {
   line-height: 1.6;
 }
 
+.hero__lead em {
+  font-style: normal;
+  color: white; /* the orange accent */
+}
+
 /* Lead (ingress): between h1 and body text in size.
    Two classes (0,2,0) so it beats .hero__intro p (0,1,1). */
 .hero__intro .hero__lead {

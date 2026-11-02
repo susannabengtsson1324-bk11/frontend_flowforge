@@ -90,7 +90,7 @@ const HERO_SCENARIO = {
   en: {
     subtitle: (
       <span className="hero__lead-line">
-        Your investment journey starts here.
+        Your investment journey starts <em>here</em>.
       </span>
     ),
     description:
@@ -99,7 +99,9 @@ const HERO_SCENARIO = {
   },
   sv: {
     subtitle: (
-      <span className="hero__lead-line">Din investeringsresa börjar här.</span>
+      <span className="hero__lead-line">
+        Din investeringsresa börjar <em>här</em>.
+      </span>
     ),
     description:
       "Välj den årliga avkastning du siktar på, anpassa investeringsperioden efter dina behov och se direkt vad framtida kassaflöden är värda i dag. Med FlowForge utforskar du hur dagens beslut påverkar dig på lång sikt.",
