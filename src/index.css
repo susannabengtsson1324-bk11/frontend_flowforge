@@ -3826,15 +3826,12 @@ legend {
 
 /* ==========================================================================
    37. Hero header
+   Replaces the whole of section 37: everything between the
+   "37. Hero header" header and the "38. NPV alerts" header.
+   Order: base (mobile first) → wider screens → wide hero container.
    ========================================================================== */
 
-.hero-metric-label {
-  margin: 0 0 0.25rem;
-  color: var(--muted-color);
-  font-family: var(--font-heading);
-  font-size: 12px;
-  text-transform: uppercase;
-}
+/* --- Frame and background ------------------------------------------------- */
 
 .hero {
   position: relative;
@@ -3842,12 +3839,7 @@ legend {
   overflow: hidden;
   border-bottom: 1px solid rgb(255 255 255 / 18%);
   background:
-    linear-gradient(
-      90deg,
-      rgb(0 0 0 / 88%) 0%,
-      rgb(0 0 0 / 88%) 70%,
-      rgb(0 0 0 / 50%) 100%
-    ),
+    linear-gradient(rgb(0 0 0 / 88%), rgb(0 0 0 / 88%)),
     url("./assets/technology-green-lines-background.jpg") center / cover;
 }
 
@@ -3896,6 +3888,7 @@ legend {
   background: rgb(255 102 16 / 15%);
 }
 
+/* The inner area is the size container for the intro box (see the end). */
 .hero__inner {
   position: relative;
   width: 100%;
@@ -3903,6 +3896,8 @@ legend {
   padding: 1.25rem 0.75rem;
   container: hero / inline-size;
 }
+
+/* --- Mode line and title ------------------------------------------------- */
 
 .hero__mode {
   display: flex;
@@ -3951,6 +3946,68 @@ legend {
   white-space: nowrap;
 }
 
+.hero__initial {
+  font-family: inherit; /* same font as the word = even spacing */
+  color: #00ff66;
+  -webkit-text-stroke: 0.5px rgb(0 255 102 / 40%);
+  paint-order: stroke fill;
+  text-shadow:
+    0.05em 0 rgb(0 255 102 / 18%),
+    -0.035em 0.015em 0 rgb(0 255 102 / 25%),
+    0.015em -0.04em 0 rgb(0 255 102 / 20%);
+}
+
+.kern-tight {
+  margin-left: -0.04em; /* VA, TA: adjust by eye */
+}
+
+/* --- Intro box (mobile first: lead above description, stacked) ----------- */
+
+.hero__intro {
+  box-sizing: border-box;
+  max-width: none;
+  margin-top: clamp(1.5rem, 4cqi, 2.5rem);
+  padding: clamp(1.25rem, 4cqi, 3.2rem); /* same on all four sides: 20 → 51px */
+  border: 1px solid rgb(102 255 16 / 25%);
+  border-radius: 0.75rem;
+  background: linear-gradient(160deg, #000 0%, #07140a 100%);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 60%),
+    0 0 24px rgb(102 255 16 / 8%);
+}
+
+.hero__intro p {
+  max-width: var(--measure); /* 65ch: readable line length */
+  color: #fff;
+  font-family: var(--font-ui);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+/* Lead (ingress): between h1 and body text in size.
+   Two classes (0,2,0) so it beats .hero__intro p (0,1,1). */
+.hero__intro .hero__lead {
+  font-family: var(--font-ui);
+  font-size: clamp(1.25rem, 1rem + 1.5cqi, 1.75rem); /* 20 → 28px */
+  font-weight: 600;
+  line-height: 1.25;
+  text-wrap: balance;
+  color: #66ff10;
+}
+
+.hero__lead-line {
+  display: block;
+}
+
+.hero__lead-line + .hero__lead-line {
+  margin-top: 0.4em;
+}
+
+.hero__lead-accent {
+  color: #ff6610;
+}
+
+/* Call to action: under the description on phones */
 .hero__cta {
   display: inline-flex;
   align-items: center;
@@ -3976,102 +4033,22 @@ legend {
   outline-offset: 3px;
 }
 
-@media (max-width: 479px) {
-  .hero__line {
-    white-space: normal; /* small screens: break only between words */
-  }
-}
-
-@media (max-width: 767px) {
-  .hero {
-    background:
-      linear-gradient(rgb(0 0 0 / 88%), rgb(0 0 0 / 88%)),
-      url("./assets/technology-green-lines-background.jpg") center / cover;
-  }
-}
-
-@container hero (min-width: 52rem) {
-  .hero__intro {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr); /* was 2fr 3fr */
-    align-items: center;
-    gap: 2.5rem;
-  }
-
-  .hero__intro .hero__description {
-    margin-top: 0;
-    padding-left: 2.5rem;
-    border-left: 1px solid rgb(102 255 16 / 20%);
-    font-size: 1.125rem; /* was 1rem: 18px */
-    line-height: 1.6;
-  }
-}
-
-.hero__initial {
-  font-family: inherit; /* same font as the word = even spacing */
-  color: #00ff66;
-  -webkit-text-stroke: 0.5px rgb(0 255 102 / 40%);
-  paint-order: stroke fill;
-  text-shadow:
-    0.05em 0 rgb(0 255 102 / 18%),
-    -0.035em 0.015em 0 rgb(0 255 102 / 25%),
-    0.015em -0.04em 0 rgb(0 255 102 / 20%);
-}
-
-.kern-tight {
-  margin-left: -0.04em; /* VA, TA: adjust by eye */
-}
-
-.hero__intro {
-  box-sizing: border-box;
-  gap: 1rem 2.5rem;
-  max-width: none;
-  margin-top: clamp(1.5rem, 4cqi, 2.5rem); /* was 0.75rem */
-  padding: clamp(1.9rem, 3cqi, 3.2rem); /* same on all four sides: 20 → 48px */
-  border: 1px solid rgb(102 255 16 / 25%);
-  border-radius: 0.75rem;
-  background: linear-gradient(160deg, #000 0%, #07140a 100%);
-  box-shadow:
-    0 0 0 1px rgb(0 0 0 / 60%),
-    0 0 24px rgb(102 255 16 / 8%);
-}
-
-.hero__cta {
-  grid-column: 2;
-  justify-self: start;
-  margin-top: 0;
-  margin-left: calc(
-    2.5rem + 1px
-  ); /* i linje med texten efter den gröna linjen */
-}
-
-.hero__intro p {
-  max-width: var(--measure); /* 65ch: readable line length */
-  color: #fff;
-  font-family: var(--font-ui); /* was var(--font-body) */
-  font-size: 0.875rem;
-  line-height: 1.6;
-}
-
-/* Lead (ingress): between h1 and body text in size.
-   Two classes (0,2,0) so it beats .hero__intro p (0,1,1). */
-.hero__intro .hero__lead {
-  font-family: var(--font-ui);
-  font-size: 1.75rem;
-  font-weight: 600;
-  line-height: 1.25;
-  text-wrap: balance;
-  color: #66ff10; /* new: the question stands out in the brand green */
-}
+/* --- Metrics (mobile first: one card per row) ---------------------------- */
 
 .hero__metrics {
-  max-width: none;
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   width: 100%;
-  max-width: 42rem;
   margin: 1.25rem 0 0;
+}
+
+.hero-metric-label {
+  margin: 0 0 0.25rem;
+  color: var(--muted-color);
+  font-family: var(--font-heading);
+  font-size: 12px;
+  text-transform: uppercase;
 }
 
 .hero__card {
@@ -4102,35 +4079,75 @@ legend {
   font-size: clamp(1.25rem, 6vw, 1.75rem);
 }
 
-.hero__lead-accent {
-  color: #ff6610;
+/* --- Small phones -------------------------------------------------------- */
+
+@media (max-width: 479px) {
+  .hero__line {
+    white-space: normal; /* small screens: break only between words */
+  }
 }
 
-.hero__glow {
-  width: 18rem;
-  height: 18rem;
-}
-
-.hero__metrics {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.5rem;
-}
-
-.hero__card {
-  padding: 1rem 1.25rem;
-}
-
-.hero__lead-line {
-  display: block;
-}
-
-.hero__lead-line + .hero__lead-line {
-  margin-top: 0.4em;
-}
+/* --- Wider screens -------------------------------------------------------- */
 
 @media (min-width: 640px) {
   .hero__inner {
     padding: 2.5rem 1.5rem;
+  }
+
+  .hero__glow {
+    width: 18rem;
+    height: 18rem;
+  }
+
+  .hero__metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
+  .hero__card {
+    padding: 1rem 1.25rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .hero {
+    background:
+      linear-gradient(
+        90deg,
+        rgb(0 0 0 / 88%) 0%,
+        rgb(0 0 0 / 88%) 70%,
+        rgb(0 0 0 / 50%) 100%
+      ),
+      url("./assets/technology-green-lines-background.jpg") center / cover;
+  }
+}
+
+/* --- Wide hero: question on the left, explanation on the right ----------- */
+
+/* Last in the section, so it wins over the mobile rules above.
+   Measures .hero__inner, so it also reacts when the sidebar opens. */
+@container hero (min-width: 52rem) {
+  .hero__intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr);
+    align-items: center;
+    gap: 1rem 2.5rem; /* row, column */
+  }
+
+  .hero__intro .hero__description {
+    margin-top: 0; /* side by side: no paragraph space above */
+    padding-left: 2.5rem;
+    border-left: 1px solid rgb(102 255 16 / 20%);
+    font-size: 1.125rem;
+  }
+
+  .hero__cta {
+    grid-column: 2;
+    justify-self: start;
+    margin-top: 0;
+    margin-left: calc(
+      2.5rem + 1px
+    ); /* in line with the text after the green line */
   }
 }
 
