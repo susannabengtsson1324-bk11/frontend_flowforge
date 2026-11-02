@@ -216,8 +216,7 @@ h2,
 h3,
 h4,
 h5,
-h6,
-p {
+h6 {
   margin-top: 0;
 }
 
@@ -370,6 +369,11 @@ h4 {
 em {
   font-style: normal;
   font-weight: 600; /* bold is best for the screen */
+}
+
+p + p {
+  margin-top: 0.75em;
+  margin-top: 0.5lh;
 }
 
 /* ==========================================================================
@@ -3986,7 +3990,6 @@ legend {
 }
 
 .hero__intro p {
-  margin: 0;
   color: #fff;
   font-family: var(--font-body);
   font-size: 0.875rem;
@@ -4001,7 +4004,6 @@ legend {
 }
 
 .hero__intro .hero__description {
-  margin-top: 0.25rem;
   font-size: var(--text-body);
 }
 
@@ -4455,10 +4457,6 @@ abbr[title] {
 
 .forgot-password-sent:focus {
   outline: none;
-}
-
-.forgot-password-sent p {
-  margin: 0;
 }
 
 .auth-text {
@@ -6903,13 +6901,7 @@ abbr[title] {
   font-style: normal; /* was italic */
 }
 
-.valuation-matrix__formula,
 .valuation-matrix__reason {
-  margin: 0;
-}
-
-.valuation-matrix__reason {
-  margin-top: 0.25rem;
   color: #ffd166;
 }
 
@@ -7379,10 +7371,6 @@ abbr[title] {
   gap: 0.25rem;
   font-family: var(--font-heading);
   font-size: 0.75rem;
-}
-
-.flowforge-chart__tooltip--compact p {
-  margin: 0;
 }
 
 .flowforge-chart__indicator,
