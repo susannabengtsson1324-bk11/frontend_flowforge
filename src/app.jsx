@@ -88,12 +88,22 @@ const CapitalStudio = lazy(() => import("./components/capital-studio.jsx"));
 
 const HERO_SCENARIO = {
   en: {
-    subtitle: "Evaluate investment decisions",
-    description: "Explore how timing and compounding affect capital.",
+    subtitle: (
+      <span className="hero__lead-line">
+        Your investment journey starts here.
+      </span>
+    ),
+    description:
+      "Set your target annual return, adapt the investment period to your needs, and instantly see what future cash flows are worth today. FlowForge lets you explore the long-term impact of today's decisions.",
+    cta: "Try it with your own numbers",
   },
   sv: {
-    subtitle: "Utvärdera investeringsbeslut",
-    description: "Utforska hur tidpunkt och ränta-på-ränta påverkar kapitalet.",
+    subtitle: (
+      <span className="hero__lead-line">Din investeringsresa börjar här.</span>
+    ),
+    description:
+      "Välj den årliga avkastning du siktar på, anpassa investeringsperioden efter dina behov och se direkt vad framtida kassaflöden är värda i dag. Med FlowForge utforskar du hur dagens beslut påverkar dig på lång sikt.",
+    cta: "Prova med dina egna siffror",
   },
 };
 
@@ -110,7 +120,7 @@ const RISK_FREE_RATE = 0.038;
 const STRINGS = {
   en: {
     scenarios: {
-      "corporate-ma": "Corporate M&A",
+      "corporate-ma": "Solar panels",
       "personal-annuity": "Personal annuity",
       "continuous-compounding": "Continuous compounding",
     },
@@ -128,10 +138,9 @@ const STRINGS = {
     continuous: "Continuous",
     discountRate: "Discount rate",
     discountRateHint: "Change in parameter console",
-    resizePanels: "Resize panels",
-    requestTitle: "Request funding",
+    requestTitle: "Finance the investment",
     requestIntro:
-      "Turn the capital needs in this plan into a payment request. Submitting simulates sending a request; no payment is processed.",
+      "Need to borrow for the investment? Draft a loan request here. It's practice only: nothing is sent and no money moves.",
     loading: {
       valuation: "Loading valuation matrix",
       loan: "Loading loan workbench",
@@ -141,7 +150,7 @@ const STRINGS = {
     hints: {
       EAR: "Effective annual rate: the yearly rate after compounding.",
       APR: "Annual percentage rate: the nominal yearly rate before compounding.",
-      Rf: "Risk-free rate: the return on a risk-free investment.",
+      Rf: "Risk-free rate: what you could earn without risk, for example on a government bond. Example value.",
     },
     footer: "© 2026 FlowForge. No real payments are processed.",
     footerNav: "Footer",
@@ -150,7 +159,7 @@ const STRINGS = {
   },
   sv: {
     scenarios: {
-      "corporate-ma": "Företagsförvärv",
+      "corporate-ma": "Solceller",
       "personal-annuity": "Privat annuitet",
       "continuous-compounding": "Kontinuerlig ränta",
     },
@@ -168,10 +177,9 @@ const STRINGS = {
     continuous: "Kontinuerlig",
     discountRate: "Diskonteringsränta",
     discountRateHint: "Ändra i parameterkonsolen",
-    resizePanels: "Ändra panelstorlek",
-    requestTitle: "Begär finansiering",
+    requestTitle: "Finansiera investeringen",
     requestIntro:
-      "Gör kapitalbehovet i planen till en betalningsbegäran. Inget skickas och ingen betalning genomförs.",
+      "Behöver du låna till investeringen? Gör en låneförfrågan här. Det är bara en övning: inget skickas och inga pengar flyttas.",
     loading: {
       valuation: "Laddar värderingsmatris",
       loan: "Laddar lånverkstad",
@@ -181,7 +189,7 @@ const STRINGS = {
     hints: {
       EAR: "Effektiv årsränta: årsräntan efter ränta-på-ränta.",
       APR: "Nominell årsränta före ränta-på-ränta.",
-      Rf: "Riskfri ränta: avkastningen på en riskfri investering.",
+      Rf: "Riskfri ränta: det du kan få utan risk, till exempel på en statsobligation. Exempelvärde.",
     },
     footer: "© 2026 FlowForge. Ingen riktig betalning genomförs.",
     footerNav: "Sidfot",
@@ -632,6 +640,7 @@ function App() {
           ear={heroEar}
           compounding={isContinuous ? Infinity : periodsPerYear}
           language={language}
+          onCta={() => navigateFromCommand("valuation", "capital")}
         />
 
         <section

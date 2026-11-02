@@ -21,6 +21,7 @@ export default function HeroHeader({
   ear,
   compounding,
   language = "en",
+  onCta,
 }) {
   const text = TEXT[language] ?? TEXT.en;
   const isContinuous = compounding === "continuous" || compounding === Infinity;
@@ -62,6 +63,13 @@ export default function HeroHeader({
         <div className="hero__intro">
           <p className="hero__lead">{scenario.subtitle}</p>
           <p className="hero__description">{scenario.description}</p>
+
+          {/* Call to action: shown only when App passes onCta */}
+          {onCta && scenario.cta && (
+            <button type="button" className="hero__cta" onClick={onCta}>
+              {scenario.cta} <span aria-hidden="true">→</span>
+            </button>
+          )}
         </div>
 
         <dl className="hero__metrics">

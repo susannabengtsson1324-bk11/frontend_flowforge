@@ -8,7 +8,7 @@ const TEXT = {
     about: (label) => `About ${label}`,
     discountRate: "Discount rate (r)",
     discountRateHint:
-      "The yearly rate used to discount future cash flows to today's value.",
+      "The return you could get elsewhere, for example in a fund or a savings account. Future money is converted to today's value at this rate.",
     taxRate: "Tax rate (t)",
     taxRateHint:
       "The share of returns paid in tax, used for the after-tax rate.",
@@ -17,7 +17,7 @@ const TEXT = {
       "Expected yearly price growth, used to work out the real rate.",
     riskPremium: "Risk premium",
     riskPremiumHint:
-      "Extra return demanded above the risk-free rate for taking on risk.",
+      "The extra return you should demand because the investment is less certain than a savings account.",
     frequencyLegend: "Compounding frequency",
     frequencyLabel: "Compounding frequency",
     frequencies: {
@@ -38,7 +38,7 @@ const TEXT = {
     about: (label) => `Om ${label}`,
     discountRate: "Diskonteringsränta (r)",
     discountRateHint:
-      "Den årliga räntan som används för att diskontera framtida kassaflöden till dagens värde.",
+      "Den avkastning du kunde ha fått någon annanstans, till exempel i en fond eller på ett sparkonto. Framtida pengar räknas om till dagens värde med den räntan.",
     taxRate: "Skattesats (t)",
     taxRateHint:
       "Andelen av avkastningen som betalas i skatt, används för räntan efter skatt.",
@@ -47,7 +47,7 @@ const TEXT = {
       "Förväntad årlig prisökning, används för att beräkna realräntan.",
     riskPremium: "Riskpremie",
     riskPremiumHint:
-      "Extra avkastning som krävs utöver den riskfria räntan för att ta risk.",
+      "Den extra avkastning du bör kräva för att investeringen är osäkrare än ett sparkonto.",
     frequencyLegend: "Kapitaliseringsfrekvens", // was "Annan frekvens än årlig"
     frequencyLabel: "Kapitaliseringsfrekvens",
     frequencies: {

@@ -60,10 +60,13 @@ const TEXT = {
     figure: "Figure.",
     inflow: "Inflow (+)",
     outflow: "Outflow (−)",
-    caption: (count, end, rate) =>
+    caption: (count, end, rate, largest) =>
+      (largest
+        ? `The largest inflow, ${largest.amount} in year ${largest.t}, is worth only ${largest.pv} today. `
+        : "") +
       `${countWord(count, "en")} ${count === 1 ? "cash flow" : "cash flows"} ` +
       `from year 0 to year ${end}, discounted at r = ${rate}. ` +
-      "Each node shows the amount and its present value (PV).",
+      "Each node shows the amount and what it is worth today (PV).",
   },
   sv: {
     title: "Kassaflödestidslinje",
@@ -79,10 +82,13 @@ const TEXT = {
     figure: "Figur.",
     inflow: "Inbetalning (+)",
     outflow: "Utbetalning (−)",
-    caption: (count, end, rate) =>
+    caption: (count, end, rate, largest) =>
+      (largest
+        ? `Det största inflödet, ${largest.amount} år ${largest.t}, är bara värt ${largest.pv} i dag. `
+        : "") +
       `${countWord(count, "sv")} ${count === 1 ? "kassaflöde" : "kassaflöden"} ` +
       `från år 0 till år ${end}, diskonterade med r = ${rate}. ` +
-      "Varje nod visar beloppet och dess nuvärde (NV).",
+      "Varje nod visar beloppet och vad det är värt i dag (NV).",
   },
 };
 
@@ -108,6 +114,18 @@ export default function CashFlowTimeline({
   const endYear = Math.ceil(maxTime);
 
   const discounting = { compounding, frequency };
+
+  const largestFlow = cashflows.reduce(
+    (best, flow) => (flow.amount > (best?.amount ?? 0) ? flow : best),
+    null,
+  );
+  const largest = largestFlow && {
+    amount: fmtCurrency(largestFlow.amount),
+    t: largestFlow.t,
+    pv: fmtCurrency(
+      largestFlow.amount * discountFactor(rate, largestFlow.t, discounting),
+    ),
+  };
 
   // Position on the track as a number from 0 to 100.
   const positionOf = useCallback(
@@ -392,7 +410,7 @@ export default function CashFlowTimeline({
 
           <p className="chart-caption">
             <span className="chart-caption__label">{text.figure}</span>{" "}
-            {text.caption(cashflows.length, endYear, fmtPct(rate, 2))}
+            {text.caption(cashflows.length, endYear, fmtPct(rate, 2), largest)}
           </p>
         </figcaption>
       </figure>
