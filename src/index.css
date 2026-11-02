@@ -3258,21 +3258,37 @@ legend {
 
 /* ==========================================================================
    34. Utility rail
+   Replaces the whole of section 34: everything between the
+   "34. Utility rail" header and the "35. Workspace tabs" header.
    ========================================================================== */
 
+/* --- Bar and layout ------------------------------------------------------ */
+
+/* The bar is a size container: its layout follows the bar's own width,
+   so it reflows when the sidebar opens or closes, not only when the
+   window is resized. */
 .utility-rail-bar {
   position: sticky;
   top: 0;
   z-index: 40;
   width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
   background: #000;
   border-bottom: 1px solid rgb(255 255 255 / 20%);
+  container: utility-rail / inline-size;
 }
 
+/* Mobile first (narrow bar):
+     brand
+     scenario | actions
+     ticker                                                           */
 .utility-rail-bar__row {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "brand brand"
+    "scenario actions"
+    "ticker ticker";
   align-items: center;
   gap: 0.5rem;
   width: 100%;
@@ -3282,21 +3298,44 @@ legend {
 }
 
 .utility-rail-bar__brand {
-  order: 1;
+  grid-area: brand;
   display: flex;
-  flex: 1 1 0;
   align-items: center;
   min-width: 0;
 }
 
-.utility-rail-bar__actions {
-  order: 2;
+.utility-rail-bar__scenario-box {
+  grid-area: scenario;
+  justify-self: start;
   display: flex;
-  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+  min-width: 0;
+  padding: 0.375rem 0.5rem;
+  border: 0.5px solid rgb(255 255 255 / 20%);
+  border-radius: 0.5rem;
+  background: rgb(255 255 255 / 5%);
+}
+
+.utility-rail-bar__actions {
+  grid-area: actions;
+  justify-self: end;
+  display: flex;
   align-items: center;
   gap: 0.375rem;
-  margin-left: auto;
 }
+
+.utility-rail-bar__ticker {
+  grid-area: ticker;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  min-width: 0;
+}
+
+/* --- Export buttons (JSON, CSV) ------------------------------------------ */
 
 .utility-rail-bar__action {
   display: flex;
@@ -3327,24 +3366,37 @@ legend {
   cursor: not-allowed;
 }
 
+/* Icon only on narrow bars; the text label appears from 640px (below) */
 .utility-rail-bar__action-label {
   display: none;
 }
 
-.utility-rail-bar__scenario-box {
-  order: 3;
-  display: flex;
-  flex: 0 1 auto;
-  align-items: center;
-  gap: 0.5rem;
-  width: auto;
-  max-width: 100%;
-  min-width: 0;
-  padding: 0.375rem 0.5rem;
-  border: 0.5px solid rgb(255 255 255 / 20%);
-  border-radius: 0.5rem;
-  background: rgb(255 255 255 / 5%);
+.utility-action-button {
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease,
+    transform 150ms ease;
 }
+
+.utility-action-button:focus-visible {
+  outline: 2px solid #00ff66;
+  outline-offset: 2px;
+}
+
+.utility-action-button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.utility-action-button:hover:not(:disabled) {
+  color: #66ff10 !important;
+  background: rgb(0 255 102 / 18%) !important;
+  border-color: #66ff10 !important;
+  box-shadow: 0 0 8px rgb(0 255 102 / 25%);
+}
+
+/* --- Scenario box ---------------------------------------------------------- */
 
 .utility-rail-bar__scenario-label {
   flex-shrink: 0;
@@ -3363,7 +3415,8 @@ legend {
 }
 
 .utility-rail-bar__scenario {
-  flex-shrink: 0;
+  flex-shrink: 1; /* was 0: lets a long name shrink and show "…" */
+  min-width: 0;
   max-width: 14rem;
   height: 2.75rem;
   padding: 0 0.5rem;
@@ -3387,14 +3440,48 @@ legend {
   outline-offset: 2px;
 }
 
-.utility-rail-bar__ticker {
-  order: 4;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 0.75rem;
-  width: 100%;
-  min-width: 0;
+/* Shared look for scenario buttons, workspace tabs and compounding toggles */
+.utility-rail__scenario {
+  color: #66ff10;
+  background: linear-gradient(100deg, #000, #06140a);
+  border-color: rgb(255 255 255 / 60%);
+  font-family: var(--font-heading);
 }
+
+.utility-rail__scenario--active,
+.utility-rail__scenario[data-state="active"] {
+  color: #66ff10;
+  background: linear-gradient(100deg, #000, #064d20);
+  border-color: #00ff66;
+}
+
+.utility-rail__scenario:hover:not(:disabled) {
+  color: #000;
+  background: rgb(0 255 102 / 40%);
+  border-color: #66ff10;
+}
+
+/* "Show all +2" switch */
+.utility-rail-bar__more {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.utility-rail-bar__more-label {
+  color: var(--muted-color);
+  font-family: var(--font-heading);
+  font-size: var(--text-label);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.utility-rail-bar__more-count {
+  color: #ffd166;
+}
+
+/* --- Ticker ----------------------------------------------------------------- */
 
 .utility-rail-bar__ticker-item {
   display: flex;
@@ -3436,7 +3523,9 @@ legend {
   border-color: #66ff10;
 }
 
+/* Hint hidden on narrow bars; it appears from 640px (below) */
 .utility-rail-bar__ticker-hint {
+  display: none;
   font-size: 0.75rem;
   color: var(--muted-color, #b8b8b8);
 }
@@ -3445,72 +3534,13 @@ legend {
   content: "\2192\00a0";
 }
 
-@media (max-width: 639px) {
-  .utility-rail-bar__ticker-hint {
-    display: none;
-  }
-}
-
 @media (pointer: coarse) {
   .utility-rail-bar__ticker-item--action {
     min-height: 2.75rem;
   }
 }
 
-@media (min-width: 640px) {
-  .utility-rail-bar__row {
-    gap: 0.75rem;
-    padding: 0.5rem 0.75rem;
-  }
-
-  .utility-rail-bar__action-label {
-    display: inline;
-  }
-}
-
-@media (min-width: 768px) {
-  .utility-rail-bar__row {
-    flex-wrap: nowrap;
-  }
-
-  .utility-rail-bar__brand {
-    order: 1;
-    flex: 0 0 auto;
-  }
-
-  .utility-rail-bar__scenario-box {
-    order: 2;
-    flex: 0 1 auto;
-    width: auto;
-  }
-
-  .utility-rail-bar__ticker {
-    order: 3;
-    flex-wrap: nowrap;
-    width: auto;
-    padding-left: 0.75rem;
-    border-left: 1px solid rgb(255 255 255 / 20%);
-  }
-
-  .utility-rail-bar__actions {
-    order: 4;
-    margin-left: auto;
-  }
-}
-
-.utility-rail__scenario {
-  color: #66ff10;
-  background: linear-gradient(100deg, #000, #06140a);
-  border-color: rgb(255 255 255 / 60%);
-  font-family: var(--font-heading);
-}
-
-.utility-rail__scenario--active,
-.utility-rail__scenario[data-state="active"] {
-  color: #66ff10;
-  background: linear-gradient(100deg, #000, #064d20);
-  border-color: #00ff66;
-}
+/* --- Menu content ----------------------------------------------------------- */
 
 .utility-rail-menu-content {
   scrollbar-width: none;
@@ -3521,55 +3551,7 @@ legend {
   display: none;
 }
 
-.utility-action-button {
-  transition:
-    background-color 150ms ease,
-    border-color 150ms ease,
-    color 150ms ease,
-    box-shadow 150ms ease,
-    transform 150ms ease;
-}
-
-.utility-action-button:focus-visible {
-  outline: 2px solid #00ff66;
-  outline-offset: 2px;
-}
-
-.utility-action-button:active:not(:disabled) {
-  transform: scale(0.98);
-}
-
-.utility-rail__scenario:hover:not(:disabled) {
-  color: #000;
-  background: rgb(0 255 102 / 40%);
-  border-color: #66ff10;
-}
-
-.utility-action-button:hover:not(:disabled) {
-  color: #66ff10 !important;
-  background: rgb(0 255 102 / 18%) !important;
-  border-color: #66ff10 !important;
-  box-shadow: 0 0 8px rgb(0 255 102 / 25%);
-}
-
-.utility-rail-bar__more {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 0.375rem;
-}
-
-.utility-rail-bar__more-label {
-  color: var(--muted-color);
-  font-family: var(--font-heading);
-  font-size: var(--text-label);
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.utility-rail-bar__more-count {
-  color: #ffd166;
-}
+/* --- Branding (avatar, welcome text, presence dot) -------------------------- */
 
 .app-branding {
   display: flex;
@@ -3645,6 +3627,8 @@ legend {
   opacity: 1;
 }
 
+/* --- Dashboard menu button -------------------------------------------------- */
+
 .dashboard-menu__trigger {
   display: inline-flex;
   align-items: center;
@@ -3664,6 +3648,51 @@ legend {
 
 .dashboard-menu__last-item {
   border-bottom: 0;
+}
+
+/* --- Layout changes by the bar's own width ---------------------------------- */
+
+/* Medium bar: brand | scenario | actions on one line, ticker below */
+@container utility-rail (min-width: 640px) {
+  .utility-rail-bar__row {
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto;
+    grid-template-areas:
+      "brand scenario actions"
+      "ticker ticker ticker";
+    gap: 0.5rem 0.75rem;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .utility-rail-bar__action-label,
+  .utility-rail-bar__ticker-hint {
+    display: inline;
+  }
+}
+
+/* Wide bar: everything on one line, actions at the far right */
+@container utility-rail (min-width: 1024px) {
+  .utility-rail-bar__row {
+    grid-template-columns: minmax(0, auto) auto minmax(0, 1fr) auto;
+    grid-template-areas: "brand scenario ticker actions";
+  }
+
+  .utility-rail-bar__ticker {
+    padding-left: 0.75rem;
+    border-left: 1px solid rgb(255 255 255 / 20%);
+  }
+}
+
+/* --- No scrollbars anywhere in the rail -------------------------------------- */
+
+/* Nothing in the rail is meant to scroll, so no scrollbar is ever drawn. */
+.utility-rail-bar,
+.utility-rail-bar * {
+  scrollbar-width: none;
+}
+
+.utility-rail-bar::-webkit-scrollbar,
+.utility-rail-bar *::-webkit-scrollbar {
+  display: none;
 }
 
 /* ==========================================================================
@@ -5681,18 +5710,17 @@ abbr[title] {
 
 .chart-caption {
   font-family: var(--font-heading);
-  font-weight: 400; /* was 300 */
-  font-size: var(--text-body); /* was 0.875rem */
-  max-width: var(--measure); /* was 65ch */
+  font-weight: 400;
+  font-size: var(--text-body);
+  max-width: var(--measure);
   line-height: 1.4;
   color: var(--muted-color);
   margin: 0;
-  padding: 0.5rem 1rem 1rem;
-  max-width: none;
+  padding: 1rem;
 }
 
 .chart-caption__label {
-   color: #66ff10;
+  color: #66ff10;
   font-weight: 600; /* was 400; the caption is now 400 too */
 }
 
@@ -6050,8 +6078,12 @@ abbr[title] {
 
 /* ==========================================================================
    53. Cash-flow timeline
+   Replaces the whole of section 53: everything between the
+   "53. Cash-flow timeline" header and the "54. Resizable panels" header.
    ========================================================================== */
 
+/* The card is a size container, so the timeline adapts to its own width
+   (panel, sidebar open or closed, phone), not only to the window. */
 .cash-flow-timeline {
   --cash-flow-timeline-green: #66ff10;
   --cash-flow-timeline-orange: #ff6610;
@@ -6060,8 +6092,10 @@ abbr[title] {
   --cash-flow-timeline-muted: var(--muted-color, rgb(255 255 255 / 70%));
   --cash-flow-timeline-line: rgb(var(--cash-flow-timeline-green-rgb) / 20%);
 
+  container: cash-flow-timeline / inline-size;
   display: flex;
   flex-direction: column;
+  min-width: 0;
   overflow: hidden;
   border: 1px solid rgb(var(--cash-flow-timeline-green-rgb) / 25%);
   border-radius: 0.75rem;
@@ -6071,6 +6105,8 @@ abbr[title] {
     0 0 24px rgb(var(--cash-flow-timeline-green-rgb) / 8%);
   font-family: var(--font-heading);
 }
+
+/* --- Header ---------------------------------------------------------------- */
 
 .cash-flow-timeline__header {
   display: flex;
@@ -6103,15 +6139,23 @@ abbr[title] {
   line-height: 1.3;
 }
 
+/* --- Figure ---------------------------------------------------------------- */
+
+.cash-flow-timeline__figure {
+  margin: 0;
+  min-width: 0;
+}
+
+/* No horizontal scrolling: the track always fits the card's width.
+   The side padding leaves room for labels of nodes at t0 and at the end. */
 .cash-flow-timeline__body {
   position: relative;
-  overflow-x: auto;
-  padding: 2rem 2.5rem 1rem;
+  padding: 2rem 1.5rem 1.5rem;
 }
 
 .cash-flow-timeline__track {
   position: relative;
-  min-width: 22rem;
+  width: 100%;
   height: 10rem;
   user-select: none;
 }
@@ -6149,9 +6193,12 @@ abbr[title] {
 .cash-flow-timeline__tick-label {
   margin-top: 0.25rem;
   color: var(--cash-flow-timeline-muted);
-  font-family: var(--font-body);
+  font-family: var(--font-ui);
   font-size: var(--text-label);
+  font-variant-numeric: tabular-nums;
 }
+
+/* --- Nodes ------------------------------------------------------------------ */
 
 .cash-flow-timeline__node {
   position: absolute;
@@ -6160,6 +6207,23 @@ abbr[title] {
   border-radius: 4px;
   cursor: grab;
   touch-action: none;
+}
+
+/* Near the ends, the labels grow inward instead of centring on the node */
+.cash-flow-timeline__node--start {
+  transform: translate(-10px, -50%);
+}
+
+.cash-flow-timeline__node--start .cash-flow-timeline__node-body {
+  align-items: flex-start;
+}
+
+.cash-flow-timeline__node--end {
+  transform: translate(calc(-100% + 10px), -50%);
+}
+
+.cash-flow-timeline__node--end .cash-flow-timeline__node-body {
+  align-items: flex-end;
 }
 
 .cash-flow-timeline__node:active {
@@ -6171,9 +6235,16 @@ abbr[title] {
   outline-offset: 4px;
 }
 
+.cash-flow-timeline__node-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
 .cash-flow-timeline__diamond {
   width: 14px;
   height: 14px;
+  margin-inline: 3px; /* the rotated square is ~20px wide; keeps it clear of the edge */
   border: 2px solid;
   border-radius: 3px;
   transform: rotate(45deg);
@@ -6219,9 +6290,9 @@ abbr[title] {
   border: 1px solid rgb(var(--cash-flow-timeline-green-rgb) / 25%);
   border-radius: 6px;
   background: #000;
-  font-family: var(--font-ui); /* was var(--font-body) */
-  font-size: var(--text-data); /* was 11px */
-  font-variant-numeric: tabular-nums; /* new */
+  font-family: var(--font-ui);
+  font-size: var(--text-data);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -6236,9 +6307,9 @@ abbr[title] {
 .cash-flow-timeline__pv {
   margin-top: 0.125rem;
   color: var(--cash-flow-timeline-muted);
-  font-family: var(--font-ui); /* was var(--font-body) */
-  font-size: var(--text-data); /* was 11px */
-  font-variant-numeric: tabular-nums; /* new */
+  font-family: var(--font-ui);
+  font-size: var(--text-label);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -6276,14 +6347,28 @@ abbr[title] {
   }
 }
 
-.cash-flow-timeline__footer {
+/* --- Caption (was the footer) ---------------------------------------------- */
+
+.cash-flow-timeline__caption {
+  display: block;
+  min-width: 0;
+  border-top: 1px solid var(--cash-flow-timeline-line);
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--cash-flow-timeline-line);
+  color: var(--cash-flow-timeline-muted);
+  font-family: var(--font-heading);
+  font-size: var(--text-label);
+}
+
+.cash-flow-timeline__key {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem 1rem;
-  padding: 0.5rem 1rem;
-  border-top: 1px solid var(--cash-flow-timeline-line);
+  padding: 0.75rem 1rem 0;
   color: var(--cash-flow-timeline-muted);
   font-family: var(--font-heading);
   font-size: var(--text-label);
@@ -6291,8 +6376,9 @@ abbr[title] {
 
 .cash-flow-timeline__legend {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 1rem;
+  gap: 0.5rem 1rem;
 }
 
 .cash-flow-timeline__legend-item {
@@ -6319,6 +6405,30 @@ abbr[title] {
   background: rgb(var(--cash-flow-timeline-orange-rgb) / 30%);
   box-shadow: 0 0 6px var(--cash-flow-timeline-orange);
 }
+
+.cash-flow-timeline__range {
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Narrow cards (phones, or a narrow panel) ------------------------------- */
+
+@container cash-flow-timeline (max-width: 32rem) {
+  .cash-flow-timeline__body {
+    padding-inline: 1rem;
+  }
+
+  /* Label every other year so the tick labels don't run together */
+  .cash-flow-timeline__tick--minor .cash-flow-timeline__tick-label {
+    visibility: hidden;
+  }
+
+  .cash-flow-timeline__amount {
+    font-size: var(--text-label);
+  }
+}
+
+/* --- Animation --------------------------------------------------------------- */
 
 @keyframes cash-flow-timeline-glow-green {
   0%,
@@ -6359,12 +6469,6 @@ abbr[title] {
   }
 }
 
-.cash-flow-timeline__node-body {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
 /* ==========================================================================
    54. Resizable panels
    ========================================================================== */
@@ -6399,20 +6503,6 @@ abbr[title] {
 
 .resizable-handle__grip {
   display: inline-flex;
-}
-
-.cash-flow-split__pane {
-  height: 100%;
-}
-
-@media (min-width: 768px) {
-  .cash-flow-split {
-    height: 44rem;
-  }
-
-  .cash-flow-split__pane {
-    overflow: auto;
-  }
 }
 
 /* ==========================================================================
@@ -6838,6 +6928,14 @@ abbr[title] {
    57. Cash-flow schedule
    ========================================================================== */
 
+/* ==========================================================================
+   57. Cash-flow schedule
+   Replaces the whole of section 57: everything between the
+   "57. Cash-flow schedule" header and the "58. Scenario summary" header.
+   ========================================================================== */
+
+/* --- Row focus and the "Right-click for actions" hint ----------------------- */
+
 .cash-flow-row:focus-visible {
   outline: 2px solid #66ff10;
   outline-offset: -2px;
@@ -6872,11 +6970,15 @@ abbr[title] {
   }
 }
 
+/* --- Card ------------------------------------------------------------------- */
+
+/* The card is a size container, so the table adapts to its own width. */
 .cash-flow-schedule {
   --cash-flow-green: #66ff10;
   --cash-flow-green-rgb: 102 255 16;
   --cash-flow-line: rgb(var(--cash-flow-green-rgb) / 20%);
 
+  container: cash-flow-schedule / inline-size;
   display: flex;
   min-width: 0;
   flex-direction: column;
@@ -6887,9 +6989,7 @@ abbr[title] {
   box-shadow:
     0 0 0 1px rgb(0 0 0 / 60%),
     0 0 24px rgb(var(--cash-flow-green-rgb) / 8%);
-  font-family: var(--font-ui); /* was var(--font-body) */
-  font-size: var(--text-data); /* was 0.85rem */
-  font-variant-numeric: tabular-nums; /* new */
+  font-family: var(--font-heading);
 }
 
 .cash-flow-schedule__header {
@@ -6914,15 +7014,6 @@ abbr[title] {
   background: linear-gradient(to bottom, var(--cash-flow-green), #ff6610);
 }
 
-.cash-flow-schedule .cash-flow-table caption {
-  padding: 0.5rem 0.75rem;
-  color: var(--muted-color);
-  font-family: var(--font-heading);
-  font-size: var(--text-label);
-  text-align: left;
-  text-transform: uppercase;
-}
-
 .cash-flow-schedule__description {
   margin: 0.2rem 0 0;
   color: var(--muted-color);
@@ -6930,22 +7021,34 @@ abbr[title] {
   font-size: var(--text-label);
 }
 
+/* --- Table: no horizontal scroll ------------------------------------------- */
+
+/* No scroll container: the table always fits the card's width. */
 .cash-flow-schedule__table-wrap {
   min-width: 0;
-  overflow-x: auto;
+  overflow-x: clip;
 }
 
 .cash-flow-schedule .cash-flow-table {
   width: 100%;
-  min-width: 38rem;
   margin: 0;
   border: 0;
+  border-collapse: collapse;
   border-radius: 0;
   background: transparent;
   box-shadow: none;
   color: #fff;
   font-family: var(--font-heading);
-  font-size: 0.8rem;
+  font-size: var(--text-data);
+}
+
+.cash-flow-schedule .cash-flow-table caption {
+  padding: 0.5rem 0.75rem;
+  color: var(--muted-color);
+  font-family: var(--font-heading);
+  font-size: var(--text-label);
+  text-align: left;
+  text-transform: uppercase;
 }
 
 .cash-flow-schedule .cash-flow-table th {
@@ -6964,9 +7067,9 @@ abbr[title] {
   position: relative;
   padding: 0.5rem 0.75rem;
   border-bottom: 1px solid rgb(var(--cash-flow-green-rgb) / 12%);
-  font-family: var(--font-ui); /* was var(--font-body) */
-  font-size: var(--text-data); /* was 0.85rem */
-  font-variant-numeric: tabular-nums; /* new */
+  font-family: var(--font-ui);
+  font-size: var(--text-data);
+  font-variant-numeric: tabular-nums;
 }
 
 .cash-flow-schedule .cash-flow-table tbody tr:last-child td {
@@ -6989,6 +7092,8 @@ abbr[title] {
   );
   box-shadow: inset 3px 0 0 var(--cash-flow-green);
 }
+
+/* --- Add button and row actions --------------------------------------------- */
 
 .cash-flow-schedule__add {
   display: inline-flex;
@@ -7063,6 +7168,64 @@ abbr[title] {
   .cash-flow-actions__button {
     width: 2.75rem;
     height: 2.75rem;
+  }
+}
+
+/* --- Narrow cards: each row becomes a small stacked card --------------------- */
+
+/* Below 40rem the columns no longer fit side by side, so each row stacks
+   its cells: label on the left (from data-label), value on the right. */
+@container cash-flow-schedule (max-width: 40rem) {
+  /* Column headings: hidden visually, still read by screen readers */
+  .cash-flow-schedule .cash-flow-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .cash-flow-schedule .cash-flow-table,
+  .cash-flow-schedule .cash-flow-table tbody,
+  .cash-flow-schedule .cash-flow-table tr,
+  .cash-flow-schedule .cash-flow-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .cash-flow-schedule .cash-flow-row {
+    padding: 0.5rem 1rem;
+    border-bottom: 1px solid rgb(var(--cash-flow-green-rgb) / 12%);
+  }
+
+  .cash-flow-schedule .cash-flow-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .cash-flow-schedule .cash-flow-table td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.25rem 0;
+    border-bottom: 0;
+    text-align: right;
+  }
+
+  .cash-flow-schedule .cash-flow-table td::before {
+    content: attr(data-label);
+    color: var(--muted-color);
+    font-family: var(--font-heading);
+    font-size: var(--text-label);
+    letter-spacing: var(--tracking-caps);
+    text-align: left;
+    text-transform: uppercase;
+  }
+
+  /* The right-click hint makes no sense on a stacked phone row */
+  .cash-flow-row:hover td:nth-child(2)::after {
+    display: none;
   }
 }
 

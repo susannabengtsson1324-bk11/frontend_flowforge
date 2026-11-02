@@ -40,12 +40,6 @@ import { ToggleGroup, ToggleGroupItem } from "./components/ui/toggle-group.jsx";
 import { Card } from "./components/ui/card.jsx";
 
 import {
-  ResizableHandle,
-  ResizablePanel,
-  ResizablePanelGroup,
-} from "./components/ui/resizable.jsx";
-
-import {
   Tabs,
   TabsContent,
   TabsList,
@@ -752,29 +746,8 @@ function App() {
                     />
                   </div>
                   <NpvAlertStrip language={language} />
-                  {isMobile ? (
-                    <>
-                      {cashflowTimeline}
-                      {cashflowSpreadsheet}
-                    </>
-                  ) : (
-                    <ResizablePanelGroup
-                      orientation="vertical"
-                      className="cash-flow-split"
-                    >
-                      <ResizablePanel defaultSize="50%" minSize="25%">
-                        <div className="cash-flow-split__pane">
-                          {cashflowTimeline}
-                        </div>
-                      </ResizablePanel>
-                      <ResizableHandle withHandle aria-label={s.resizePanels} />
-                      <ResizablePanel defaultSize="50%" minSize="25%">
-                        <div className="cash-flow-split__pane">
-                          {cashflowSpreadsheet}
-                        </div>
-                      </ResizablePanel>
-                    </ResizablePanelGroup>
-                  )}
+                  {cashflowTimeline}
+                  {cashflowSpreadsheet}
                   <Suspense
                     fallback={<SectionFallback label={s.loading.valuation} />}
                   >
@@ -794,17 +767,6 @@ function App() {
                     onDelete={handleDeleteCashflow}
                   />
                 </div>
-              </TabsContent>
-
-              <TabsContent value="loan" className="workspace-tabs__content">
-                <h3 className="panel-title">{s.workspaces.loan}</h3>
-                <Suspense fallback={<SectionFallback label={s.loading.loan} />}>
-                  <LoanWorkbench
-                    loan={selectedLoan}
-                    language={language}
-                    onLoanChange={setSelectedLoan}
-                  />
-                </Suspense>
               </TabsContent>
 
               <TabsContent

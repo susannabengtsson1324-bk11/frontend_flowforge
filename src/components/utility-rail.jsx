@@ -85,36 +85,10 @@ export default function UtilityRail({
 
   return (
     <nav aria-label={text.nav} className="utility-rail-bar">
+      {/* Source order = reading and Tab order: brand, scenario, actions,
+          ticker. The CSS grid places them; the DOM order stays logical. */}
       <div className="utility-rail-bar__row">
         <div className="utility-rail-bar__brand">{branding}</div>
-
-        <div className="utility-rail-bar__actions">
-          <button
-            type="button"
-            onClick={onExportJSON}
-            disabled={!onExportJSON}
-            aria-label={text.json}
-            title={text.json}
-            className="utility-action-button utility-rail-bar__action"
-          >
-            <FileJson size={16} aria-hidden="true" />
-            <span className="utility-rail-bar__action-label">JSON</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onExportExcel}
-            disabled={!onExportExcel}
-            aria-label={text.excel}
-            title={text.excel}
-            className="utility-action-button utility-rail-bar__action utility-rail-bar__action--primary"
-          >
-            <Download size={16} aria-hidden="true" />
-            <span className="utility-rail-bar__action-label">CSV</span>
-          </button>
-
-          {menu}
-        </div>
 
         <div className="utility-rail-bar__scenario-box">
           <span className="utility-rail-bar__scenario-label">
@@ -173,6 +147,34 @@ export default function UtilityRail({
               </label>
             </div>
           )}
+        </div>
+
+        <div className="utility-rail-bar__actions">
+          <button
+            type="button"
+            onClick={onExportJSON}
+            disabled={!onExportJSON}
+            aria-label={text.json}
+            title={text.json}
+            className="utility-action-button utility-rail-bar__action"
+          >
+            <FileJson size={16} aria-hidden="true" />
+            <span className="utility-rail-bar__action-label">JSON</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onExportExcel}
+            disabled={!onExportExcel}
+            aria-label={text.excel}
+            title={text.excel}
+            className="utility-action-button utility-rail-bar__action utility-rail-bar__action--primary"
+          >
+            <Download size={16} aria-hidden="true" />
+            <span className="utility-rail-bar__action-label">CSV</span>
+          </button>
+
+          {menu}
         </div>
 
         {ticker.length > 0 && (
