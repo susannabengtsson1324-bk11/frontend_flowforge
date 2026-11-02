@@ -131,6 +131,7 @@
   --tracking-caps-display: 0.04em; /* capitals at 2rem and above */
   --tracking-tight: -0.02em;
   --weight-subhead: 600;
+  --scrim: rgb(0 0 0 / 78%); /* near-solid panel behind text over the image */
   --space-above-heading: 1.5rem;
   --space-below-heading: 0.5rem;
   --sidebar-background: 0 0% 5%;
@@ -3775,7 +3776,12 @@ legend {
   overflow: hidden;
   border-bottom: 1px solid rgb(255 255 255 / 18%);
   background:
-    linear-gradient(rgb(0 0 0 / 45%), rgb(0 0 0 / 55%)),
+    linear-gradient(
+      90deg,
+      rgb(0 0 0 / 88%) 0%,
+      rgb(0 0 0 / 88%) 70%,
+      rgb(0 0 0 / 50%) 100%
+    ),
     url("./assets/technology-green-lines-background.jpg") center / cover;
 }
 
@@ -3788,7 +3794,7 @@ legend {
 
 .hero__mesh {
   inset: 0;
-  opacity: 0.5;
+  opacity: 0.15;
   background: repeating-linear-gradient(
     115deg,
     rgb(0 255 102 / 6%) 0 2px,
@@ -3798,7 +3804,7 @@ legend {
 
 .hero__grid {
   inset: 0;
-  opacity: 0.4;
+  opacity: 0.15;
   background-image:
     linear-gradient(rgb(255 255 255 / 6%) 1px, transparent 1px),
     linear-gradient(90deg, rgb(255 255 255 / 6%) 1px, transparent 1px);
@@ -3866,7 +3872,9 @@ legend {
   font-size: clamp(2rem, 11vw, 4.5rem);
   font-weight: 700;
   line-height: 1.05;
-  letter-spacing: var(--tracking-caps-display); /* capitals are spaced, overriding the h1 tightening */
+  letter-spacing: var(
+    --tracking-caps-display
+  ); /* capitals are spaced, overriding the h1 tightening */
   word-spacing: 0.06em;
   overflow-wrap: normal;
   font-feature-settings: "kern", "case";
@@ -3879,6 +3887,14 @@ legend {
 @media (max-width: 479px) {
   .hero__line {
     white-space: normal; /* small screens: break only between words */
+  }
+}
+
+@media (max-width: 767px) {
+  .hero {
+    background:
+      linear-gradient(rgb(0 0 0 / 88%), rgb(0 0 0 / 88%)),
+      url("./assets/technology-green-lines-background.jpg") center / cover;
   }
 }
 
@@ -3903,7 +3919,7 @@ legend {
   padding: 0.75rem 1rem;
   border: 1px solid rgb(255 255 255 / 20%);
   border-radius: 0.75rem;
-  background: rgb(255 255 255 / 10%);
+  background: rgb(0 0 0 / 55%);
   backdrop-filter: blur(4px);
 }
 
@@ -3942,7 +3958,7 @@ legend {
   padding: 0.75rem 1rem;
   border: 1px solid rgb(255 255 255 / 18%);
   border-radius: 0.75rem;
-  background: rgb(255 255 255 / 6%);
+  background: rgb(0 0 0 / 55%);
   backdrop-filter: blur(6px);
 }
 
