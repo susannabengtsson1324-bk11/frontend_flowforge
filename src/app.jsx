@@ -110,18 +110,98 @@ const DEFAULT_LOAN = {
   frequency: 12,
 };
 
-const SCENARIO_TABS = [
-  { key: "corporate-ma", name: "Corporate M&A" },
-  { key: "personal-annuity", name: "Personal Annuity" },
-  { key: "continuous-compounding", name: "Continuous compounding" },
-];
+/* Placeholder risk-free rate, formatted with fmtPct like EAR and APR. */
+const RISK_FREE_RATE = 0.038;
 
-const WORKSPACE_TABS = [
-  { value: "valuation", label: "Valuation Lab" },
-  { value: "loan", label: "Loan Workbench" },
-  { value: "spotlight", label: "Loan Spotlight" },
-  { value: "studio", label: "Capital Studio" },
+const STRINGS = {
+  en: {
+    scenarios: {
+      "corporate-ma": "Corporate M&A",
+      "personal-annuity": "Personal annuity",
+      "continuous-compounding": "Continuous compounding",
+    },
+    workspaces: {
+      valuation: "Valuation lab",
+      loan: "Loan workbench",
+      spotlight: "Loan spotlight",
+      studio: "Capital studio",
+    },
+    ratesHeading: "Rates and compounding",
+    workspacesHeading: "Workspaces",
+    workspacesNav: "Financial workspaces",
+    compoundingMode: "Compounding mode",
+    discrete: "Discrete",
+    continuous: "Continuous",
+    discountRate: "Discount rate",
+    discountRateHint: "Change in parameter console",
+    resizePanels: "Resize panels",
+    requestTitle: "Request funding",
+    requestIntro:
+      "Turn the capital needs in this plan into a payment request. Submitting simulates sending a request; no payment is processed.",
+    loading: {
+      valuation: "Loading valuation matrix",
+      loan: "Loading loan workbench",
+      spotlight: "Loading loan spotlight",
+      studio: "Loading capital studio",
+    },
+    hints: {
+      EAR: "Effective annual rate: the yearly rate after compounding.",
+      APR: "Annual percentage rate: the nominal yearly rate before compounding.",
+      Rf: "Risk-free rate: the return on a risk-free investment.",
+    },
+    footer: "© 2026 FlowForge. No real payments are processed.",
+    footerNav: "Footer",
+    backToCapital: "Back to capital",
+    help: "Help",
+  },
+  sv: {
+    scenarios: {
+      "corporate-ma": "Företagsförvärv",
+      "personal-annuity": "Privat annuitet",
+      "continuous-compounding": "Kontinuerlig ränta",
+    },
+    workspaces: {
+      valuation: "Värderingslabb",
+      loan: "Lånverkstad",
+      spotlight: "Lån i fokus",
+      studio: "Kapitalstudio",
+    },
+    ratesHeading: "Räntor och ränteberäkning",
+    workspacesHeading: "Arbetsytor",
+    workspacesNav: "Finansiella arbetsytor",
+    compoundingMode: "Ränteberäkning",
+    discrete: "Diskret",
+    continuous: "Kontinuerlig",
+    discountRate: "Diskonteringsränta",
+    discountRateHint: "Ändra i parameterkonsolen",
+    resizePanels: "Ändra panelstorlek",
+    requestTitle: "Begär finansiering",
+    requestIntro:
+      "Gör kapitalbehovet i planen till en betalningsbegäran. Inget skickas och ingen betalning genomförs.",
+    loading: {
+      valuation: "Laddar värderingsmatris",
+      loan: "Laddar lånverkstad",
+      spotlight: "Laddar lån i fokus",
+      studio: "Laddar kapitalstudio",
+    },
+    hints: {
+      EAR: "Effektiv årsränta: årsräntan efter ränta-på-ränta.",
+      APR: "Nominell årsränta före ränta-på-ränta.",
+      Rf: "Riskfri ränta: avkastningen på en riskfri investering.",
+    },
+    footer: "© 2026 FlowForge. Ingen riktig betalning genomförs.",
+    footerNav: "Sidfot",
+    backToCapital: "Till kapitalvyn",
+    help: "Hjälp",
+  },
+};
+
+const SCENARIO_KEYS = [
+  "corporate-ma",
+  "personal-annuity",
+  "continuous-compounding",
 ];
+const WORKSPACE_KEYS = ["valuation", "loan", "spotlight", "studio"];
 
 const PAGE_TITLES = {
   "/": "FlowForge – Financial planning dashboard",
@@ -220,6 +300,12 @@ function App() {
   }
 
   setFormatLocale(language, currency);
+
+  const s = STRINGS[language] ?? STRINGS.en;
+  const scenarioTabs = SCENARIO_KEYS.map((key) => ({
+    key,
+    name: s.scenarios[key],
+  }));
 
   const annualRate = Number(params.discountRate) || 0;
   const isContinuous = params.compounding === "continuous";
@@ -425,6 +511,20 @@ function App() {
     return <PageNotFound language={language} />;
   }
 
+  if (isLoginPage || !signedIn) {
+    return (
+      <LogIn
+        language={language}
+        onLogin={(nextUser) => {
+          setUser(nextUser);
+          setSignedIn(true);
+          promptForLocation();
+        }}
+        onForgotPassword={() => navigate("/forgot-password")}
+      />
+    );
+  }
+
   const cashflowTimeline = (
     <CashFlowTimeline
       cashflows={cashflows}
@@ -452,19 +552,17 @@ function App() {
     />
   );
 
-  if (isLoginPage || !signedIn) {
-    return (
-      <LogIn
-        language={language}
-        onLogin={(nextUser) => {
-          setUser(nextUser);
-          setSignedIn(true);
-          promptForLocation();
-        }}
-        onForgotPassword={() => navigate("/forgot-password")}
-      />
-    );
-  }
+  const rateMetrics = [
+    ["EAR", "EAR", fmtPct(heroEar, 3)],
+    ["APR", "APR", fmtPct(annualRate, 3)],
+    [
+      "Rf",
+      <>
+        R<sub>f</sub>
+      </>,
+      fmtPct(RISK_FREE_RATE, 3),
+    ],
+  ];
 
   return (
     <SidebarProvider
@@ -516,19 +614,16 @@ function App() {
         <UtilityRail
           branding={<AppBranding language={language} user={user} />}
           menu={<DashboardMenu loan={DEFAULT_LOAN} />}
-          scenarios={SCENARIO_TABS}
+          scenarios={scenarioTabs}
           activeKey={activeScenarioKey}
           onSelect={setActiveScenarioKey}
           language={language}
           visibleCount={1}
           ticker={[
             {
-              label: language === "sv" ? "Diskonteringsränta" : "Discount rate",
+              label: s.discountRate,
               value: params.discountRate,
-              hint:
-                language === "sv"
-                  ? "Ändra i parameterkonsolen"
-                  : "Change in Parameter Console",
+              hint: s.discountRateHint,
               onSelect: showDiscountRate,
             },
           ]}
@@ -536,15 +631,27 @@ function App() {
           onExportExcel={handleExportExcel}
         />
 
+        {/* The hero holds the page's only h1, so it comes before every h2. */}
+        <HeroHeader
+          scenario={HERO_SCENARIO[language] ?? HERO_SCENARIO.en}
+          npvValue={heroNpvValue}
+          ear={heroEar}
+          compounding={isContinuous ? Infinity : periodsPerYear}
+          language={language}
+        />
+
         <section
           id="npv-alerts"
-          aria-label="NPV alerts and compounding settings"
+          aria-labelledby="npv-alerts-title"
           className="npv-alerts glass shadow-soft"
         >
+          <h2 id="npv-alerts-title" className="section-title">
+            {s.ratesHeading}
+          </h2>
           <div className="npv-alerts__row">
             <ToggleGroup
               variant="outline"
-              aria-label="Compounding mode"
+              aria-label={s.compoundingMode}
               className="npv-alerts__mode"
               value={params.compounding}
               onValueChange={(mode) =>
@@ -565,57 +672,44 @@ function App() {
                 value="discrete"
                 className="utility-rail__scenario"
               >
-                Discrete
+                {s.discrete}
               </ToggleGroupItem>
               <ToggleGroupItem
                 value="continuous"
                 className="utility-rail__scenario"
               >
-                Continuous
+                {s.continuous}
               </ToggleGroupItem>
             </ToggleGroup>
 
             <div className="npv-alerts__rates">
-              {[
-                [
-                  "EAR",
-                  fmtPct(heroEar, 3),
-                  "Effective annual rate: the yearly rate after compounding.",
-                ],
-                [
-                  "APR",
-                  fmtPct(annualRate, 3),
-                  "Annual percentage rate: the nominal yearly rate before compounding.",
-                ],
-                [
-                  "Rf",
-                  "3.800%",
-                  "Risk-free rate: the return on a risk-free investment.",
-                ],
-              ].map(([label, value, hint]) => (
-                <Tooltip key={label}>
+              {rateMetrics.map(([key, label, value]) => (
+                <Tooltip key={key}>
                   <TooltipTrigger asChild>
                     <span tabIndex={0} className="rate-metric">
-                      <span className="rate-metric-label">{label}</span>{" "}
+                      <span
+                        className={
+                          key === "Rf"
+                            ? "rate-metric-label rate-metric-label--mixed"
+                            : "rate-metric-label"
+                        }
+                      >
+                        {label}
+                      </span>{" "}
                       <strong className="rate-metric-value">{value}</strong>
                     </span>
                   </TooltipTrigger>
-                  <TooltipContent>{hint}</TooltipContent>
+                  <TooltipContent>{s.hints[key]}</TooltipContent>
                 </Tooltip>
               ))}
             </div>
           </div>
         </section>
 
-        <HeroHeader
-          scenario={HERO_SCENARIO[language] ?? HERO_SCENARIO.en}
-          npvValue={heroNpvValue}
-          ear={heroEar}
-          compounding={isContinuous ? Infinity : periodsPerYear}
-          language={language}
-        />
-
-        <section id="capital" aria-label="Capital workspaces">
+        <section id="capital" aria-labelledby="capital-title">
+          <h2 id="capital-title" className="section-title">
+            {s.workspacesHeading}
+          </h2>
           {activeWorkspace !== "spotlight" && (
             <GoldCurrencyStrip
               gold={goldRates}
@@ -630,16 +724,16 @@ function App() {
           >
             <div className="workspace-panel glass shadow-soft">
               <TabsList
-                aria-label="Financial workspaces"
+                aria-label={s.workspacesNav}
                 className="workspace-tabs__list"
               >
-                {WORKSPACE_TABS.map(({ value, label }) => (
+                {WORKSPACE_KEYS.map((value) => (
                   <TabsTrigger
                     key={value}
                     value={value}
                     className="utility-rail__scenario"
                   >
-                    {label}
+                    {s.workspaces[value]}
                   </TabsTrigger>
                 ))}
               </TabsList>
@@ -649,6 +743,7 @@ function App() {
                 className="workspace-tabs__content"
               >
                 <div className="workspace-tabs__stack">
+                  <h3 className="panel-title">{s.workspaces.valuation}</h3>
                   <div className="valuation-console">
                     <ParameterConsole
                       params={params}
@@ -672,7 +767,7 @@ function App() {
                           {cashflowTimeline}
                         </div>
                       </ResizablePanel>
-                      <ResizableHandle withHandle aria-label="Resize panels" />
+                      <ResizableHandle withHandle aria-label={s.resizePanels} />
                       <ResizablePanel defaultSize="50%" minSize="25%">
                         <div className="cash-flow-split__pane">
                           {cashflowSpreadsheet}
@@ -681,9 +776,7 @@ function App() {
                     </ResizablePanelGroup>
                   )}
                   <Suspense
-                    fallback={
-                      <SectionFallback label="Loading valuation matrix" />
-                    }
+                    fallback={<SectionFallback label={s.loading.valuation} />}
                   >
                     <ValuationMatrix
                       cashflows={cashflows}
@@ -704,27 +797,23 @@ function App() {
               </TabsContent>
 
               <TabsContent value="loan" className="workspace-tabs__content">
-                <div>
-                  <Suspense
-                    fallback={
-                      <SectionFallback label="Loading loan workbench" />
-                    }
-                  >
-                    <LoanWorkbench
-                      loan={selectedLoan}
-                      language={language}
-                      onLoanChange={setSelectedLoan}
-                    />
-                  </Suspense>
-                </div>
+                <h3 className="panel-title">{s.workspaces.loan}</h3>
+                <Suspense fallback={<SectionFallback label={s.loading.loan} />}>
+                  <LoanWorkbench
+                    loan={selectedLoan}
+                    language={language}
+                    onLoanChange={setSelectedLoan}
+                  />
+                </Suspense>
               </TabsContent>
 
               <TabsContent
                 value="spotlight"
                 className="workspace-tabs__content"
               >
+                <h3 className="panel-title">{s.workspaces.spotlight}</h3>
                 <Suspense
-                  fallback={<SectionFallback label="Loading loan spotlight" />}
+                  fallback={<SectionFallback label={s.loading.spotlight} />}
                 >
                   <LoanSpotlight
                     loan={selectedLoan ?? DEFAULT_LOAN}
@@ -737,6 +826,8 @@ function App() {
               </TabsContent>
 
               <TabsContent value="studio" className="workspace-tabs__content">
+                <h3 className="panel-title">{s.workspaces.studio}</h3>
+
                 <ScenarioSummary
                   id="capital-studio-sections"
                   language={language}
@@ -756,9 +847,7 @@ function App() {
 
                 <div className="workspace-tabs__block">
                   <Suspense
-                    fallback={
-                      <SectionFallback label="Loading capital studio" />
-                    }
+                    fallback={<SectionFallback label={s.loading.studio} />}
                   >
                     <CapitalStudio
                       rate={Number(params.discountRate) || 0}
@@ -775,23 +864,15 @@ function App() {
                   <Card className="loan-builder">
                     <header className="loan-builder__header">
                       <span className="loan-builder__pipe" aria-hidden="true" />
-                      <h3
+                      <h4
                         id="payment-request-title"
                         className="loan-builder__title"
                       >
-                        Request funding
-                      </h3>
-                      <span className="loan-builder__subtitle">
-                        Capital Studio
-                      </span>
+                        {s.requestTitle}
+                      </h4>
                     </header>
-
                     <div className="loan-builder__body">
-                      <p className="loan-builder__intro">
-                        Turn the capital needs in this plan into a payment
-                        request. Submitting simulates sending a request; no
-                        payment is processed.
-                      </p>
+                      <p className="loan-builder__intro">{s.requestIntro}</p>
                       <div className="loan-builder__builder">
                         <RequestBuilder
                           onSend={handleMockPayment}
@@ -814,17 +895,13 @@ function App() {
         </section>
 
         <footer className="app-footer">
-          <p className="app-footer__text">
-            {language === "sv"
-              ? "© 2026 FlowForge. Ingen riktig betalning genomförs."
-              : "© 2026 FlowForge. No real payments are processed."}
-          </p>
-          <nav className="app-footer__nav" aria-label="Footer">
+          <p className="app-footer__text">{s.footer}</p>
+          <nav className="app-footer__nav" aria-label={s.footerNav}>
             <a className="app-footer__link" href="#capital">
-              {language === "sv" ? "Till kapitalvyn" : "Back to capital"}
+              {s.backToCapital}
             </a>
             <a className="app-footer__link" href="#help">
-              {language === "sv" ? "Hjälp" : "Help"}
+              {s.help}
             </a>
           </nav>
         </footer>

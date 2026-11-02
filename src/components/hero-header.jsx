@@ -2,14 +2,14 @@ import { fmtPct, fmtCurrency } from "../lib/finance.js";
 
 const TEXT = {
   en: {
-    discrete: "DISCRETE MODE",
-    continuous: "CONTINUOUS MODE",
-    npv: "Net Present Value",
-    ear: "Effective Annual Rate",
+    discrete: "Discrete mode",
+    continuous: "Continuous mode",
+    npv: "Net present value",
+    ear: "Effective annual rate",
   },
   sv: {
-    discrete: "DISKRET LÄGE",
-    continuous: "KONTINUERLIGT LÄGE",
+    discrete: "Diskret läge",
+    continuous: "Kontinuerligt läge",
     npv: "Nettonuvärde",
     ear: "Effektiv årsränta",
   },
@@ -45,22 +45,23 @@ export default function HeroHeader({
         <h1 className="hero__title">
           <span className="sr-only">Time Value Capital Engine</span>
           <span aria-hidden="true">
-            <span className="hero__word">
-              <span className="hero__initial">T</span>IME
-            </span>{" "}
-            VALUE
+            <span className="hero__line">
+              <span className="hero__initial">T</span>IME{" "}
+              <span className="hero__initial">V</span>
+              <span className="kern-tight">A</span>LUE
+            </span>
             <br />
-            CAPITAL{" "}
-            <span className="hero__word">
+            <span className="hero__line">
+              <span className="hero__initial">C</span>APIT
+              <span className="kern-tight">A</span>L{" "}
               <span className="hero__initial">E</span>NGINE
             </span>
           </span>
         </h1>
 
         <div className="hero__intro">
-          <p>
-            {scenario.subtitle} — {scenario.description}
-          </p>
+          <p className="hero__lead">{scenario.subtitle}</p>
+          <p className="hero__description">{scenario.description}</p>
         </div>
 
         <dl className="hero__metrics">

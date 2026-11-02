@@ -26,6 +26,8 @@ const LABELS = {
   },
 };
 
+const NAV_KEYS = ["ArrowLeft", "ArrowRight", "Home", "End"];
+
 export default function UtilityRail({
   branding,
   menu,
@@ -48,16 +50,22 @@ export default function UtilityRail({
   let visible =
     showAll || !hasMore ? scenarios : scenarios.slice(0, visibleCount);
 
-  if (!visible.some((s) => s.key === activeKey)) {
-    const active = scenarios.find((s) => s.key === activeKey);
+  // Keep the active scenario visible even when it falls outside the first slots.
+  if (!visible.some((scenario) => scenario.key === activeKey)) {
+    const active = scenarios.find((scenario) => scenario.key === activeKey);
     if (active) visible = [...visible.slice(0, visibleCount - 1), active];
   }
 
   const hiddenCount = scenarios.length - visible.length;
 
-  const handleKeyDown = (event) => {
-    const keys = ["ArrowLeft", "ArrowRight", "Home", "End"];
-    if (!keys.includes(event.key)) return;
+  // Roving tabindex: Tab enters the group once (on the active scenario),
+  // arrow keys, Home and End move between scenarios.
+  const hasActiveVisible = visible.some(
+    (scenario) => scenario.key === activeKey,
+  );
+
+  function handleKeyDown(event) {
+    if (!NAV_KEYS.includes(event.key)) return;
 
     const buttons = [...groupRef.current.querySelectorAll("button")];
     const current = buttons.indexOf(document.activeElement);
@@ -73,7 +81,7 @@ export default function UtilityRail({
 
     buttons[next].focus();
     onSelect?.(visible[next].key);
-  };
+  }
 
   return (
     <nav aria-label={text.nav} className="utility-rail-bar">
@@ -113,7 +121,7 @@ export default function UtilityRail({
             {text.scenario}
           </span>
 
-           <div
+          <div
             id={groupId}
             ref={groupRef}
             role="group"
@@ -121,22 +129,26 @@ export default function UtilityRail({
             onKeyDown={handleKeyDown}
             className="utility-rail__scenarios utility-rail-bar__scenarios"
           >
-            {visible.map((scenario) => (
-              <button
-                key={scenario.key}
-                type="button"
-                aria-pressed={activeKey === scenario.key}
-                title={scenario.name}
-                onClick={() => onSelect?.(scenario.key)}
-                className={`utility-rail__scenario utility-rail-bar__scenario${
-                  activeKey === scenario.key
-                    ? " utility-rail__scenario--active"
-                    : ""
-                }`}
-              >
-                {scenario.name}
-              </button>
-            ))}
+            {visible.map((scenario, index) => {
+              const isActive = activeKey === scenario.key;
+              const isTabStop = hasActiveVisible ? isActive : index === 0;
+
+              return (
+                <button
+                  key={scenario.key}
+                  type="button"
+                  aria-pressed={isActive}
+                  tabIndex={isTabStop ? 0 : -1}
+                  title={scenario.name}
+                  onClick={() => onSelect?.(scenario.key)}
+                  className={`utility-rail__scenario utility-rail-bar__scenario${
+                    isActive ? " utility-rail__scenario--active" : ""
+                  }`}
+                >
+                  {scenario.name}
+                </button>
+              );
+            })}
           </div>
 
           {hasMore && (
@@ -147,7 +159,10 @@ export default function UtilityRail({
                 onCheckedChange={setShowAll}
                 aria-controls={groupId}
               />
-              <label htmlFor={switchId} className="utility-rail-bar__more-label">
+              <label
+                htmlFor={switchId}
+                className="utility-rail-bar__more-label"
+              >
                 {text.showAll}
                 {!showAll && (
                   <span className="utility-rail-bar__more-count">
