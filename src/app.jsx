@@ -769,6 +769,17 @@ function App() {
                 </div>
               </TabsContent>
 
+              <TabsContent value="loan" className="workspace-tabs__content">
+                <h3 className="panel-title">{s.workspaces.loan}</h3>
+                <Suspense fallback={<SectionFallback label={s.loading.loan} />}>
+                  <LoanWorkbench
+                    loan={selectedLoan}
+                    language={language}
+                    onLoanChange={setSelectedLoan}
+                  />
+                </Suspense>
+              </TabsContent>
+
               <TabsContent
                 value="spotlight"
                 className="workspace-tabs__content"
