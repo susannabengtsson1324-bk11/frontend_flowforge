@@ -10,20 +10,26 @@ import {
   growingPerpetuityPresentValue,
   perpetuityPresentValue,
 } from "../lib/finance.js";
+import Abbr from "./ui/abbr.jsx";
 
 const LABELS = {
   en: {
-    title: "Valuation Matrix",
+    title: "Valuation matrix",
     na: "n/a",
     npv: "NPV",
     irr: "IRR",
     annuity: "Annuity PV",
-    growingAnnuity: "Growing Annuity",
+    growingAnnuity: "Growing annuity",
     perpetuity: "Perpetuity",
-    growingPerpetuity: "Growing Perpetuity",
+    growingPerpetuity: "Growing perpetuity",
     npvNote: (rate, count) =>
       `Σ CFₜ / (1+r)ᵗ with r=${rate} over ${count} cash flows.`,
-    irrNote: "Rate where NPV equals zero, using each cash flow's t value.",
+    irrNote: (
+      <>
+        Rate where <Abbr title="Net present value">NPV</Abbr> equals zero, using
+        each cash flow's t value.
+      </>
+    ),
     irrAbove:
       "Above the discount rate: the project beats your required return.",
     irrBelow:
@@ -47,7 +53,7 @@ const LABELS = {
     growingPerpetuity: "Växande evig annuitet",
     npvNote: (rate, count) =>
       `Σ CFₜ / (1+r)ᵗ med r=${rate} över ${count} kassaflöden.`,
-    irrNote: "Räntan där NPV blir noll, med varje kassaflödes t-värde.",
+    irrNote: "Räntan där nettonuvärdet blir noll, med varje kassaflödes t-värde.",
     irrAbove: "Över diskonteringsräntan: projektet slår ditt avkastningskrav.",
     irrBelow:
       "Under diskonteringsräntan: projektet når inte ditt avkastningskrav.",
@@ -146,13 +152,26 @@ export default function ValuationMatrix({
   const money = (value) => fmtCurrency(value, 0);
   const periodsReason = periods > 0 ? "" : text.needsPeriods;
 
+  // irrNote is JSX in English (it holds <Abbr>), so it is combined in a
+  // fragment. A template string would print "[object Object]".
+  const irrFormula = (
+    <>
+      {text.irrNote}
+      {Number.isFinite(irrValue)
+        ? ` ${pct(irrValue)} ${text.vs} ${pct(rate)}. ${
+            irrValue >= rate ? text.irrAbove : text.irrBelow
+          }`
+        : ""}
+    </>
+  );
+
   return (
     <section className="valuation-matrix" aria-labelledby={titleId}>
       <header className="valuation-matrix__header">
         <span className="valuation-matrix__pipe" aria-hidden="true" />
-        <h2 id={titleId} className="valuation-matrix__title">
+        <h4 id={titleId} className="valuation-matrix__title">
           {text.title}
-        </h2>
+        </h4>
       </header>
 
       <div className="valuation-matrix__body">
@@ -170,13 +189,7 @@ export default function ValuationMatrix({
           value={pct(irrValue)}
           positive={irrValue >= rate}
           reason={Number.isFinite(irrValue) ? "" : text.irrNone}
-          formula={`${text.irrNote} ${
-            Number.isFinite(irrValue)
-              ? `${pct(irrValue)} ${text.vs} ${pct(rate)}. ${
-                  irrValue >= rate ? text.irrAbove : text.irrBelow
-                }`
-              : ""
-          }`}
+          formula={irrFormula}
         />
         <Row
           text={text}

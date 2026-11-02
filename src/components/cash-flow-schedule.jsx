@@ -129,9 +129,9 @@ export default function CashflowSchedule({
       <header className="cash-flow-schedule__header">
         <span className="cash-flow-schedule__pipe" aria-hidden="true" />
         <div>
-          <h2 id={headingId} className="cash-flow-heading">
+          <h4 id={headingId} className="cash-flow-heading">
             {text.title}
-          </h2>
+          </h4>
           <p className="cash-flow-schedule__description">{text.description}</p>
         </div>
         <button

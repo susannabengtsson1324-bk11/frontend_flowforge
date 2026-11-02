@@ -234,9 +234,9 @@ export default function LoanSpotlight({
 
       <header className="loan-workbench__bar">
         <span className="loan-workbench__pipe" aria-hidden="true" />
-        <h2 id={titleId} className="loan-workbench__title">
+        <h4 id={titleId} className="loan-workbench__title">
           {text.title}
-        </h2>
+        </h4>
         <span className="loan-spotlight__hint">{text.hint}</span>
         <div
           className="loan-workbench__scenarios"

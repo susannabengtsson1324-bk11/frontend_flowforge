@@ -21,9 +21,9 @@ export default function CapitalStudio({ rate, amount, language = "en" }) {
     <section className="capital-studio" aria-labelledby="capital-studio-title">
       <header className="capital-studio__bar">
         <span className="capital-studio__pipe" aria-hidden="true" />
-        <h2 id="capital-studio-title" className="capital-studio__title">
+        <h4 id="capital-studio-title" className="capital-studio__title">
           {text.title}
-        </h2>
+        </h4>
         <span className="capital-studio__hint">{text.hint}</span>
       </header>
 

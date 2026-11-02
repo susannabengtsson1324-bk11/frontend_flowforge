@@ -155,9 +155,9 @@ export default function SpreadsheetGrid({
       <header className="spreadsheet-grid__header">
         <div className="spreadsheet-grid__heading">
           <span className="spreadsheet-grid__pipe" aria-hidden="true" />
-          <h2 id={titleId} className="spreadsheet-grid__title">
+          <h4 id={titleId} className="spreadsheet-grid__title">
             {text.title}
-          </h2>
+          </h4>
         </div>
 
         <div className="spreadsheet-grid__actions">

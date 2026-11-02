@@ -141,9 +141,9 @@ export default function CashFlowTimeline({
     <section className="cash-flow-timeline" aria-labelledby={titleId}>
       <header className="cash-flow-timeline__header">
         <div className="cash-flow-timeline__axis" aria-hidden="true" />
-        <h2 id={titleId} className="cash-flow-timeline__title">
+        <h4 id={titleId} className="cash-flow-timeline__title">
           {text.title}
-        </h2>
+        </h4>
         <p className="cash-flow-timeline__subtitle">
           {text.hint} {(rate * 100).toFixed(2)}%
         </p>

@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { Info } from "lucide-react";
+import Abbr from "./ui/abbr.jsx";
 
+const NPV = <Abbr title="Net present value">NPV</Abbr>;
+const PV = <Abbr title="Present value">PV</Abbr>;
 const TEXT = {
   en: {
     title: "What moves NPV",
@@ -9,18 +12,24 @@ const TEXT = {
     events: [
       {
         key: "cashflows",
-        label: "Cashflow amounts",
-        impact: "Any change to costs or benefits shifts NPV directly.",
+        label: "Cash-flow amounts",
+        impact: <>Any change to costs or benefits shifts {NPV} directly.</>,
       },
       {
         key: "timing",
-        label: "Timing of cashflows",
-        impact: "Later cashflows discount harder, so moving a flow changes PV.",
+        label: "Timing of cash flows",
+        impact: (
+          <>Later cash flows discount harder, so moving a flow changes {PV}.</>
+        ),
       },
       {
         key: "rate",
         label: "Discount rate (r)",
-        impact: "Higher r shrinks future PV; the single biggest NPV driver.",
+        impact: (
+          <>
+            Higher r shrinks future {PV}; the single biggest {NPV} driver.
+          </>
+        ),
       },
       {
         key: "cf0",
@@ -31,12 +40,12 @@ const TEXT = {
       {
         key: "risk",
         label: "Risk profile",
-        impact: "Higher risk means a higher r and a lower NPV.",
+        impact: <>Higher risk means a higher r and a lower {NPV}.</>,
       },
       {
         key: "growth",
         label: "Growth assumptions",
-        impact: "Growing inflows raise PV; r−g narrows the margin.",
+        impact: <>Growing inflows raise {PV}; r−g narrows the margin.</>,
       },
       {
         key: "terminal",
@@ -46,7 +55,7 @@ const TEXT = {
       {
         key: "frequency",
         label: "Compounding frequency",
-        impact: "Monthly vs annual changes the per-period rate and NPV.",
+        impact: <>Monthly vs annual changes the per-period rate and {NPV}.</>,
       },
     ],
   },
@@ -65,7 +74,7 @@ const TEXT = {
         key: "timing",
         label: "Kassaflödenas tidpunkt",
         impact:
-          "Senare kassaflöden diskonteras hårdare, så att flytta ett flöde ändrar nuvärdet.",
+          "Senare kassaflöden diskonteras hårdare, så om du flyttar ett flöde ändras nuvärdet.",
       },
       {
         key: "rate",
@@ -97,7 +106,7 @@ const TEXT = {
       },
       {
         key: "frequency",
-        label: "Räntekapitaliseringens frekvens",
+        label: "Kapitaliseringsfrekvens",
         impact: "Månadsvis eller årsvis ändrar periodräntan och nettonuvärdet.",
       },
     ],

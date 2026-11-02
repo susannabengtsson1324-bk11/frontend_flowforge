@@ -4,21 +4,21 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip.jsx";
 
 const TEXT = {
   en: {
-    title: "Parameter Console",
+    title: "Parameter console",
     about: (label) => `About ${label}`,
-    discountRate: "Discount Rate (r)",
+    discountRate: "Discount rate (r)",
     discountRateHint:
       "The yearly rate used to discount future cash flows to today's value.",
-    taxRate: "Tax Rate (t)",
+    taxRate: "Tax rate (t)",
     taxRateHint:
       "The share of returns paid in tax, used for the after-tax rate.",
-    inflation: "Inflation Adjustment",
+    inflation: "Inflation adjustment",
     inflationHint:
       "Expected yearly price growth, used to work out the real rate.",
-    riskPremium: "Risk Premium",
+    riskPremium: "Risk premium",
     riskPremiumHint:
       "Extra return demanded above the risk-free rate for taking on risk.",
-    frequencyLegend: "Non-Annual Frequency",
+    frequencyLegend: "Compounding frequency",
     frequencyLabel: "Compounding frequency",
     frequencies: {
       12: "Monthly",
@@ -48,8 +48,8 @@ const TEXT = {
     riskPremium: "Riskpremie",
     riskPremiumHint:
       "Extra avkastning som krävs utöver den riskfria räntan för att ta risk.",
-    frequencyLegend: "Annan frekvens än årlig",
-    frequencyLabel: "Räntekapitaliseringens frekvens",
+    frequencyLegend: "Kapitaliseringsfrekvens", // was "Annan frekvens än årlig"
+    frequencyLabel: "Kapitaliseringsfrekvens",
     frequencies: {
       12: "Månadsvis",
       4: "Kvartalsvis",
@@ -159,9 +159,9 @@ export default function ParameterConsole({
     >
       <header className="parameter-console__header">
         <span className="parameter-console__bar" aria-hidden="true" />
-        <h2 id="parameter-console-title" className="parameter-console__title">
+        <h4 id="parameter-console-title" className="parameter-console__title">
           {t.title}
-        </h2>
+        </h4>
       </header>
 
       <div className="parameter-console__body">
@@ -248,7 +248,7 @@ export default function ParameterConsole({
                 value={String(value)}
                 className="utility-rail__scenario"
               >
-                {t.frequencies[value].toUpperCase()}
+                {t.frequencies[value]}
               </ToggleGroupItem>
             ))}
           </ToggleGroup>

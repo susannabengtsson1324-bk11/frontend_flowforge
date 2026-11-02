@@ -168,9 +168,9 @@ export default function LoanWorkbench({
     <section className="loan-workbench" aria-labelledby={titleId}>
       <header className="loan-workbench__bar">
         <span className="loan-workbench__pipe" aria-hidden="true" />
-        <h2 id={titleId} className="loan-workbench__title">
+        <h4 id={titleId} className="loan-workbench__title">
           {text.title}
-        </h2>
+        </h4>
 
         <div
           className="loan-workbench__scenarios"
@@ -212,7 +212,7 @@ export default function LoanWorkbench({
 
       <div className="loan-workbench__grid">
         <section className="loan-workbench__card">
-          <h3 className="loan-workbench__card-title">{text.purchaseCard}</h3>
+          <h5 className="loan-workbench__card-title">{text.purchaseCard}</h5>
           <dl className="loan-workbench__list">
             <Field label={text.purchase} value={copy.purchase} />
             <Field label={text.use} value={copy.use} />
@@ -235,7 +235,7 @@ export default function LoanWorkbench({
         </section>
 
         <section className="loan-workbench__card">
-          <h3 className="loan-workbench__card-title">{text.spendingCard}</h3>
+          <h5 className="loan-workbench__card-title">{text.spendingCard}</h5>
           <dl className="loan-workbench__list">
             <Field
               label={text.monthlyIncome}
@@ -261,7 +261,7 @@ export default function LoanWorkbench({
         </section>
 
         <section className="loan-workbench__card">
-          <h3 className="loan-workbench__card-title">{text.comfortCard}</h3>
+          <h5 className="loan-workbench__card-title">{text.comfortCard}</h5>
           <div
             className={`loan-workbench__big loan-workbench__value--${bandTone}`}
           >

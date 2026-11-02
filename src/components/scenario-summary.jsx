@@ -101,9 +101,9 @@ export default function ScenarioSummary({
 
   return (
     <section aria-labelledby={titleId}>
-      <h2 id={titleId} className="sr-only">
+      <h4 id={titleId} className="sr-only">
         {text.title}
-      </h2>
+      </h4>
 
       <Tabs
         id={id}

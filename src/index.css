@@ -115,6 +115,8 @@
   --foreground: 0 0% 100%;
   --card: 0 0% 5%;
   --card-foreground: 0 0% 100%;
+  --link-color: var(--accent-color); /* muted green, 6.9:1 on black */
+  --link-underline: rgb(0 170 102 / 45%);
   --popover: 0 0% 7%;
   --popover-foreground: 0 0% 100%;
   --primary: 144 100% 50%;
@@ -236,6 +238,24 @@ select:focus {
   box-shadow: 0 0 0 4px rgb(0 170 102 / 25%) !important;
 }
 
+a {
+  color: var(--link-color);
+  text-decoration: underline;
+  text-decoration-color: var(--link-underline);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-color: currentColor; /* the underline strengthens on hover */
+}
+
+a:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
 /* ==========================================================================
    3. Typography
    ========================================================================== */
@@ -345,6 +365,11 @@ h4 {
   letter-spacing: var(--tracking-tight);
   text-transform: none;
   overflow-wrap: normal;
+}
+
+em {
+  font-style: normal;
+  font-weight: 600; /* bold is best for the screen */
 }
 
 /* ==========================================================================
@@ -1483,7 +1508,7 @@ legend {
   display: inline-flex;
   min-height: 2.75rem;
   align-items: center;
-  color: inherit;
+  color: var(--link-color); /* was inherit (#aaa) */
   text-decoration: none;
 }
 
@@ -1497,7 +1522,7 @@ legend {
 }
 
 .breadcrumb__page {
-  color: #00ff66;
+  color: #fff; /* was neon #00ff66 */
 }
 
 .breadcrumb__separator {
@@ -1603,7 +1628,7 @@ legend {
 }
 
 .Dropdown-accordion button {
-  color: #00ff66;
+  color: var(--link-color); /* was #00ff66 */
 }
 
 .Dropdown-accordion button:hover {
@@ -2984,15 +3009,17 @@ legend {
   }
 }
 
-.sidebar .sidebar__link {
+.sidebar .sidebar__link .app-footer__link {
   color: #fff;
   font-size: 0.8rem;
   text-decoration: none;
   padding: 0.2rem 0;
 }
 
-.sidebar .sidebar__link:hover {
+.sidebar .sidebar__link:hover,
+.app-footer__link:hover {
   color: var(--accent-color, #00ff66);
+  text-decoration: underline;
 }
 
 .sidebar__nav {
@@ -4124,6 +4151,14 @@ legend {
   line-height: 1.4;
 }
 
+abbr[title] {
+  text-decoration: none;
+  cursor: help;
+  /* only if Hanken Grotesk has real small caps: */
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.05em;
+}
+
 @media (min-width: 640px) {
   .npv-strip__list {
     grid-template-columns: repeat(2, 1fr);
@@ -4914,6 +4949,11 @@ legend {
   column-gap: 2rem;
 }
 
+.flow-sign {
+  margin-right: 0.375rem;
+  font-size: 0.75em; /* relative, so it scales with the value */
+}
+
 @media (min-width: 768px) {
   .parameter-console__sliders {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -5652,8 +5692,8 @@ legend {
 }
 
 .chart-caption__label {
-  color: #66ff10;
-  font-weight: 400;
+   color: #66ff10;
+  font-weight: 600; /* was 400; the caption is now 400 too */
 }
 
 @media (max-width: 800px) {
@@ -6769,8 +6809,8 @@ legend {
 
 .valuation-matrix__value--na {
   color: var(--valuation-matrix-muted);
-  font-size: 12px;
-  font-style: italic;
+  font-size: var(--text-data);
+  font-style: normal; /* was italic */
 }
 
 .valuation-matrix__formula,
