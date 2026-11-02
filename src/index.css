@@ -104,9 +104,13 @@
   --white: #fff;
   --black: #000;
   --font-body: "Literaturnaya", serif;
-  --font-heading: "Fredoka", sans-serif;
+  --font-heading: var(--font-ui);
   --font-ui: "Hanken Grotesk", sans-serif;
   --font-display: "Limelight", Georgia, serif;
+  --text-label: 0.8125rem; /* 13px: uppercase labels, axis text */
+  --text-data: 0.875rem; /* 14px: table cells, figures */
+  --text-body: 1rem; /* 16px: running text */
+  --measure: 65ch;
   --background: 0 0% 0%;
   --foreground: 0 0% 100%;
   --card: 0 0% 5%;
@@ -864,7 +868,7 @@ legend {
 
 .toggle {
   padding: 0 1rem;
-  font-size: 11px;
+  font-size: var(--text-label);
   line-height: 1;
 }
 
@@ -1140,7 +1144,7 @@ legend {
 
 .tabs__trigger {
   padding: 0 1rem;
-  font-size: 11px;
+  font-size: var(--text-label); /* was 11px */
   line-height: 1;
 }
 
@@ -1153,7 +1157,7 @@ legend {
   padding: 0 0.75rem;
   border: 1px solid rgb(255 255 255 / 60%);
   border-radius: 4px;
-  font-size: 11px;
+  font-size: var(--text-label);
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
@@ -1299,14 +1303,15 @@ legend {
 .data-table th {
   color: var(--muted-color);
   background: linear-gradient(135deg, #000 0%, #0b2a0f 100%);
-  font-size: 11px;
+  font-size: var(--text-label);
   font-weight: 400;
   text-transform: uppercase;
 }
 
 .data-table td {
-  font-family: var(--font-body);
-  font-size: 0.8rem;
+  font-family: var(--font-ui);
+  font-size: var(--text-data);
+  font-variant-numeric: tabular-nums;
 }
 
 .data-table tbody tr:hover {
@@ -1333,7 +1338,7 @@ legend {
   border: 1px solid #00ff66;
   border-radius: 4px;
   font-family: var(--font-ui);
-  font-size: 11px;
+  font-size: var(--text-label); /* was 11px */
   line-height: 1.4;
   animation: tooltip-in 0.12s ease-out;
 }
@@ -1555,7 +1560,8 @@ legend {
   padding: 1.5rem;
   color: rgb(255 255 255 / 88%);
   font-family: var(--font-body);
-  font-size: 0.9rem;
+  font-size: var(--text-body); /* was 0.9rem */
+  max-width: var(--measure);
   line-height: 1.6;
 }
 
@@ -1840,7 +1846,7 @@ legend {
 .cash-flow-edit label {
   color: var(--muted-color);
   font-family: var(--font-heading);
-  font-size: 11px;
+  font-size: var(--text-label); /* was 11px */
   text-transform: uppercase;
 }
 
@@ -1875,7 +1881,7 @@ legend {
   height: 2rem;
   padding: 0 0.5rem;
   font-family: var(--font-heading);
-  font-size: 11px;
+  font-size: var(--text-label);
   text-transform: uppercase;
 }
 
@@ -2462,7 +2468,7 @@ legend {
   cursor: pointer;
   outline: none;
   font-family: var(--font-heading);
-  font-size: 11px;
+  font-size: var(--text-label);
   text-transform: uppercase;
   transition:
     background 0.2s ease,
@@ -2506,7 +2512,7 @@ legend {
   padding: 0.45rem 0.6rem;
   color: var(--muted-color);
   font-family: var(--font-heading);
-  font-size: 11px;
+  font-size: var(--text-label);
   font-weight: 400;
   text-transform: uppercase;
 }
@@ -2520,7 +2526,7 @@ legend {
 .flowforge-context-menu__shortcut {
   margin-left: auto;
   color: var(--muted-color);
-  font-size: 11px;
+  font-size: var(--text-label);
 }
 
 /* ==========================================================================
@@ -3035,7 +3041,7 @@ legend {
   display: block;
   margin-top: 0.25rem;
   text-align: right;
-  font-size: 11px;
+  font-size: var(--text-label);
   color: rgb(255 255 255 / 60%);
 }
 
@@ -3529,7 +3535,7 @@ legend {
 .utility-rail-bar__more-label {
   color: var(--muted-color);
   font-family: var(--font-heading);
-  font-size: 11px;
+  font-size: var(--text-label);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -3599,7 +3605,7 @@ legend {
   color: #00ff66;
   background-color: #222;
   border-radius: 4px;
-  font-size: 11px;
+  font-size: var(--text-label);
   white-space: nowrap;
   transform: translateX(-50%);
   visibility: hidden;
@@ -3940,7 +3946,7 @@ legend {
 
 .hero__intro .hero__description {
   margin-top: 0.25rem;
-  font-size: 0.875rem;
+  font-size: var(--text-body);
 }
 
 .hero__metrics {
@@ -4147,7 +4153,7 @@ legend {
   border-radius: 0.75rem;
   background: rgb(255 255 255 / 0.04);
   font-family: var(--font-heading);
-  font-size: 11px;
+  font-size: var(--text-label);
 }
 
 .gold-strip__item {
@@ -4239,7 +4245,7 @@ legend {
   border: 1px solid currentcolor;
   border-radius: 9999px;
   font-family: var(--font-heading);
-  font-size: 11px;
+  font-size: var(--text-label);
   text-transform: uppercase;
 }
 
@@ -4884,7 +4890,7 @@ legend {
   background: transparent;
   border: 1px solid rgb(255 255 255 / 40%);
   border-radius: 50%;
-  font-size: 11px;
+  font-size: var(--text-label);
   line-height: 1;
   cursor: help;
 }
@@ -4995,7 +5001,7 @@ legend {
   border: 1px solid rgb(102 255 16 / 30%);
   border-radius: 9999px;
   font-family: var(--font-heading);
-  font-size: 11px;
+  font-size: var(--text-label);
   text-transform: uppercase;
   cursor: pointer;
   transition:
@@ -5073,8 +5079,9 @@ legend {
 .loan-builder__intro {
   margin: 0;
   color: hsl(var(--muted-foreground));
-  font-size: 0.875rem;
-  line-height: 1.25rem;
+  font-size: var(--text-body); /* was 0.875rem */
+  line-height: 1.5; /* was 1.25rem */
+  max-width: var(--measure); /* new */
 }
 
 .loan-builder__builder {
@@ -5153,7 +5160,7 @@ legend {
   border: 1px solid rgb(var(--loan-workbench-green-rgb) / 30%);
   border-radius: 9999px;
   font-family: var(--font-heading);
-  font-size: 11px;
+  font-size: var(--text-label);
   cursor: pointer;
   transition:
     background 0.2s ease,
@@ -5238,7 +5245,7 @@ legend {
 
 .loan-workbench__label {
   color: var(--loan-workbench-muted);
-  font-size: 11px;
+  font-size: var(--text-label);
   text-transform: uppercase;
 }
 
@@ -5258,9 +5265,10 @@ legend {
 
 .loan-workbench__text,
 .loan-workbench__value {
-  font-family: var(--font-body);
-  font-size: 0.85rem;
+  font-family: var(--font-ui);
+  font-size: var(--text-data);
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .loan-workbench__value--in {
@@ -5283,7 +5291,7 @@ legend {
 .loan-workbench__note {
   margin: 0.5rem 0 0;
   color: var(--loan-workbench-muted);
-  font-size: 11px;
+  font-size: var(--text-label);
 }
 
 .loan-workbench__risk {
@@ -5329,7 +5337,7 @@ legend {
   margin: 0;
   color: var(--loan-workbench-muted);
   font-family: var(--font-heading);
-  font-size: 11px;
+  font-size: var(--text-label);
 }
 
 @media (max-width: 639px) {
@@ -5371,7 +5379,7 @@ legend {
   margin-left: auto;
   color: var(--loan-workbench-muted);
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: var(--text-label);
 }
 
 .loan-workbench__card > .loan-workbench__stats {
@@ -5430,7 +5438,7 @@ legend {
 .loan-amortization-chart__title {
   margin: 0;
   color: #fff;
-  font-size: 11px;
+  font-size: var(--text-label);
   text-transform: uppercase;
 }
 
@@ -5441,7 +5449,7 @@ legend {
   margin: 0 0 0.75rem;
   padding: 0 1rem;
   list-style: none;
-  font-size: 11px;
+  font-size: var(--text-label);
 }
 
 .loan-amortization-chart__legend-item {
@@ -5488,7 +5496,7 @@ legend {
   border-radius: 0.375rem;
   background: rgb(5 5 5 / 96%);
   color: var(--muted-color);
-  font-size: 11px;
+  font-size: var(--text-label);
   pointer-events: none;
   transform: translateX(-50%);
 }
@@ -5496,7 +5504,7 @@ legend {
 .loan-amortization-chart__tip-title {
   margin-bottom: 0.25rem;
   color: #fff;
-  font-size: 11px;
+  font-size: var(--text-label);
   font-weight: 600;
 }
 
@@ -5532,7 +5540,7 @@ legend {
   padding-bottom: 18px;
   box-sizing: border-box;
   color: var(--muted-color);
-  font-size: 11px;
+  font-size: var(--text-label);
   text-align: right;
   width: var(--axis-width);
 }
@@ -5623,7 +5631,7 @@ legend {
   height: 0.75rem;
   margin-top: 0.25rem;
   color: var(--muted-color);
-  font-size: 11px;
+  font-size: var(--text-label);
   text-align: center;
 }
 
@@ -5633,13 +5641,14 @@ legend {
 
 .chart-caption {
   font-family: var(--font-heading);
-  font-weight: 300;
-  font-size: 0.875rem;
+  font-weight: 400; /* was 300 */
+  font-size: var(--text-body); /* was 0.875rem */
+  max-width: var(--measure); /* was 65ch */
   line-height: 1.4;
   color: var(--muted-color);
   margin: 0;
   padding: 0.5rem 1rem 1rem;
-  max-width: 65ch;
+  max-width: none;
 }
 
 .chart-caption__label {
@@ -5760,7 +5769,7 @@ legend {
 .capital-studio__hint {
   color: var(--capital-studio-muted);
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: var(--text-label);
 }
 
 .capital-studio__body {
@@ -5791,7 +5800,7 @@ legend {
 .capital-studio__label {
   color: var(--capital-studio-muted);
   font-family: var(--font-heading);
-  font-size: 11px;
+  font-size: var(--text-label);
   text-transform: uppercase;
 }
 
@@ -5910,8 +5919,9 @@ legend {
 }
 
 .capital-studio__value {
-  font-family: var(--font-body);
-  font-size: 0.9rem;
+  font-family: var(--font-ui); /* was var(--font-body) */
+  font-size: var(--text-data); /* was 0.9rem */
+  font-variant-numeric: tabular-nums; /* new */
   font-weight: 600;
   text-align: right;
 }
@@ -6049,7 +6059,7 @@ legend {
   margin: 0 0 0 auto;
   color: var(--cash-flow-timeline-muted);
   font-family: var(--font-heading);
-  font-size: 11px;
+  font-size: var(--text-label);
   line-height: 1.3;
 }
 
@@ -6100,7 +6110,7 @@ legend {
   margin-top: 0.25rem;
   color: var(--cash-flow-timeline-muted);
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: var(--text-label);
 }
 
 .cash-flow-timeline__node {
@@ -6169,8 +6179,9 @@ legend {
   border: 1px solid rgb(var(--cash-flow-timeline-green-rgb) / 25%);
   border-radius: 6px;
   background: #000;
-  font-family: var(--font-body);
-  font-size: 11px;
+  font-family: var(--font-ui); /* was var(--font-body) */
+  font-size: var(--text-data); /* was 11px */
+  font-variant-numeric: tabular-nums; /* new */
   white-space: nowrap;
 }
 
@@ -6185,8 +6196,9 @@ legend {
 .cash-flow-timeline__pv {
   margin-top: 0.125rem;
   color: var(--cash-flow-timeline-muted);
-  font-family: var(--font-body);
-  font-size: 11px;
+  font-family: var(--font-ui); /* was var(--font-body) */
+  font-size: var(--text-data); /* was 11px */
+  font-variant-numeric: tabular-nums; /* new */
   white-space: nowrap;
 }
 
@@ -6201,7 +6213,7 @@ legend {
   border: 1px solid rgb(255 255 255 / 18%);
   border-radius: 999px;
   font-family: var(--font-heading);
-  font-size: 11px;
+  font-size: var(--text-label);
   text-transform: uppercase;
   white-space: nowrap;
   opacity: 0;
@@ -6234,7 +6246,7 @@ legend {
   border-top: 1px solid var(--cash-flow-timeline-line);
   color: var(--cash-flow-timeline-muted);
   font-family: var(--font-heading);
-  font-size: 11px;
+  font-size: var(--text-label);
 }
 
 .cash-flow-timeline__legend {
@@ -6428,7 +6440,7 @@ legend {
   background: linear-gradient(135deg, #000 0%, #0b2a0f 100%);
   color: var(--spreadsheet-grid-green);
   font-family: var(--font-heading);
-  font-size: 11px;
+  font-size: var(--text-label);
   text-transform: uppercase;
   cursor: pointer;
   transition:
@@ -6472,7 +6484,7 @@ legend {
 .spreadsheet-grid__stat-label {
   color: #fff;
   font-family: var(--font-heading);
-  font-size: 11px;
+  font-size: var(--text-label);
   text-transform: uppercase;
 }
 
@@ -6521,7 +6533,7 @@ legend {
   border-bottom: 1px solid var(--spreadsheet-grid-line);
   color: var(--spreadsheet-grid-muted);
   font-family: var(--font-heading);
-  font-size: 11px;
+  font-size: var(--text-label);
   font-weight: 400;
   text-transform: uppercase;
 }
@@ -6529,8 +6541,9 @@ legend {
 .spreadsheet-grid__table td {
   padding: 0.375rem 0.75rem;
   border-bottom: 1px solid rgb(var(--spreadsheet-grid-green-rgb) / 12%);
-  font-family: var(--font-body);
-  font-size: 11px;
+  font-family: var(--font-ui); /* was var(--font-body) */
+  font-size: var(--text-data); /* was 11px */
+  font-variant-numeric: tabular-nums; /* new */
 }
 
 .spreadsheet-grid__table tbody tr {
@@ -6566,8 +6579,9 @@ legend {
   border: 0;
   border-radius: 4px;
   background: transparent;
-  font-family: var(--font-body);
-  font-size: 11px;
+  font-family: var(--font-ui); /* was var(--font-body) */
+  font-size: var(--text-data); /* was 11px */
+  font-variant-numeric: tabular-nums; /* new */
   outline: none;
 }
 
@@ -6607,7 +6621,7 @@ legend {
   border-top: 1px solid var(--spreadsheet-grid-line);
   color: var(--spreadsheet-grid-muted);
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: var(--text-label);
   line-height: 1.6;
 }
 
@@ -6719,13 +6733,14 @@ legend {
   flex: 1;
   color: #fff;
   font-family: var(--font-heading);
-  font-size: 11px;
+  font-size: var(--text-label);
   text-transform: uppercase;
 }
 
 .valuation-matrix__value {
-  font-family: var(--font-body);
-  font-size: 14px;
+  font-family: var(--font-ui); /* was var(--font-body) */
+  font-size: var(--text-data); /* was 14px, the same size, now as a token */
+  font-variant-numeric: tabular-nums; /* new */
 }
 
 .valuation-matrix__value--in {
@@ -6740,7 +6755,7 @@ legend {
 
 .valuation-matrix__sign {
   margin-right: 0.375rem;
-  font-size: 11px;
+  font-size: var(--text-label);
 }
 
 .valuation-matrix__sr {
@@ -6774,7 +6789,8 @@ legend {
   border-top: 1px solid var(--valuation-matrix-line);
   color: var(--valuation-matrix-muted);
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: var(--text-body); /* was 11px */
+  max-width: var(--measure); /* new */
   line-height: 1.6;
 }
 
@@ -6800,7 +6816,7 @@ legend {
   border: 1px solid rgb(255 255 255 / 18%);
   border-radius: 999px;
   font-family: var(--font-heading);
-  font-size: 11px;
+  font-size: var(--text-label);
   letter-spacing: var(--tracking-caps);
   word-spacing: 0.08em;
   font-feature-settings: "case";
@@ -6831,7 +6847,9 @@ legend {
   box-shadow:
     0 0 0 1px rgb(0 0 0 / 60%),
     0 0 24px rgb(var(--cash-flow-green-rgb) / 8%);
-  font-family: var(--font-heading);
+  font-family: var(--font-ui); /* was var(--font-body) */
+  font-size: var(--text-data); /* was 0.85rem */
+  font-variant-numeric: tabular-nums; /* new */
 }
 
 .cash-flow-schedule__header {
@@ -6860,7 +6878,7 @@ legend {
   padding: 0.5rem 0.75rem;
   color: var(--muted-color);
   font-family: var(--font-heading);
-  font-size: 11px;
+  font-size: var(--text-label);
   text-align: left;
   text-transform: uppercase;
 }
@@ -6869,7 +6887,7 @@ legend {
   margin: 0.2rem 0 0;
   color: var(--muted-color);
   font-family: var(--font-heading);
-  font-size: 11px;
+  font-size: var(--text-label);
 }
 
 .cash-flow-schedule__table-wrap {
@@ -6896,7 +6914,7 @@ legend {
   background: linear-gradient(135deg, #000 0%, #0b2a0f 100%);
   border-bottom: 1px solid var(--cash-flow-line);
   font-family: var(--font-heading);
-  font-size: 11px;
+  font-size: var(--text-label);
   font-weight: 400;
   text-align: left;
   text-transform: uppercase;
@@ -6906,8 +6924,9 @@ legend {
   position: relative;
   padding: 0.5rem 0.75rem;
   border-bottom: 1px solid rgb(var(--cash-flow-green-rgb) / 12%);
-  font-family: var(--font-body);
-  font-size: 0.85rem;
+  font-family: var(--font-ui); /* was var(--font-body) */
+  font-size: var(--text-data); /* was 0.85rem */
+  font-variant-numeric: tabular-nums; /* new */
 }
 
 .cash-flow-schedule .cash-flow-table tbody tr:last-child td {
@@ -6943,7 +6962,7 @@ legend {
   background: rgb(var(--cash-flow-green-rgb) / 15%);
   color: var(--cash-flow-green);
   font-family: var(--font-heading);
-  font-size: 11px;
+  font-size: var(--text-label);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -7029,7 +7048,8 @@ legend {
 .scenario-summary__intro {
   margin: 0 0 0.5rem;
   color: var(--muted-color);
-  font-size: 0.75rem;
+  font-size: var(--text-body); /* was 0.75rem */
+  max-width: var(--measure); /* new */
 }
 
 .scenario-summary__stats {
@@ -7049,14 +7069,14 @@ legend {
 .scenario-summary__label {
   color: var(--muted-color);
   font-family: var(--font-heading);
-  font-size: 11px;
+  font-size: var(--text-label);
   text-transform: uppercase;
 }
 
 .scenario-summary__value {
   margin: 0.125rem 0 0;
-  font-family: var(--font-body);
-  font-size: 1rem;
+  font-family: var(--font-ui); /* was var(--font-body) */
+  font-variant-numeric: tabular-nums; /* new */
 }
 
 .scenario-summary__value--in {
