@@ -53,7 +53,8 @@ const LABELS = {
     growingPerpetuity: "Växande evig annuitet",
     npvNote: (rate, count) =>
       `Σ CFₜ / (1+r)ᵗ med r=${rate} över ${count} kassaflöden.`,
-    irrNote: "Räntan där nettonuvärdet blir noll, med varje kassaflödes t-värde.",
+    irrNote:
+      "Räntan där nettonuvärdet blir noll, med varje kassaflödes t-värde.",
     irrAbove: "Över diskonteringsräntan: projektet slår ditt avkastningskrav.",
     irrBelow:
       "Under diskonteringsräntan: projektet når inte ditt avkastningskrav.",
