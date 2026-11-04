@@ -1,1 +1,1 @@
-* text=auto eol=lfgit status
+printf '* text=auto eol=lf\n' > .gitattributes
