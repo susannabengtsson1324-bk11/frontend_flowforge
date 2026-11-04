@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import { fmtCurrency, fmtPct, sinkingFundPMT } from "../lib/finance.js";
 import { Field, PercentField, Term } from "./capital-studio-parts.jsx";
-import { useSyncedState } from "./hooks/use-synced-state.jsx";
+import { useSyncedState } from "./hooks/use-synced-state.js";
 import { ToggleGroup, ToggleGroupItem } from "./ui/toggle-group.jsx";
 
 const FREQUENCY_VALUES = [12, 4, 1];

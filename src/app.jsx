@@ -2,8 +2,8 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { toast } from "sonner";
 import { Toaster } from "./components/ui/sonner.jsx";
-import { useIsMobile } from "./components/hooks/use-mobile.jsx";
-import { useGoldRates } from "./components/hooks/use-gold-rates.jsx";
+import { useIsMobile } from "./components/hooks/use-mobile.js";
+import { useGoldRates } from "./components/hooks/use-gold-rates.js";
 import LocationDialog from "./components/location-dialog.jsx";
 
 import {

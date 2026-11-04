@@ -5,7 +5,7 @@ import {
   fmtPct,
 } from "../lib/finance.js";
 import { Field, PercentField, Term } from "./capital-studio-parts.jsx";
-import { useSyncedState } from "./hooks/use-synced-state.jsx";
+import { useSyncedState } from "./hooks/use-synced-state.js";
 
 const LABELS = {
   en: {

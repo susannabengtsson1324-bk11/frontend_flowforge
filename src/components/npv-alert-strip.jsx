@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Info } from "lucide-react";
 import Abbr from "./ui/abbr.jsx";
-import { MOBILE_QUERY } from "./hooks/use-mobile.jsx";
+import { MOBILE_QUERY } from "./hooks/use-mobile.js";
 
 const NPV = <Abbr title="Net present value">NPV</Abbr>;
 const PV = <Abbr title="Present value">PV</Abbr>;
