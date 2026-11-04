@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Info } from "lucide-react";
 import Abbr from "./ui/abbr.jsx";
+import { MOBILE_QUERY } from "./hooks/use-mobile.jsx";
 
 const NPV = <Abbr title="Net present value">NPV</Abbr>;
 const PV = <Abbr title="Present value">PV</Abbr>;
@@ -137,9 +138,10 @@ const TEXT = {
   },
 };
 
+// Open by default on desktop, closed on phones.
+// Uses the shared breakpoint from use-mobile, so it always matches the sidebar.
 const isDesktop = () =>
-  typeof window !== "undefined" &&
-  window.matchMedia("(min-width: 768px)").matches;
+  typeof window !== "undefined" && !window.matchMedia(MOBILE_QUERY).matches;
 
 export default function NpvAlertStrip({ language = "en" }) {
   const text = TEXT[language] ?? TEXT.en;

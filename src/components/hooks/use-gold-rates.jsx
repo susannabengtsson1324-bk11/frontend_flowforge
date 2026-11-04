@@ -1,7 +1,13 @@
 import { useEffect, useState } from "react";
 
+/* Currencies shown in the gold strip, in display order. */
 const FLAGS = { SEK: "🇸🇪", USD: "🇺🇸", EUR: "🇪🇺" };
 
+const GOLD_URL = "https://api.gold-api.com/price/XAU";
+const FX_URL = "https://open.er-api.com/v6/latest/USD";
+
+/* Shown until live prices arrive, or if they never do.
+   Dated and marked live: false, so the UI can say it is not today's price. */
 export const GOLD_FALLBACK = {
   spotUSD: 4195.6,
   asOf: "2026-10-10T20:00:00Z",
@@ -13,84 +19,67 @@ export const GOLD_FALLBACK = {
   ],
 };
 
-async function fetchJson(url, signal) {
-  console.log("➡️ Fetching:", url);
-  const response = await fetch(url, { signal });
-  console.log("⬅️ Response:", url, response.status);
+/* Debug output only while developing (npm run dev), never in the built app. */
+const debug = import.meta.env.DEV ? console.debug.bind(console) : () => {};
 
-  if (!response.ok) throw new Error(`Request failed: ${response.status}`);
+async function fetchJson(url, signal) {
+  const response = await fetch(url, { signal });
+  if (!response.ok) throw new Error(`${url} failed: ${response.status}`);
   return response.json();
 }
 
+/* Price per troy ounce in each currency, from the USD spot price and USD rates. */
+function toCurrencies(spotUSD, rates = {}) {
+  return Object.keys(FLAGS)
+    .filter((code) => code === "USD" || Number.isFinite(rates[code]))
+    .map((code) => ({
+      code,
+      flag: FLAGS[code],
+      perOz: code === "USD" ? spotUSD : spotUSD * rates[code],
+    }));
+}
+
+/* Live gold price in SEK, USD and EUR.
+   Starts with GOLD_FALLBACK and keeps it if either request fails,
+   so the strip never mixes live and old prices. */
 export function useGoldRates() {
   const [gold, setGold] = useState(GOLD_FALLBACK);
 
-  // 1. Runs every time the hook runs — shows which data is in use
-  console.log("useGoldRates render, live:", gold.live);
-
   useEffect(() => {
-    console.log("🚀 Effect started, fetching live prices");
-    console.time("gold fetch");
-
     const controller = new AbortController();
 
-    Promise.all([
-      fetchJson("https://api.gold-api.com/price/XAU", controller.signal),
-      fetchJson("https://open.er-api.com/v6/latest/USD", controller.signal),
-    ])
-      .then(([price, fx]) => {
-        console.timeEnd("gold fetch");
-
-        // 2. See exactly what the APIs sent back
-        console.group("API data");
-        console.log("Gold API:", price);
-        console.log("Rates for our currencies:", {
-          SEK: fx.rates?.SEK,
-          EUR: fx.rates?.EUR,
-        });
-        console.groupEnd();
+    async function load() {
+      try {
+        const [price, fx] = await Promise.all([
+          fetchJson(GOLD_URL, controller.signal),
+          fetchJson(FX_URL, controller.signal),
+        ]);
 
         const spotUSD = Number(price.price);
-        console.log({ spotUSD });
-
         if (!Number.isFinite(spotUSD)) {
-          // 3. Explains why the fallback is kept
-          console.warn("Gold price is not a valid number:", price.price);
+          debug("Gold price is not a number, keeping fallback:", price.price);
           return;
         }
-
-        const currencies = Object.keys(FLAGS)
-          .filter((code) => code === "USD" || Number.isFinite(fx.rates?.[code]))
-          .map((code) => ({
-            code,
-            flag: FLAGS[code],
-            perOz: code === "USD" ? spotUSD : spotUSD * fx.rates[code],
-          }));
-
-        // 4. The calculated prices as a table
-        console.table(currencies);
 
         setGold({
           spotUSD,
           asOf: price.updatedAt ?? new Date().toISOString(),
           live: true,
-          currencies,
+          currencies: toCurrencies(spotUSD, fx.rates),
         });
-        console.log("✅ Live prices saved");
-      })
-      .catch((error) => {
-        // 5. Shows what went wrong (instead of silently ignoring it)
-        if (error.name === "AbortError") {
-          console.log("⏹️ Request canceled (component removed)");
-        } else {
-          console.error("❌ Fetching gold failed, keeping fallback:", error);
+      } catch (error) {
+        // AbortError = the component was removed before the answer came; not a fault.
+        if (error.name !== "AbortError") {
+          console.error(
+            "Gold prices could not be loaded; showing the fallback.",
+            error,
+          );
         }
-      });
+      }
+    }
 
-    return () => {
-      console.log("🧹 Cleanup, canceling any unfinished requests");
-      controller.abort();
-    };
+    load();
+    return () => controller.abort();
   }, []);
 
   return gold;

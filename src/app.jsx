@@ -569,10 +569,7 @@ function App() {
   ];
 
   return (
-    <SidebarProvider
-      mobile={isMobile}
-      defaultOpen={!window.matchMedia("(max-width: 767px)").matches}
-    >
+    <SidebarProvider mobile={isMobile} defaultOpen={!isMobile}>
       <ScrollToTop />
       <Toaster theme="dark" />
       <SidebarBreakpointSync mobile={isMobile} />
