@@ -78,11 +78,10 @@ const TEXT = {
     title: "Vad avgör om investeringen lönar sig",
     show: "Visa",
     hide: "Dölj",
-    quote: "Kom ihåg att tid är pengar.",
+    quote: "Remember that time is money.",
     quoteSource: (
       <>
-        – Benjamin Franklin, <cite>Advice to a Young Tradesman</cite>, 1748 (i
-        översättning)
+        – Benjamin Franklin, <cite>Advice to a Young Tradesman</cite>, 1748
       </>
     ),
     events: [
@@ -171,7 +170,7 @@ export default function NpvAlertStrip({ language = "en" }) {
       </ul>
 
       <blockquote className="npv-strip__quote">
-        <p>{text.quote}</p>
+        <p lang="en">{text.quote}</p>
         <footer>{text.quoteSource}</footer>
       </blockquote>
     </details>

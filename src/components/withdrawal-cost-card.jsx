@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 import {
   withdrawalOpportunityCost,
   fmtCurrency,
@@ -9,18 +9,19 @@ import { useSyncedState } from "./hooks/use-synced-state.jsx";
 
 const LABELS = {
   en: {
-    title: "Withdrawal Cost",
+    title: "Withdrawal cost",
     inputs: "Withdrawal inputs",
     amount: "Withdraw now",
     years: "Years left",
     rate: "Annual rate (%)",
-    tax: "Tax / penalty (%)",
+    tax: "Tax/penalty (%)",
     keep: "You keep today",
     keepName: "you keep today",
     keepHint: "The amount withdrawn minus tax or penalty.",
-    taxPaid: "Tax / penalty paid",
+    taxPaid: "Tax/penalty paid",
     compound: "If left to compound",
-    growth: (years) => `Growth forgone over ${years} years`,
+    growth: (years) =>
+      `Growth forgone over ${years} ${years === 1 ? "year" : "years"}`,
     growthName: "growth forgone",
     growthHint:
       "Opportunity cost: the growth you give up by taking the money out early.",
@@ -37,11 +38,11 @@ const LABELS = {
     amount: "Ta ut nu",
     years: "År kvar",
     rate: "Årlig ränta (%)",
-    tax: "Skatt / avgift (%)",
-    keep: "Du behåller idag",
-    keepName: "du behåller idag",
+    tax: "Skatt/avgift (%)",
+    keep: "Du behåller i dag",
+    keepName: "du behåller i dag",
     keepHint: "Uttaget belopp minus skatt eller avgift.",
-    taxPaid: "Betald skatt / avgift",
+    taxPaid: "Betald skatt/avgift",
     compound: "Om pengarna får växa",
     growth: (years) => `Utebliven tillväxt på ${years} år`,
     growthName: "utebliven tillväxt",
@@ -51,7 +52,7 @@ const LABELS = {
     total: "Total kostnad för uttaget",
     totalName: "total kostnad för uttaget",
     totalHint:
-      "Vad du får om pengarna ligger kvar, minus vad du behåller idag.",
+      "Vad du får om pengarna ligger kvar, minus vad du behåller i dag.",
     share: "Andel av det placerade värdet som går förlorad",
     note: "Förutsätter att hela beloppet skulle ligga kvar till den årliga räntan, med årlig ränta på ränta, och att skatten eller avgiften betalas en gång vid uttaget.",
   },
@@ -64,10 +65,13 @@ export default function WithdrawalCostCard({
 }) {
   const text = LABELS[language] ?? LABELS.en;
   const titleId = useId();
+
+  // Follow the parent's values until the user edits them here.
   const [amount, setAmount] = useSyncedState(defaultAmount);
-  const [years, setYears] = useSyncedState(15);
   const [rate, setRate] = useSyncedState(defaultRate);
-  const [taxRate, setTaxRate] = useSyncedState(0.1);
+  // Local values: start fixed, the user changes them.
+  const [years, setYears] = useState(15);
+  const [taxRate, setTaxRate] = useState(0.1);
 
   const { lostFV, fvLeft } = withdrawalOpportunityCost(amount, rate, years);
   const taxPaid = amount * Math.min(Math.max(taxRate, 0), 1);
@@ -103,7 +107,9 @@ export default function WithdrawalCostCard({
                 label={text.years}
                 value={years}
                 onChange={setYears}
+                min={1}
                 max={100}
+                integer
               />
               <PercentField
                 id="withdrawal-rate"

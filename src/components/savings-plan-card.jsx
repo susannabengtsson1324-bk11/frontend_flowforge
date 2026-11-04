@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 import { fmtCurrency, fmtPct, sinkingFundPMT } from "../lib/finance.js";
 import { Field, PercentField, Term } from "./capital-studio-parts.jsx";
 import { useSyncedState } from "./hooks/use-synced-state.jsx";
@@ -8,17 +8,22 @@ const FREQUENCY_VALUES = [12, 4, 1];
 
 const TEXT = {
   en: {
-    title: "Savings Plan",
+    title: "Savings plan",
     inputs: "Savings plan inputs",
-    target: "Target future value",
+    target: "Target amount (future value)",
     years: "Years",
     rate: "Annual rate (%)",
     frequencyLabel: "Deposit frequency",
     frequencies: { 12: "Monthly", 4: "Quarterly", 1: "Annual" },
-    periodic: "Periodic",
-    deposit: (frequency) => `${frequency} deposit`,
+    // Result label for each frequency; "other" covers any value not listed.
+    depositLabels: {
+      12: "Monthly deposit",
+      4: "Quarterly deposit",
+      1: "Annual deposit",
+      other: "Regular deposit",
+    },
     termName: "sinking fund payment",
-    hint: "The regular deposit (a sinking fund payment) needed to reach the target. Deposits are made at the end of each period.",
+    hint: "The regular deposit you need to reach the target. In finance, this is called a sinking fund payment.",
     count: "Number of deposits",
     contributed: "Total contributed",
     interest: "Estimated interest earned",
@@ -31,12 +36,16 @@ const TEXT = {
     target: "Målbelopp (framtida värde)",
     years: "År",
     rate: "Årlig ränta (%)",
-    frequencyLabel: "Insättningsfrekvens",
+    frequencyLabel: "Hur ofta du sätter in",
     frequencies: { 12: "Månadsvis", 4: "Kvartalsvis", 1: "Årsvis" },
-    periodic: "Periodisk",
-    deposit: (frequency) => `${frequency} insättning`,
-    termName: "sparfondsbetalning",
-    hint: "Den regelbundna insättningen (en sparfondsbetalning) som krävs för att nå målet. Insättningarna görs i slutet av varje period.",
+    depositLabels: {
+      12: "Insättning per månad",
+      4: "Insättning per kvartal",
+      1: "Insättning per år",
+      other: "Regelbunden insättning",
+    },
+    termName: "regelbundet sparbelopp",
+    hint: "Det belopp du behöver sätta in regelbundet för att nå målet.",
     count: "Antal insättningar",
     contributed: "Totalt insatt",
     interest: "Beräknad ränteintäkt",
@@ -52,12 +61,14 @@ export default function SavingsPlanCard({
   const t = TEXT[language] ?? TEXT.en;
   const titleId = useId();
 
-  const [target, setTarget] = useSyncedState(1_000_000);
-  const [years, setYears] = useSyncedState(20);
+  // Local values: start fixed, the user changes them.
+  const [target, setTarget] = useState(1_000_000);
+  const [years, setYears] = useState(20);
+  const [frequency, setFrequency] = useState(12);
+  // Follows the app's discount rate until the user edits it here.
   const [rate, setRate] = useSyncedState(defaultRate);
-  const [frequency, setFrequency] = useSyncedState(12);
 
-  const frequencyLabel = t.frequencies[frequency] ?? t.periodic;
+  const depositLabel = t.depositLabels[frequency] ?? t.depositLabels.other;
   const periods = Math.floor(years * frequency);
   const periodRate = rate / frequency;
   const deposit = sinkingFundPMT(target, periodRate, periods);
@@ -119,7 +130,7 @@ export default function SavingsPlanCard({
               value={String(value)}
               className="utility-rail__scenario"
             >
-              {t.frequencies[value].toUpperCase()}
+              {t.frequencies[value]}
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
@@ -128,7 +139,7 @@ export default function SavingsPlanCard({
           <div className="capital-studio__row">
             <dt className="capital-studio__label">
               <Term
-                label={t.deposit(frequencyLabel)}
+                label={depositLabel}
                 name={t.termName}
                 language={language}
                 hint={t.hint}
