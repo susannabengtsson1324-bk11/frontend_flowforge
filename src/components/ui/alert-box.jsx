@@ -1,6 +1,5 @@
 import * as React from "react";
 import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog";
-import { ExamplePanel } from "./example-panel.jsx";
 import { useIsMobile } from "./mobile-panel.jsx";
 import { Button } from "./button.jsx";
 
@@ -20,7 +19,7 @@ const AlertDialogOverlay = React.forwardRef(({ className, ...props }, ref) => (
 AlertDialogOverlay.displayName = "AlertDialogOverlay";
 
 const AlertDialogContent = React.forwardRef(function AlertDialogContent(
-  { className, showExamplePanel = false, children, ...props },
+  { className, children, ...props },
   ref,
 ) {
   const isMobile = useIsMobile();
@@ -38,7 +37,6 @@ const AlertDialogContent = React.forwardRef(function AlertDialogContent(
         {...props}
       >
         {children}
-        {showExamplePanel && <ExamplePanel />}
       </AlertDialogPrimitive.Content>
     </AlertDialogPortal>
   );
