@@ -852,6 +852,7 @@ function App() {
                         {s.requestTitle}
                       </h4>
                     </header>
+
                     <div className="loan-builder__body">
                       <p className="loan-builder__intro">{s.requestIntro}</p>
                       <div className="loan-builder__builder">

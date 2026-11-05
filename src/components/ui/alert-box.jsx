@@ -1,39 +1,41 @@
-import * as React from "react";
+import { forwardRef } from "react";
 import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog";
-import { useIsMobile } from "./mobile-panel.jsx";
 import { Button } from "./button.jsx";
 
 const joinClasses = (...classes) => classes.filter(Boolean).join(" ");
+
+/* A dialog that asks the user to confirm or cancel, for example before
+   deleting something. Radix handles the focus trap, Escape, and the
+   aria roles; these wrappers only add FlowForge's class names.
+   Layout on small screens lives in CSS (section 25), not here. */
 
 const AlertDialog = AlertDialogPrimitive.Root;
 const AlertDialogTrigger = AlertDialogPrimitive.Trigger;
 const AlertDialogPortal = AlertDialogPrimitive.Portal;
 
-const AlertDialogOverlay = React.forwardRef(({ className, ...props }, ref) => (
-  <AlertDialogPrimitive.Overlay
-    ref={ref}
-    className={joinClasses("ff-alert-overlay", className)}
-    {...props}
-  />
-));
-AlertDialogOverlay.displayName = "AlertDialogOverlay";
+const AlertDialogOverlay = forwardRef(function AlertDialogOverlay(
+  { className, ...props },
+  ref,
+) {
+  return (
+    <AlertDialogPrimitive.Overlay
+      ref={ref}
+      className={joinClasses("ff-alert-overlay", className)}
+      {...props}
+    />
+  );
+});
 
-const AlertDialogContent = React.forwardRef(function AlertDialogContent(
+const AlertDialogContent = forwardRef(function AlertDialogContent(
   { className, children, ...props },
   ref,
 ) {
-  const isMobile = useIsMobile();
-
   return (
     <AlertDialogPortal>
       <AlertDialogOverlay />
       <AlertDialogPrimitive.Content
         ref={ref}
-        className={joinClasses(
-          "ff-alert-content",
-          isMobile && "ff-alert-content--mobile",
-          className,
-        )}
+        className={joinClasses("ff-alert-content", className)}
         {...props}
       >
         {children}
@@ -41,46 +43,49 @@ const AlertDialogContent = React.forwardRef(function AlertDialogContent(
     </AlertDialogPortal>
   );
 });
-AlertDialogContent.displayName = "AlertDialogContent";
 
-const AlertDialogHeader = ({ className, ...props }) => (
-  <div className={joinClasses("ff-alert-header", className)} {...props} />
-);
-AlertDialogHeader.displayName = "AlertDialogHeader";
+function AlertDialogHeader({ className, ...props }) {
+  return (
+    <div className={joinClasses("ff-alert-header", className)} {...props} />
+  );
+}
 
-const AlertDialogFooter = ({ className, ...props }) => (
-  <div className={joinClasses("ff-alert-footer", className)} {...props} />
-);
-AlertDialogFooter.displayName = "AlertDialogFooter";
+function AlertDialogFooter({ className, ...props }) {
+  return (
+    <div className={joinClasses("ff-alert-footer", className)} {...props} />
+  );
+}
 
-const AlertDialogTitle = React.forwardRef(({ className, ...props }, ref) => (
-  <AlertDialogPrimitive.Title
-    ref={ref}
-    className={joinClasses("ff-alert-title", className)}
-    {...props}
-  />
-));
-AlertDialogTitle.displayName = "AlertDialogTitle";
+const AlertDialogTitle = forwardRef(function AlertDialogTitle(
+  { className, ...props },
+  ref,
+) {
+  return (
+    <AlertDialogPrimitive.Title
+      ref={ref}
+      className={joinClasses("ff-alert-title", className)}
+      {...props}
+    />
+  );
+});
 
-const AlertDialogDescription = React.forwardRef(
-  ({ className, ...props }, ref) => (
+const AlertDialogDescription = forwardRef(function AlertDialogDescription(
+  { className, ...props },
+  ref,
+) {
+  return (
     <AlertDialogPrimitive.Description
       ref={ref}
       className={joinClasses("ff-alert-description", className)}
       {...props}
     />
-  ),
-);
-AlertDialogDescription.displayName = "AlertDialogDescription";
+  );
+});
 
-const AlertDialogAction = React.forwardRef(function AlertDialogAction(
-  {
-    children,
-    className = "",
-    variant = "destructive",
-    size = "default",
-    ...props
-  },
+/* The confirming button. Destructive by default, because an alert dialog
+   usually confirms something that can't be undone. */
+const AlertDialogAction = forwardRef(function AlertDialogAction(
+  { children, className, variant = "destructive", size = "default", ...props },
   ref,
 ) {
   return (
@@ -91,10 +96,9 @@ const AlertDialogAction = React.forwardRef(function AlertDialogAction(
     </AlertDialogPrimitive.Action>
   );
 });
-AlertDialogAction.displayName = "AlertDialogAction";
 
-const AlertDialogCancel = React.forwardRef(function AlertDialogCancel(
-  { children, className = "", variant = "outline", size = "default", ...props },
+const AlertDialogCancel = forwardRef(function AlertDialogCancel(
+  { children, className, variant = "outline", size = "default", ...props },
   ref,
 ) {
   return (
@@ -105,7 +109,6 @@ const AlertDialogCancel = React.forwardRef(function AlertDialogCancel(
     </AlertDialogPrimitive.Cancel>
   );
 });
-AlertDialogCancel.displayName = "AlertDialogCancel";
 
 export {
   AlertDialog,

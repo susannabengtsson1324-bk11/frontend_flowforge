@@ -20,7 +20,12 @@ const TEXT = {
       {
         key: "cashflows",
         label: "Money in and out",
-        impact: <>Any change to costs or income shifts {NPV} directly.</>,
+        impact: (
+          <>
+            Any change to costs or income shifts the net present value ({NPV})
+            directly.
+          </>
+        ),
       },
       {
         key: "timing",
@@ -28,7 +33,7 @@ const TEXT = {
         impact: (
           <>
             Money that arrives later is worth less today, so moving a cash flow
-            changes its {PV}.
+            changes its present value ({PV}).
           </>
         ),
       },

@@ -15,64 +15,130 @@ import Abbr from "./ui/abbr.jsx";
 const LABELS = {
   en: {
     title: "Valuation matrix",
-    na: "n/a",
-    npv: "NPV",
-    irr: "IRR",
-    annuity: "Annuity PV",
+    na: "Not available",
+    intro:
+      "Annuities and perpetuities are shown as present values: what all the future payments are worth today.",
+    symbolsLabel: "Symbols in the formulas",
+    symbols: [
+      {
+        key: "pmt",
+        symbol: <Abbr title="Payment">PMT</Abbr>,
+        meaning: "payment per period",
+      },
+      { key: "r", symbol: "r", meaning: "discount rate" },
+      { key: "g", symbol: "g", meaning: "yearly growth" },
+      { key: "n", symbol: "n", meaning: "number of periods" },
+    ],
+    // Full form at first use; the abbreviation follows in brackets.
+    npv: (
+      <>
+        Net present value (<Abbr title="Net present value">NPV</Abbr>)
+      </>
+    ),
+    irr: (
+      <>
+        Internal rate of return (
+        <Abbr title="Internal rate of return">IRR</Abbr>)
+      </>
+    ),
+    annuity: "Annuity",
     growingAnnuity: "Growing annuity",
     perpetuity: "Perpetuity",
     growingPerpetuity: "Growing perpetuity",
-    npvNote: (rate, count) =>
-      `Σ CFₜ / (1+r)ᵗ with r=${rate} over ${count} cash flows.`,
+    compounding: {
+      1: "compounded yearly",
+      4: "compounded quarterly",
+      12: "compounded monthly",
+      Infinity: "compounded continuously",
+    },
+    npvNote: (count, rate, compounding) =>
+      `The sum of ${count} cash flows, each discounted to today at r = ${rate}, ${compounding}.`,
     irrNote: (
       <>
-        Rate where <Abbr title="Net present value">NPV</Abbr> equals zero, using
-        each cash flow's t value.
+        The rate at which <Abbr title="Net present value">NPV</Abbr> is zero.
       </>
     ),
     irrAbove:
-      "Above the discount rate: the project beats your required return.",
+      "Above the discount rate: the investment beats your required return.",
     irrBelow:
-      "Below the discount rate: the project misses your required return.",
+      "Below the discount rate: the investment misses your required return.",
     irrNone: "Needs at least one positive and one negative cash flow.",
     needsPositiveRate: "Needs r > 0.",
     needsRateAboveGrowth: "Needs r > g.",
     needsPeriods: "Needs n > 0.",
     positive: "positive",
     negative: "negative",
+    above: "above the required return",
+    below: "below the required return",
     vs: "vs",
   },
   sv: {
     title: "Värderingsmatris",
-    na: "saknas",
-    npv: "Nuvärde (NPV)",
-    irr: "Internränta (IRR)",
-    annuity: "Annuitet, nuvärde",
+    na: "Saknas",
+    intro:
+      "Annuiteter och eviga annuiteter visas som nuvärden: vad alla framtida betalningar är värda i dag.",
+    symbolsLabel: "Symboler i formlerna",
+    symbols: [
+      { key: "pmt", symbol: "PMT", meaning: "betalning per period" },
+      { key: "r", symbol: "r", meaning: "diskonteringsränta" },
+      { key: "g", symbol: "g", meaning: "årlig tillväxt" },
+      { key: "n", symbol: "n", meaning: "antal perioder" },
+    ],
+    // Written out in full, like the rest of the Swedish text.
+    npv: "Nettonuvärde",
+    irr: "Internränta",
+    annuity: "Annuitet",
     growingAnnuity: "Växande annuitet",
     perpetuity: "Evig annuitet",
     growingPerpetuity: "Växande evig annuitet",
-    npvNote: (rate, count) =>
-      `Σ CFₜ / (1+r)ᵗ med r=${rate} över ${count} kassaflöden.`,
-    irrNote:
-      "Räntan där nettonuvärdet blir noll, med varje kassaflödes t-värde.",
-    irrAbove: "Över diskonteringsräntan: projektet slår ditt avkastningskrav.",
+    compounding: {
+      1: "med årlig ränta på ränta",
+      4: "med ränta på ränta per kvartal",
+      12: "med ränta på ränta per månad",
+      Infinity: "med kontinuerlig ränta på ränta",
+    },
+    npvNote: (count, rate, compounding) =>
+      `Summan av ${count} kassaflöden, vart och ett diskonterat till i dag med r = ${rate}, ${compounding}.`,
+    irrNote: "Räntan där nettonuvärdet blir noll.",
+    irrAbove:
+      "Över diskonteringsräntan: investeringen slår ditt avkastningskrav.",
     irrBelow:
-      "Under diskonteringsräntan: projektet når inte ditt avkastningskrav.",
+      "Under diskonteringsräntan: investeringen når inte ditt avkastningskrav.",
     irrNone: "Kräver minst ett positivt och ett negativt kassaflöde.",
     needsPositiveRate: "Kräver r > 0.",
     needsRateAboveGrowth: "Kräver r > g.",
     needsPeriods: "Kräver n > 0.",
     positive: "positivt",
     negative: "negativt",
+    above: "över avkastningskravet",
+    below: "under avkastningskravet",
     vs: "mot",
   },
 };
 
-function Row({ label, value, formula, reason, positive = true, text }) {
+/* The result at the end of a formula, highlighted in green. */
+function Result({ children }) {
+  return <strong className="valuation-matrix__result">{children}</strong>;
+}
+
+/* One row: a button with label and value; the explanation opens below it.
+   The details have up to four parts, each on its own line:
+   note (what it means) → formula or comparison → verdict → reason (why n/a).
+   signLabel is what screen readers hear instead of the ▲/▼ symbol. */
+function Row({
+  label,
+  value,
+  note,
+  formula,
+  verdict,
+  reason,
+  positive = true,
+  signLabel,
+  text,
+}) {
   const [open, setOpen] = useState(false);
   const detailsId = useId();
   const available = !reason;
-  const sign = positive ? "▲" : "▼";
 
   return (
     <div className="valuation-matrix__row">
@@ -81,11 +147,11 @@ function Row({ label, value, formula, reason, positive = true, text }) {
         aria-expanded={open}
         aria-controls={detailsId}
         onClick={() => setOpen((current) => !current)}
-        className={`valuation-matrix__button ${open ? "valuation-matrix__button--open" : ""}`}
+        className={`valuation-matrix__button${open ? " valuation-matrix__button--open" : ""}`}
       >
         <ChevronRight
           aria-hidden="true"
-          className={`valuation-matrix__chevron ${open ? "valuation-matrix__chevron--open" : ""}`}
+          className={`valuation-matrix__chevron${open ? " valuation-matrix__chevron--open" : ""}`}
         />
         <span className="valuation-matrix__label">{label}</span>
         {available ? (
@@ -97,10 +163,10 @@ function Row({ label, value, formula, reason, positive = true, text }) {
             }`}
           >
             <span aria-hidden="true" className="valuation-matrix__sign">
-              {sign}
+              {positive ? "▲" : "▼"}
             </span>
-            <span className="valuation-matrix__sr">
-              {positive ? text.positive : text.negative}{" "}
+            <span className="sr-only">
+              {signLabel ?? (positive ? text.positive : text.negative)}{" "}
             </span>
             {value}
           </span>
@@ -113,7 +179,13 @@ function Row({ label, value, formula, reason, positive = true, text }) {
 
       {/* Always rendered, so aria-controls points at an element that exists. */}
       <div id={detailsId} className="valuation-matrix__details" hidden={!open}>
-        {formula && <p className="valuation-matrix__formula">{formula}</p>}
+        {note && <p className="valuation-matrix__note">{note}</p>}
+        {formula && available && (
+          <p className="valuation-matrix__formula">{formula}</p>
+        )}
+        {verdict && available && (
+          <p className="valuation-matrix__verdict">{verdict}</p>
+        )}
         {reason && <p className="valuation-matrix__reason">{reason}</p>}
       </div>
     </div>
@@ -133,7 +205,16 @@ export default function ValuationMatrix({
   const payment = Number(annuity.pmt) || 0;
   const periods = Math.max(0, Number(annuity.n) || 0);
 
-  const npvValue = calculateNpv(rate, cashflows);
+  // Same discounting as the hero, so both show the same NPV.
+  const discounting = {
+    compounding: params.compounding,
+    frequency: params.frequency,
+  };
+  const frequencyKey =
+    params.compounding === "continuous" ? Infinity : params.frequency;
+  const compoundingText = text.compounding[frequencyKey] ?? text.compounding[1];
+
+  const npvValue = calculateNpv(rate, cashflows, discounting);
   const irrValue = calculateIrr(cashflows);
   const annuityValue = annuityPresentValue(rate, periods, payment);
   const growingAnnuityValue = growingAnnuityPresentValue(
@@ -152,19 +233,7 @@ export default function ValuationMatrix({
   const pct = (value) => fmtPct(value, 3);
   const money = (value) => fmtCurrency(value, 0);
   const periodsReason = periods > 0 ? "" : text.needsPeriods;
-
-  // irrNote is JSX in English (it holds <Abbr>), so it is combined in a
-  // fragment. A template string would print "[object Object]".
-  const irrFormula = (
-    <>
-      {text.irrNote}
-      {Number.isFinite(irrValue)
-        ? ` ${pct(irrValue)} ${text.vs} ${pct(rate)}. ${
-            irrValue >= rate ? text.irrAbove : text.irrBelow
-          }`
-        : ""}
-    </>
-  );
+  const irrAboveRate = irrValue >= rate;
 
   return (
     <section className="valuation-matrix" aria-labelledby={titleId}>
@@ -175,6 +244,21 @@ export default function ValuationMatrix({
         </h4>
       </header>
 
+      <div className="valuation-matrix__intro">
+        <p>{text.intro}</p>
+        <dl
+          className="valuation-matrix__symbols"
+          aria-label={text.symbolsLabel}
+        >
+          {text.symbols.map(({ key, symbol, meaning }) => (
+            <div key={key} className="valuation-matrix__symbol">
+              <dt>{symbol}</dt>
+              <dd>{meaning}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+
       <div className="valuation-matrix__body">
         <Row
           text={text}
@@ -182,15 +266,31 @@ export default function ValuationMatrix({
           value={money(npvValue)}
           positive={npvValue >= 0}
           reason={Number.isFinite(npvValue) ? "" : text.na}
-          formula={`${text.npvNote(pct(rate), cashflows.length)} = ${money(npvValue)}`}
+          note={text.npvNote(cashflows.length, pct(rate), compoundingText)}
         />
         <Row
           text={text}
           label={text.irr}
           value={pct(irrValue)}
-          positive={irrValue >= rate}
+          positive={irrAboveRate}
+          signLabel={irrAboveRate ? text.above : text.below}
           reason={Number.isFinite(irrValue) ? "" : text.irrNone}
-          formula={irrFormula}
+          note={text.irrNote}
+          formula={
+            <>
+              <strong
+                className={`valuation-matrix__compare ${
+                  irrAboveRate
+                    ? "valuation-matrix__compare--in"
+                    : "valuation-matrix__compare--out"
+                }`}
+              >
+                {pct(irrValue)}
+              </strong>{" "}
+              {text.vs} {pct(rate)}
+            </>
+          }
+          verdict={irrAboveRate ? text.irrAbove : text.irrBelow}
         />
         <Row
           text={text}
@@ -198,7 +298,14 @@ export default function ValuationMatrix({
           value={money(annuityValue)}
           positive={annuityValue >= 0}
           reason={periodsReason}
-          formula={`PMT × [1 − (1+r)⁻ⁿ] / r = ${money(payment)} × [1 − (1+${pct(rate)})⁻${periods}] / ${pct(rate)} = ${money(annuityValue)}`}
+          formula={
+            <>
+              PMT × [1 − (1 + r)<sup>−n</sup>] / r
+              <br />= {money(payment)} × [1 − (1 + {pct(rate)})
+              <sup>−{periods}</sup>] / {pct(rate)}
+              <br />= <Result>{money(annuityValue)}</Result>
+            </>
+          }
         />
         <Row
           text={text}
@@ -206,7 +313,14 @@ export default function ValuationMatrix({
           value={money(growingAnnuityValue)}
           positive={growingAnnuityValue >= 0}
           reason={periodsReason}
-          formula={`PMT × [1 − ((1+g)/(1+r))ⁿ] / (r−g) = ${money(payment)} × [1 − ((1+${pct(growth)})/(1+${pct(rate)}))^${periods}] / (${pct(rate)} − ${pct(growth)}) = ${money(growingAnnuityValue)}`}
+          formula={
+            <>
+              PMT × [1 − ((1 + g) / (1 + r))<sup>n</sup>] / (r − g)
+              <br />= {money(payment)} × [1 − ((1 + {pct(growth)}) / (1 +{" "}
+              {pct(rate)}))<sup>{periods}</sup>] / ({pct(rate)} − {pct(growth)})
+              <br />= <Result>{money(growingAnnuityValue)}</Result>
+            </>
+          }
         />
         <Row
           text={text}
@@ -214,7 +328,13 @@ export default function ValuationMatrix({
           value={money(perpetuityValue)}
           positive={perpetuityValue >= 0}
           reason={rate > 0 ? "" : text.needsPositiveRate}
-          formula={`PMT / r = ${money(payment)} / ${pct(rate)} = ${money(perpetuityValue)}`}
+          formula={
+            <>
+              PMT / r
+              <br />= {money(payment)} / {pct(rate)}
+              <br />= <Result>{money(perpetuityValue)}</Result>
+            </>
+          }
         />
         <Row
           text={text}
@@ -222,7 +342,13 @@ export default function ValuationMatrix({
           value={money(growingPerpetuityValue)}
           positive={growingPerpetuityValue >= 0}
           reason={rate > growth ? "" : text.needsRateAboveGrowth}
-          formula={`PMT / (r − g) = ${money(payment)} / (${pct(rate)} − ${pct(growth)}) = ${money(growingPerpetuityValue)}`}
+          formula={
+            <>
+              PMT / (r − g)
+              <br />= {money(payment)} / ({pct(rate)} − {pct(growth)})
+              <br />= <Result>{money(growingPerpetuityValue)}</Result>
+            </>
+          }
         />
       </div>
     </section>
