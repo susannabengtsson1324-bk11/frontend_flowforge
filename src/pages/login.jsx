@@ -2,8 +2,9 @@ import { useState } from "react";
 import { Lock, LogIn as LogInIcon, Mail, Loader2 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { signIn } from "../lib/auth-api.js";
+import { MIN_PASSWORD_LENGTH, signIn } from "../lib/auth-api.js";
 import { safeReturnTo } from "../lib/auth-return-to.js";
+import { FieldHint } from "../components/ui/form.jsx";
 import { Input } from "../components/ui/input.jsx";
 import AuthLayout from "../components/auth-layout.jsx";
 import GoogleIcon from "../components/google-icon.jsx";
@@ -18,6 +19,8 @@ const TEXT = {
     password: "Password",
     forgot: "Forgot password?",
     passwordPlaceholder: "Your password",
+    emailHint: "The email you signed up with.",
+    passwordHint: (n) => `At least ${n} characters.`,
     loading: "Logging in...",
     submit: "Log in",
     or: "or",
@@ -34,6 +37,8 @@ const TEXT = {
     password: "Lösenord",
     forgot: "Glömt lösenordet?",
     passwordPlaceholder: "Ditt lösenord",
+    emailHint: "Adressen du registrerade dig med.",
+    passwordHint: (n) => `Minst ${n} tecken.`,
     loading: "Loggar in...",
     submit: "Logga in",
     or: "eller",
@@ -89,45 +94,59 @@ export default function LogIn({ onLogin, onForgotPassword, language = "en" }) {
       }
     >
       <form onSubmit={handleSubmit}>
-        <label htmlFor="login-email">{t.email}</label>
+        <div className="hint-field">
+          <label htmlFor="login-email">{t.email}</label>
 
-        <div className="auth-input-with-icon">
-          <Mail size={16} aria-hidden="true" />
-          <Input
-            id="login-email"
-            type="email"
-            autoComplete="email"
-            placeholder="you@example.com"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            required
-          />
+          <div className="auth-input-with-icon">
+            <Mail size={16} aria-hidden="true" />
+            <Input
+              id="login-email"
+              type="email"
+              autoComplete="email"
+              placeholder="you@example.com"
+              aria-describedby="login-email-hint"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              required
+            />
+          </div>
+
+          <FieldHint id="login-email-hint">{t.emailHint}</FieldHint>
         </div>
 
-        <div className="auth-password-label">
-          <label htmlFor="login-password">{t.password}</label>
-          <button
-            type="button"
-            className="auth-back-link"
-            onClick={onForgotPassword}
-          >
-            {t.forgot}
-          </button>
-        </div>
+        <div className="hint-field">
+          <div className="auth-password-label">
+            <label htmlFor="login-password">{t.password}</label>
+            <button
+              type="button"
+              className="auth-back-link"
+              onClick={onForgotPassword}
+            >
+              {t.forgot}
+            </button>
+          </div>
 
-        <div className="auth-input-with-icon">
-          <Lock size={16} aria-hidden="true" />
-          <input
-            id="login-password"
-            type="password"
-            autoComplete="current-password"
-            placeholder={t.passwordPlaceholder}
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            required
-            aria-invalid={Boolean(error)}
-            aria-describedby={error ? "login-error" : undefined}
-          />
+          <div className="auth-input-with-icon">
+            <Lock size={16} aria-hidden="true" />
+            <input
+              id="login-password"
+              type="password"
+              autoComplete="current-password"
+              placeholder={t.passwordPlaceholder}
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              required
+              aria-invalid={Boolean(error)}
+              aria-describedby={
+                error
+                  ? "login-password-hint login-error"
+                  : "login-password-hint"
+              }
+            />
+          </div>
+          <FieldHint id="login-password-hint" visible={password.length > 0}>
+            {t.passwordHint(MIN_PASSWORD_LENGTH)}
+          </FieldHint>
         </div>
 
         {error && (

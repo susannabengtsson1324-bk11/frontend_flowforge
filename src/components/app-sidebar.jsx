@@ -28,6 +28,7 @@ import {
 import { Switch } from "./ui/switch.jsx";
 import { Textarea } from "./ui/textarea.jsx";
 import { ToggleGroup, ToggleGroupItem } from "./ui/toggle-group.jsx";
+import { FieldHint } from "./ui/form.jsx";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip.jsx";
 import SidebarCalendar from "./sidebar-calendar.jsx";
 import SidebarSection from "./sidebar-section.jsx";
@@ -58,6 +59,7 @@ const TEXT = {
     help: "Help",
     notes: "Scenario notes",
     notesPlaceholder: "Add notes...",
+    notesHint: "Saved in this browser.",
     logout: "Logout",
     dashboard: "Dashboard",
   },
@@ -83,6 +85,7 @@ const TEXT = {
     help: "Hjälp",
     notes: "Scenarioanteckningar",
     notesPlaceholder: "Lägg till anteckningar...",
+    notesHint: "Sparas i webbläsaren.",
     logout: "Logga ut",
     dashboard: "Översikt",
   },
@@ -261,10 +264,11 @@ export default function AppSidebar({
             {text.notes}
           </SidebarGroupLabel>
           <SidebarGroupContent>
-            <div className="sidebar__notes-wrap">
+            <div className="sidebar__notes-wrap hint-field">
               <Textarea
                 id="sidebar-scenario-notes"
                 aria-label={text.notes}
+                aria-describedby="sidebar-notes-hint"
                 placeholder={text.notesPlaceholder}
                 rows={3}
                 maxLength={NOTES_MAX}
@@ -275,6 +279,7 @@ export default function AppSidebar({
               <span className="sidebar__notes-count">
                 {notes.length} / {NOTES_MAX}
               </span>
+              <FieldHint id="sidebar-notes-hint">{text.notesHint}</FieldHint>
             </div>
           </SidebarGroupContent>
         </SidebarGroup>

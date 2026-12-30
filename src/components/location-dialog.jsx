@@ -8,7 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "./ui/dialog.jsx";
-import { ToggleGroup, ToggleGroupItem } from "./ui/toggle-group.jsx";
+import { HelpLink } from "./ui/form.jsx";
 
 import {
   countryFromCoords,
@@ -24,7 +24,6 @@ const TEXT = {
       "We can use your location once to set the language and currency for you. It is not stored.",
     share: "Share my location",
     skip: "No thanks",
-    confirm: "Confirm",
     close: "Close",
     working: "Getting location...",
     error: "We couldn't use your location.",
@@ -32,10 +31,13 @@ const TEXT = {
     message: "Message",
     unsupported: "Your browser does not support location.",
     lookupFailed: "We found you, but couldn't work out your country.",
+    why: "Why do we ask for this information?",
+    whyText:
+      "Your country decides the language and currency. We send a rounded position, about 1 km, to a lookup service. You can change both later in the sidebar.",
     // GeolocationPositionError codes
     codes: {
-      1: "Location access was denied.",
-      2: "Your location is unavailable.",
+      1: "Location is blocked for this page. Click the icon to the left of the web address, allow location, and try again.",
+      2: "Your computer could not find your location. Check that location services are on in Windows or macOS settings.",
       3: "Getting your location took too long.",
     },
   },
@@ -45,7 +47,6 @@ const TEXT = {
       "Vi kan använda din plats en gång för att ställa in språk och valuta åt dig. Den sparas inte.",
     share: "Dela min plats",
     skip: "Nej tack",
-    confirm: "Bekräfta",
     close: "Stäng",
     working: "Hämtar plats...",
     error: "Vi kunde inte använda din plats.",
@@ -53,9 +54,12 @@ const TEXT = {
     message: "Meddelande",
     unsupported: "Din webbläsare stöder inte platstjänster.",
     lookupFailed: "Vi hittade dig, men kunde inte avgöra ditt land.",
+    why: "Varför frågar vi efter det här?",
+    whyText:
+      "Ditt land avgör språk och valuta. Vi skickar en avrundad position, cirka 1 km, till en uppslagstjänst. Du kan ändra båda senare i sidomenyn.",
     codes: {
-      1: "Åtkomst till platsen nekades.",
-      2: "Din plats är inte tillgänglig.",
+      1: "Plats är blockerad för sidan. Klicka på ikonen till vänster om webbadressen, tillåt plats och försök igen.",
+      2: "Datorn kunde inte hitta din plats. Kontrollera att platstjänster är på i Windows eller macOS.",
       3: "Det tog för lång tid att hämta din plats.",
     },
   },
@@ -68,25 +72,18 @@ export default function LocationDialog({
   onApply,
 }) {
   const t = TEXT[language] || TEXT.en;
-  const [choice, setChoice] = useState("share");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
   useEffect(() => {
     if (open) {
-      setChoice("share");
       setError(null);
       setLoading(false);
     }
   }, [open]);
 
-  async function handleConfirm() {
+  async function handleShare() {
     setError(null);
-
-    if (choice !== "share") {
-      onOpenChange(false);
-      return;
-    }
 
     if (!isGeolocationSupported()) {
       setError({ message: t.unsupported });
@@ -129,15 +126,7 @@ export default function LocationDialog({
           <DialogDescription>{t.description}</DialogDescription>
         </DialogHeader>
 
-        <ToggleGroup
-          type="single"
-          value={choice}
-          onValueChange={(value) => value && setChoice(value)}
-          aria-label={t.title}
-        >
-          <ToggleGroupItem value="share">{t.share}</ToggleGroupItem>
-          <ToggleGroupItem value="skip">{t.skip}</ToggleGroupItem>
-        </ToggleGroup>
+        <HelpLink question={t.why}>{t.whyText}</HelpLink>
 
         {error && (
           <p className="auth-error" role="alert">
@@ -157,11 +146,19 @@ export default function LocationDialog({
           </p>
         )}
 
-        <DialogFooter>
+        <DialogFooter className="location-dialog__actions">
           <button
             type="button"
             className="auth-submit"
-            onClick={handleConfirm}
+            onClick={() => onOpenChange(false)}
+          >
+            {t.skip}
+          </button>
+          <button
+            type="button"
+            className="auth-submit"
+            onClick={handleShare}
+            autoFocus
             disabled={loading}
             aria-busy={loading}
           >
@@ -175,7 +172,7 @@ export default function LocationDialog({
                 {t.working}
               </>
             ) : (
-              t.confirm
+              t.share
             )}
           </button>
         </DialogFooter>

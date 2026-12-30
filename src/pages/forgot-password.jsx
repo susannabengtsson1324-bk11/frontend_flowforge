@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Loader2, Mail } from "lucide-react";
 import AuthLayout from "../components/auth-layout.jsx";
+import { FieldHint } from "../components/ui/form.jsx";
 
 import { requestPasswordReset } from "../lib/auth-api.js";
 
@@ -16,6 +17,7 @@ const TEXT = {
     openLink: "Open the reset link",
     differentEmail: "Use a different email",
     emailLabel: "Email address",
+    emailHint: "The email you signed up with.",
     sending: "Sending...",
     submit: "Send reset link",
     error: "We couldn't send the reset link. Please try again.",
@@ -30,6 +32,7 @@ const TEXT = {
     openLink: "Öppna återställningslänken",
     differentEmail: "Använd en annan e-postadress",
     emailLabel: "E-postadress",
+    emailHint: "Adressen du registrerade dig med.",
     sending: "Skickar...",
     submit: "Skicka återställningslänk",
     error: "Vi kunde inte skicka återställningslänken. Försök igen.",
@@ -112,21 +115,26 @@ export default function ForgotPassword({ onBackToLogin, language = "en" }) {
             </p>
           )}
 
-          <label htmlFor="reset-email">{t.emailLabel}</label>
+          <div className="hint-field">
+            <label htmlFor="reset-email">{t.emailLabel}</label>
 
-          <div className="auth-input-with-icon">
-            <Mail size={16} aria-hidden="true" />
-            <input
-              id="reset-email"
-              type="email"
-              autoComplete="email"
-              placeholder="you@example.com"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              aria-invalid={hasError || undefined}
-              aria-describedby={hasError ? "reset-error" : undefined}
-              required
-            />
+            <div className="auth-input-with-icon">
+              <Mail size={16} aria-hidden="true" />
+              <input
+                id="reset-email"
+                type="email"
+                autoComplete="email"
+                placeholder="you@example.com"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                aria-invalid={hasError || undefined}
+                aria-describedby={
+                  hasError ? "reset-email-hint reset-error" : "reset-email-hint"
+                }
+                required
+              />
+            </div>
+            <FieldHint id="reset-email-hint">{t.emailHint}</FieldHint>
           </div>
 
           <button type="submit" className="auth-submit" disabled={loading}>

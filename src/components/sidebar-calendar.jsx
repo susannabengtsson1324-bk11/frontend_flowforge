@@ -10,6 +10,11 @@ const TEXT = {
     inPeriod: "in period",
     today: "today",
     clear: "Clear",
+    steps: {
+      start: "Click the first day.",
+      end: "Now click the last day.",
+      done: "The payments table shows these days.",
+    },
   },
   sv: {
     group: "Välj en period",
@@ -20,6 +25,11 @@ const TEXT = {
     inPeriod: "i perioden",
     today: "idag",
     clear: "Rensa",
+    steps: {
+      start: "Klicka på första dagen.",
+      end: "Klicka nu på sista dagen.",
+      done: "Betalningstabellen visar dessa dagar.",
+    },
   },
 };
 
@@ -93,6 +103,8 @@ function SidebarCalendar({
       onChange?.({ start, end: day });
     }
   };
+
+  const step = !range.start ? "start" : range.end ? "done" : "end";
 
   const isInRange = (day) =>
     range.start && range.end && day > range.start && day < range.end;
@@ -170,6 +182,10 @@ function SidebarCalendar({
           );
         })}
       </div>
+
+      <p className="field-hint field-hint--always" role="status">
+        {text.steps[step]}
+      </p>
 
       {range.start && (
         <div className="sidebar-calendar__footer">

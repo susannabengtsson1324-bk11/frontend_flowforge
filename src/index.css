@@ -8007,3 +8007,33 @@ abbr[title] {
   font-family: var(--font-ui);
   -webkit-text-fill-color: #fff;
 }
+
+/* Room between a field's green focus ring and its hint. */
+.field-hint {
+  margin-top: 0.5rem;
+}
+
+.auth-card .field-hint {
+  margin-top: 0.75rem;
+}
+
+/* The location question: more air, and two equal buttons. */
+.dialog-content > .help-link {
+  margin-top: 1rem;
+}
+
+.dialog-content > .auth-error {
+  margin: 1rem 0 0;
+}
+
+.location-dialog__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.location-dialog__actions .auth-submit {
+  width: 100%;
+  font-size: 0.875rem;
+}
