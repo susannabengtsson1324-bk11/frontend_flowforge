@@ -12,6 +12,7 @@ import {
 import { makeCurrencyFormatter } from "../lib/currency-formatter.js";
 import { loanText } from "../lib/loan-presets.js";
 import { LOAN_SCENARIOS, scenarioName } from "../lib/loan-spotlight-data.js";
+import { FieldHint } from "./ui/form.jsx";
 import { ToggleGroup, ToggleGroupItem } from "./ui/toggle-group.jsx";
 import GoldCurrencyStrip from "./gold-currency-strip.jsx";
 import LoanBalanceCurve from "./loan-balance-tab.jsx";
@@ -38,6 +39,9 @@ const TEXT = {
     continuous: "Continuous",
     scrubber: "Balance scrubber",
     paymentsMade: "Payments made",
+    aprHint: "The yearly rate in your loan contract.",
+    termHint: "How many years you pay the loan.",
+    paymentsHint: "Drag to see what is left to pay.",
     outstanding: "Outstanding Balance",
     pvContinuous: "PV of continuous stream",
     pvPayments: (n) => `PV of ${n} payments`,
@@ -67,6 +71,9 @@ const TEXT = {
     continuous: "Kontinuerlig",
     scrubber: "Saldoreglage",
     paymentsMade: "Gjorda betalningar",
+    aprHint: "Årsräntan i ditt låneavtal.",
+    termHint: "Så många år du betalar på lånet.",
+    paymentsHint: "Dra för att se vad som återstår.",
     outstanding: "Kvarvarande skuld",
     pvContinuous: "Nuvärde av kontinuerligt flöde",
     pvPayments: (n) => `Nuvärde av ${n} betalningar`,
@@ -94,6 +101,7 @@ function Stat({ label, value, tone, sub }) {
 function RangeField({
   id,
   label,
+  hint,
   value,
   min,
   max,
@@ -103,7 +111,7 @@ function RangeField({
   tone = "in",
 }) {
   return (
-    <div className="parameter-console__slider">
+    <div className="hint-field parameter-console__slider">
       <div className="parameter-console__slider-head">
         <label htmlFor={id} className="parameter-console__label">
           {label}
@@ -123,8 +131,10 @@ function RangeField({
         step={step}
         value={value}
         aria-valuetext={format(value)}
+        aria-describedby={`${id}-hint`}
         onChange={(event) => onChange(parseFloat(event.target.value))}
       />
+      <FieldHint id={`${id}-hint`}>{hint}</FieldHint>
     </div>
   );
 }
@@ -297,6 +307,7 @@ export default function LoanSpotlight({
           <RangeField
             id="spotlight-apr"
             label={text.statedApr}
+            hint={text.aprHint}
             value={apr}
             min={0}
             max={0.15}
@@ -307,6 +318,7 @@ export default function LoanSpotlight({
           <RangeField
             id="spotlight-term"
             label={text.term}
+            hint={text.termHint}
             value={years}
             min={1}
             max={40}
@@ -359,6 +371,7 @@ export default function LoanSpotlight({
         <RangeField
           id="spotlight-paid"
           label={text.paymentsMade}
+          hint={text.paymentsHint}
           value={k}
           min={0}
           max={n}

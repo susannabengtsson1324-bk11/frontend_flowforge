@@ -9,6 +9,7 @@ import {
   fmtPct,
   toFiniteNumber,
 } from "../lib/finance.js";
+import { FieldHint } from "./ui/form.jsx";
 import { ScrollArea } from "./ui/scroll-area.jsx";
 
 const TEXT = {
@@ -29,6 +30,11 @@ const TEXT = {
     amount: (n) => `Amount for cash flow ${n}`,
     placeholder: (n) => `Cash flow ${n}`,
     jsonRegion: "Scenario data as JSON",
+    hints: {
+      year: "Years from today. 0 is today.",
+      label: "A name you will recognise.",
+      amount: "Minus for money out, plus for money in.",
+    },
   },
   sv: {
     title: "Kalkylblad och efterskattmotor",
@@ -47,6 +53,11 @@ const TEXT = {
     amount: (n) => `Belopp för kassaflöde ${n}`,
     placeholder: (n) => `Kassaflöde ${n}`,
     jsonRegion: "Scenariodata som JSON",
+    hints: {
+      year: "År från idag. 0 är idag.",
+      label: "Ett namn du känner igen.",
+      amount: "Minus för pengar ut, plus för pengar in.",
+    },
   },
 };
 
@@ -56,7 +67,15 @@ function getCompoundingPeriods(marketRates) {
   return Number.isFinite(periods) && periods > 0 ? periods : 1;
 }
 
-function NumberCell({ id, value, onChange, min, step, className }) {
+function NumberCell({
+  id,
+  value,
+  onChange,
+  min,
+  step,
+  className,
+  describedBy,
+}) {
   const [draft, setDraft] = useState(null);
 
   return (
@@ -77,6 +96,7 @@ function NumberCell({ id, value, onChange, min, step, className }) {
         setDraft(null);
       }}
       className={className}
+      aria-describedby={describedBy}
     />
   );
 }
@@ -94,6 +114,7 @@ export default function SpreadsheetGrid({
   const titleId = useId();
 
   const idPrefix = useId();
+  const [activeHint, setActiveHint] = useState(null);
   const [showJSON, setShowJSON] = useState(false);
 
   const rate = toFiniteNumber(params.discountRate);
@@ -194,92 +215,113 @@ export default function SpreadsheetGrid({
         ))}
       </dl>
 
-      <ScrollArea horizontal className="spreadsheet-grid__scroll">
-        <table
-          className="spreadsheet-grid__table"
-          data-layout="auto"
-          data-collapse="collapse"
-        >
-          <caption className="sr-only">{text.caption}</caption>
-          <thead>
-            <tr>
-              <th scope="col">t</th>
-              <th scope="col">{text.colLabel}</th>
-              <th scope="col" className="spreadsheet-grid__num">
-                {text.colCashFlow}
-              </th>
-              <th scope="col" className="spreadsheet-grid__num">
-                {text.colPv}
-              </th>
-            </tr>
-          </thead>
+      <div className="hint-field">
+        <ScrollArea horizontal className="spreadsheet-grid__scroll">
+          <table
+            className="spreadsheet-grid__table"
+            data-layout="auto"
+            data-collapse="collapse"
+          >
+            <caption className="sr-only">{text.caption}</caption>
+            <thead>
+              <tr>
+                <th scope="col">t</th>
+                <th scope="col">{text.colLabel}</th>
+                <th scope="col" className="spreadsheet-grid__num">
+                  {text.colCashFlow}
+                </th>
+                <th scope="col" className="spreadsheet-grid__num">
+                  {text.colPv}
+                </th>
+              </tr>
+            </thead>
 
-          <tbody>
-            {cashflows.map((cashflow, index) => {
-              const time = Math.max(0, toFiniteNumber(cashflow.t));
-              const amount = toFiniteNumber(cashflow.amount);
-              const presentValue =
-                rate > -1 ? amount / (1 + rate) ** time : NaN;
-              const rowId = `${idPrefix}-${index}`;
+            <tbody>
+              {cashflows.map((cashflow, index) => {
+                const time = Math.max(0, toFiniteNumber(cashflow.t));
+                const amount = toFiniteNumber(cashflow.amount);
+                const presentValue =
+                  rate > -1 ? amount / (1 + rate) ** time : NaN;
+                const rowId = `${idPrefix}-${index}`;
 
-              return (
-                <tr key={cashflow.id ?? index}>
-                  <td>
-                    <label className="sr-only" htmlFor={`${rowId}-time`}>
-                      {text.year(index + 1)}
-                    </label>
-                    <NumberCell
-                      id={`${rowId}-time`}
-                      min="0"
-                      step="0.5"
-                      value={cashflow.t ?? 0}
-                      onChange={(next) => updateCell(index, "t", next)}
-                      className="spreadsheet-grid__input spreadsheet-grid__input--year"
-                    />
-                  </td>
+                return (
+                  <tr key={cashflow.id ?? index}>
+                    <td onFocus={() => setActiveHint("year")}>
+                      <label className="sr-only" htmlFor={`${rowId}-time`}>
+                        {text.year(index + 1)}
+                      </label>
+                      <NumberCell
+                        id={`${rowId}-time`}
+                        describedBy={`${idPrefix}-year-hint`}
+                        min="0"
+                        step="0.5"
+                        value={cashflow.t ?? 0}
+                        onChange={(next) => updateCell(index, "t", next)}
+                        className="spreadsheet-grid__input spreadsheet-grid__input--year"
+                      />
+                    </td>
 
-                  <td>
-                    <label className="sr-only" htmlFor={`${rowId}-label`}>
-                      {text.label(index + 1)}
-                    </label>
-                    <input
-                      id={`${rowId}-label`}
-                      type="text"
-                      value={cashflow.label ?? ""}
-                      onChange={(event) =>
-                        updateCell(index, "label", event.target.value)
-                      }
-                      placeholder={text.placeholder(index + 1)}
-                      className="spreadsheet-grid__input spreadsheet-grid__input--label"
-                    />
-                  </td>
+                    <td onFocus={() => setActiveHint("label")}>
+                      <label className="sr-only" htmlFor={`${rowId}-label`}>
+                        {text.label(index + 1)}
+                      </label>
+                      <input
+                        id={`${rowId}-label`}
+                        type="text"
+                        value={cashflow.label ?? ""}
+                        onChange={(event) =>
+                          updateCell(index, "label", event.target.value)
+                        }
+                        aria-describedby={`${idPrefix}-label-hint`}
+                        placeholder={text.placeholder(index + 1)}
+                        className="spreadsheet-grid__input spreadsheet-grid__input--label"
+                      />
+                    </td>
 
-                  <td className="spreadsheet-grid__num">
-                    <label className="sr-only" htmlFor={`${rowId}-amount`}>
-                      {text.amount(index + 1)}
-                    </label>
-                    <NumberCell
-                      id={`${rowId}-amount`}
-                      step="any"
-                      value={cashflow.amount ?? 0}
-                      onChange={(next) => updateCell(index, "amount", next)}
-                      className={`spreadsheet-grid__input spreadsheet-grid__input--amount ${
-                        amount < 0
-                          ? "spreadsheet-grid__value--out"
-                          : "spreadsheet-grid__value--in"
-                      }`}
-                    />
-                  </td>
+                    <td
+                      className="spreadsheet-grid__num"
+                      onFocus={() => setActiveHint("amount")}
+                    >
+                      <label className="sr-only" htmlFor={`${rowId}-amount`}>
+                        {text.amount(index + 1)}
+                      </label>
+                      <NumberCell
+                        id={`${rowId}-amount`}
+                        describedBy={`${idPrefix}-amount-hint`}
+                        step="any"
+                        value={cashflow.amount ?? 0}
+                        onChange={(next) => updateCell(index, "amount", next)}
+                        className={`spreadsheet-grid__input spreadsheet-grid__input--amount ${
+                          amount < 0
+                            ? "spreadsheet-grid__value--out"
+                            : "spreadsheet-grid__value--in"
+                        }`}
+                      />
+                    </td>
 
-                  <td className="spreadsheet-grid__num spreadsheet-grid__pv">
-                    {fmtCurrency(presentValue, 0)}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </ScrollArea>
+                    <td className="spreadsheet-grid__num spreadsheet-grid__pv">
+                      {fmtCurrency(presentValue, 0)}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </ScrollArea>
+
+        {/* One hint line for the whole table, for the column in use. */}
+        <div className="spreadsheet-grid__hints">
+          {Object.entries(text.hints).map(([field, hint]) => (
+            <FieldHint
+              key={field}
+              id={`${idPrefix}-${field}-hint`}
+              visible={activeHint === field}
+            >
+              {hint}
+            </FieldHint>
+          ))}
+        </div>
+      </div>
 
       {showJSON && (
         <pre

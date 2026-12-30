@@ -1,4 +1,5 @@
 import { fmtPct } from "../lib/finance.js";
+import { FieldHint } from "./ui/form.jsx";
 import { ToggleGroup, ToggleGroupItem } from "./ui/toggle-group.jsx";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip.jsx";
 
@@ -16,6 +17,10 @@ const TEXT = {
     inflationHint:
       "Expected yearly price growth, used to work out the real rate.",
     riskPremium: "Risk premium",
+    discountRateShort: "Turns future money into today's value.",
+    taxRateShort: "Share of your return paid in tax.",
+    inflationShort: "How fast prices rise each year.",
+    riskPremiumShort: "Extra return for taking on risk.",
     riskPremiumHint:
       "The extra return you should demand because the investment is less certain than a savings account.",
     frequencyLegend: "Compounding frequency",
@@ -46,6 +51,10 @@ const TEXT = {
     inflationHint:
       "Förväntad årlig prisökning, används för att beräkna realräntan.",
     riskPremium: "Riskpremie",
+    discountRateShort: "Gör framtida pengar till dagens värde.",
+    taxRateShort: "Andel av avkastningen som blir skatt.",
+    inflationShort: "Hur snabbt priserna stiger per år.",
+    riskPremiumShort: "Extra avkastning för att ta risk.",
     riskPremiumHint:
       "Den extra avkastning du bör kräva för att investeringen är osäkrare än ett sparkonto.",
     frequencyLegend: "Kapitaliseringsfrekvens", // was "Annan frekvens än årlig"
@@ -70,6 +79,7 @@ const FREQUENCY_VALUES = [12, 4, 1, Infinity];
 function Slider({
   id,
   label,
+  shortHint,
   hint,
   aboutLabel,
   value,
@@ -82,7 +92,7 @@ function Slider({
 }) {
   return (
     <div
-      className={`parameter-console__slider parameter-console__slider--${tone}`}
+      className={`hint-field parameter-console__slider parameter-console__slider--${tone}`}
     >
       <div className="parameter-console__slider-head">
         <label htmlFor={id} className="parameter-console__label">
@@ -113,9 +123,11 @@ function Slider({
         step={step}
         value={value}
         aria-valuetext={format(value)}
+        aria-describedby={`${id}-hint`}
         onChange={(event) => onChange(Number(event.target.value))}
         className="thin-range w-full cursor-pointer appearance-none bg-transparent"
       />
+      <FieldHint id={`${id}-hint`}>{shortHint}</FieldHint>
     </div>
   );
 }
@@ -170,6 +182,7 @@ export default function ParameterConsole({
             id="discount-rate"
             label={t.discountRate}
             aboutLabel={t.about(t.discountRate)}
+            shortHint={t.discountRateShort}
             hint={t.discountRateHint}
             value={params.discountRate}
             min={0}
@@ -184,6 +197,7 @@ export default function ParameterConsole({
             id="tax-rate"
             label={t.taxRate}
             aboutLabel={t.about(t.taxRate)}
+            shortHint={t.taxRateShort}
             hint={t.taxRateHint}
             value={params.taxRate}
             min={0}
@@ -198,6 +212,7 @@ export default function ParameterConsole({
             id="inflation-adjustment"
             label={t.inflation}
             aboutLabel={t.about(t.inflation)}
+            shortHint={t.inflationShort}
             hint={t.inflationHint}
             value={params.inflation}
             min={0}
@@ -212,6 +227,7 @@ export default function ParameterConsole({
             id="risk-premium"
             label={t.riskPremium}
             aboutLabel={t.about(t.riskPremium)}
+            shortHint={t.riskPremiumShort}
             hint={t.riskPremiumHint}
             value={params.riskPremium}
             min={0}
