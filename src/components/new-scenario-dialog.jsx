@@ -18,6 +18,8 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
+  HelpLink,
+  HelpPanel,
 } from "./ui/form.jsx";
 import { Input } from "./ui/input.jsx";
 import { Progress } from "./ui/progress.jsx";
@@ -41,7 +43,7 @@ const TEXT = {
     completenessLabel: "Scenario completeness",
     name: "Name",
     eg: "e.g.",
-    nameHelp: "Choose a name for this scenario.",
+    nameHelp: "A name you will recognise later.",
     nameRequired: "Enter a scenario name.",
     suggestions: [
       "Capital Planning",
@@ -50,16 +52,20 @@ const TEXT = {
       "Retirement",
     ],
     currency: "Currency",
-    currencyHelp: "Select the scenario currency.",
+    currencyHelp: "Used for all amounts.",
     periodStart: "Period start",
-    periodStartHelp: "Optional start date.",
+    periodStartHelp: "First day. You can skip this.",
     periodEnd: "Period end",
-    periodEndHelp: "Optional end date.",
+    periodEndHelp: "Last day. You can skip this.",
     periodError: "End date must be on or after the start date.",
     notes: "Notes",
     notesPlaceholder: "Optional notes about this scenario",
     cancel: "Cancel",
     create: "Create scenario",
+    why: "Why do we ask for this information?",
+    whyText:
+      "The currency changes how amounts are shown in all of FlowForge. Your notes appear in the sidebar. The name and period are not saved yet in this demo.",
+    privacy: "notes are saved in this browser. Leave out account numbers.",
   },
   sv: {
     title: "Nytt scenario",
@@ -70,20 +76,24 @@ const TEXT = {
     completenessLabel: "Scenariots fullständighet",
     name: "Namn",
     eg: "t.ex.",
-    nameHelp: "Välj ett namn för scenariot.",
+    nameHelp: "Ett namn du känner igen senare.",
     nameRequired: "Ange ett scenarionamn.",
     suggestions: ["Kapitalplanering", "Lånejämförelse", "Sparplan", "Pension"],
     currency: "Valuta",
-    currencyHelp: "Välj scenariots valuta.",
+    currencyHelp: "Används för alla belopp.",
     periodStart: "Periodens start",
-    periodStartHelp: "Valfritt startdatum.",
+    periodStartHelp: "Första dagen. Kan hoppas över.",
     periodEnd: "Periodens slut",
-    periodEndHelp: "Valfritt slutdatum.",
+    periodEndHelp: "Sista dagen. Kan hoppas över.",
     periodError: "Slutdatumet får inte vara före startdatumet.",
     notes: "Anteckningar",
     notesPlaceholder: "Valfria anteckningar om scenariot",
     cancel: "Avbryt",
     create: "Skapa scenario",
+    why: "Varför frågar vi efter det här?",
+    whyText:
+      "Valutan styr hur belopp visas i hela FlowForge. Dina anteckningar visas i sidomenyn. Namn och period sparas inte ännu i demon.",
+    privacy: "anteckningar sparas i webbläsaren. Skriv inte kontonummer.",
   },
 };
 
@@ -137,7 +147,7 @@ export default function NewScenarioDialog({
         if (!next) form.reset();
       }}
     >
-      <DialogContent size="sm" closeLabel={t.close}>
+      <DialogContent size="help" closeLabel={t.close}>
         <Form {...form}>
           <form
             onSubmit={form.handleSubmit(handleSubmit)}
@@ -162,136 +172,148 @@ export default function NewScenarioDialog({
               />
             </div>
 
-            <FormField
-              control={form.control}
-              name="name"
-              rules={{
-                validate: (value) =>
-                  String(value ?? "").trim().length > 0 || t.nameRequired,
-              }}
-              render={({ field }) => (
-                <FormItem className="new-scenario__field">
-                  <FormLabel>{t.name}</FormLabel>
-                  <FormControl>
-                    <Input
-                      {...field}
-                      list="scenario-name-suggestions"
-                      autoComplete="off"
-                      aria-required="true"
-                      placeholder={`${t.eg} ${nameSuggestions[0]}`}
-                    />
-                  </FormControl>
-                  <datalist id="scenario-name-suggestions">
-                    {nameSuggestions.map((name) => (
-                      <option key={name} value={name} />
-                    ))}
-                  </datalist>
-                  <FormDescription>{t.nameHelp}</FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <div className="form-with-help">
+              <div className="form-with-help__fields">
+                <FormField
+                  control={form.control}
+                  name="name"
+                  rules={{
+                    validate: (value) =>
+                      String(value ?? "").trim().length > 0 || t.nameRequired,
+                  }}
+                  render={({ field }) => (
+                    <FormItem className="new-scenario__field">
+                      <FormLabel>{t.name}</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          list="scenario-name-suggestions"
+                          autoComplete="off"
+                          aria-required="true"
+                          placeholder={`${t.eg} ${nameSuggestions[0]}`}
+                        />
+                      </FormControl>
+                      <datalist id="scenario-name-suggestions">
+                        {nameSuggestions.map((name) => (
+                          <option key={name} value={name} />
+                        ))}
+                      </datalist>
+                      <FormDescription>{t.nameHelp}</FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-            <FormField
-              control={form.control}
-              name="currency"
-              render={({ field }) => (
-                <FormItem className="new-scenario__field">
-                  <span id={currencyLabelId} className="new-scenario__legend">
-                    {t.currency}
-                  </span>
-                  <FormControl>
-                    <RadioGroup
-                      value={field.value}
-                      onValueChange={field.onChange}
-                      className="new-scenario__radios"
-                      aria-labelledby={currencyLabelId}
-                    >
-                      {CURRENCIES.map((code) => (
-                        <label
-                          key={code}
-                          htmlFor={`currency-${code}`}
-                          className="new-scenario__radio"
+                <FormField
+                  control={form.control}
+                  name="currency"
+                  render={({ field }) => (
+                    <FormItem className="new-scenario__field">
+                      <span
+                        id={currencyLabelId}
+                        className="new-scenario__legend"
+                      >
+                        {t.currency}
+                      </span>
+                      <FormControl>
+                        <RadioGroup
+                          value={field.value}
+                          onValueChange={field.onChange}
+                          className="new-scenario__radios"
+                          aria-labelledby={currencyLabelId}
                         >
-                          <RadioGroupItem
-                            id={`currency-${code}`}
-                            value={code}
-                            className="new-scenario__radio-item"
+                          {CURRENCIES.map((code) => (
+                            <label
+                              key={code}
+                              htmlFor={`currency-${code}`}
+                              className="new-scenario__radio"
+                            >
+                              <RadioGroupItem
+                                id={`currency-${code}`}
+                                value={code}
+                                className="new-scenario__radio-item"
+                              />
+                              {code}
+                            </label>
+                          ))}
+                        </RadioGroup>
+                      </FormControl>
+                      <FormDescription>{t.currencyHelp}</FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <div className="new-scenario__row">
+                  <FormField
+                    control={form.control}
+                    name="periodFrom"
+                    render={({ field }) => (
+                      <FormItem className="new-scenario__field">
+                        <FormLabel>{t.periodStart}</FormLabel>
+                        <FormControl>
+                          <Input {...field} type="date" />
+                        </FormControl>
+                        <FormDescription>{t.periodStartHelp}</FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="periodTo"
+                    rules={{
+                      validate: (value) => {
+                        const from = form.getValues("periodFrom");
+                        return (
+                          !value || !from || value >= from || t.periodError
+                        );
+                      },
+                    }}
+                    render={({ field }) => (
+                      <FormItem className="new-scenario__field">
+                        <FormLabel>{t.periodEnd}</FormLabel>
+                        <FormControl>
+                          <Input
+                            {...field}
+                            type="date"
+                            min={values.periodFrom || undefined}
                           />
-                          {code}
-                        </label>
-                      ))}
-                    </RadioGroup>
-                  </FormControl>
-                  <FormDescription>{t.currencyHelp}</FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+                        </FormControl>
+                        <FormDescription>{t.periodEndHelp}</FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
 
-            <div className="new-scenario__row">
-              <FormField
-                control={form.control}
-                name="periodFrom"
-                render={({ field }) => (
-                  <FormItem className="new-scenario__field">
-                    <FormLabel>{t.periodStart}</FormLabel>
-                    <FormControl>
-                      <Input {...field} type="date" />
-                    </FormControl>
-                    <FormDescription>{t.periodStartHelp}</FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="periodTo"
-                rules={{
-                  validate: (value) => {
-                    const from = form.getValues("periodFrom");
-                    return !value || !from || value >= from || t.periodError;
-                  },
-                }}
-                render={({ field }) => (
-                  <FormItem className="new-scenario__field">
-                    <FormLabel>{t.periodEnd}</FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        type="date"
-                        min={values.periodFrom || undefined}
-                      />
-                    </FormControl>
-                    <FormDescription>{t.periodEndHelp}</FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                <FormField
+                  control={form.control}
+                  name="notes"
+                  render={({ field }) => (
+                    <FormItem className="new-scenario__field">
+                      <FormLabel>{t.notes}</FormLabel>
+                      <FormControl>
+                        <Textarea
+                          {...field}
+                          rows={3}
+                          maxLength={NOTES_MAX}
+                          placeholder={t.notesPlaceholder}
+                        />
+                      </FormControl>
+                      <FormDescription>
+                        {String(field.value ?? "").length} / {NOTES_MAX}
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <HelpPanel language={language} privacy={t.privacy}>
+                <HelpLink question={t.why}>{t.whyText}</HelpLink>
+              </HelpPanel>
             </div>
-
-            <FormField
-              control={form.control}
-              name="notes"
-              render={({ field }) => (
-                <FormItem className="new-scenario__field">
-                  <FormLabel>{t.notes}</FormLabel>
-                  <FormControl>
-                    <Textarea
-                      {...field}
-                      rows={3}
-                      maxLength={NOTES_MAX}
-                      placeholder={t.notesPlaceholder}
-                    />
-                  </FormControl>
-                  <FormDescription>
-                    {String(field.value ?? "").length} / {NOTES_MAX}
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
 
             <Separator className="separator" />
 
