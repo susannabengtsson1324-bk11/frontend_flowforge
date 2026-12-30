@@ -5,11 +5,15 @@ export default function AuthLayout({
   subtitle,
   footer,
   children,
+  aside,
   className = "",
 }) {
   return (
     <main className={`auth-layout ${className}`}>
-      <section className="auth-container" aria-labelledby="auth-title">
+      <section
+        className={`auth-container${aside ? " auth-container--with-help" : ""}`}
+        aria-labelledby="auth-title"
+      >
         <header className="auth-header">
           <div className="auth-icon" aria-hidden={logo ? undefined : true}>
             {logo ? (
@@ -30,6 +34,8 @@ export default function AuthLayout({
         </header>
 
         <div className="auth-card">{children}</div>
+
+        {aside}
 
         {footer && <footer className="auth-footer">{footer}</footer>}
       </section>

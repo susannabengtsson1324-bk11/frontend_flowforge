@@ -1,6 +1,7 @@
 import { useState } from "react";
 import AuthLayout from "../components/auth-layout.jsx";
 import { Button } from "../components/ui/button.jsx";
+import { FieldHint, HelpLink, HelpPanel } from "../components/ui/form.jsx";
 import { Input } from "../components/ui/input.jsx";
 import { Label } from "../components/ui/label.jsx";
 
@@ -26,6 +27,12 @@ const TEXT = {
     tooShort: (n) => `Password must be at least ${n} characters.`,
     mismatch: "Passwords do not match.",
     failed: "We couldn't create your account.",
+    emailHint: "You will use this to log in.",
+    confirmHint: "Type the same password again.",
+    why: "Why do we ask for this information?",
+    whyText:
+      "Your email is your login, and the first part becomes your name in FlowForge.",
+    privacy: "this demo does not send or save your password.",
   },
   sv: {
     title: "Skapa ditt konto",
@@ -41,6 +48,12 @@ const TEXT = {
     tooShort: (n) => `Lösenordet måste vara minst ${n} tecken.`,
     mismatch: "Lösenorden matchar inte.",
     failed: "Vi kunde inte skapa ditt konto.",
+    emailHint: "Du loggar in med den här adressen.",
+    confirmHint: "Skriv samma lösenord igen.",
+    why: "Varför frågar vi efter det här?",
+    whyText:
+      "Du loggar in med din e-post, och första delen blir ditt namn i FlowForge.",
+    privacy: "demon varken skickar eller sparar ditt lösenord.",
   },
 };
 
@@ -92,6 +105,11 @@ export default function Register({
       logo={FlowForgeLogo}
       title={t.title}
       subtitle={t.subtitle}
+      aside={
+        <HelpPanel language={language} privacy={t.privacy}>
+          <HelpLink question={t.why}>{t.whyText}</HelpLink>
+        </HelpPanel>
+      }
       footer={
         <span>
           {t.haveAccount}{" "}
@@ -112,19 +130,22 @@ export default function Register({
       )}
 
       <form onSubmit={handleSubmit} className="register-form">
-        <div>
+        <div className="hint-field">
           <Label htmlFor="register-email">{t.email}</Label>
           <Input
             id="register-email"
             type="email"
             autoComplete="email"
+            placeholder="you@example.com"
+            aria-describedby="register-email-hint"
             required
             value={email}
             onChange={(event) => setEmail(event.target.value)}
           />
+          <FieldHint id="register-email-hint">{t.emailHint}</FieldHint>
         </div>
 
-        <div>
+        <div className="hint-field">
           <Label htmlFor="register-password">{t.password}</Label>
           <Input
             id="register-password"
@@ -141,12 +162,12 @@ export default function Register({
             value={password}
             onChange={(event) => setPassword(event.target.value)}
           />
-          <p id="register-password-hint" className="auth-hint">
+          <FieldHint id="register-password-hint" visible={password.length > 0}>
             {t.hint(MIN_PASSWORD_LENGTH)}
-          </p>
+          </FieldHint>
         </div>
 
-        <div>
+        <div className="hint-field">
           <Label htmlFor="register-confirm-password">{t.confirm}</Label>
           <Input
             id="register-confirm-password"
@@ -154,10 +175,20 @@ export default function Register({
             autoComplete="new-password"
             required
             aria-invalid={Boolean(error)}
-            aria-describedby={error ? "register-error" : undefined}
+            aria-describedby={
+              error
+                ? "register-confirm-hint register-error"
+                : "register-confirm-hint"
+            }
             value={confirmPassword}
             onChange={(event) => setConfirmPassword(event.target.value)}
           />
+          <FieldHint
+            id="register-confirm-hint"
+            visible={confirmPassword.length > 0}
+          >
+            {t.confirmHint}
+          </FieldHint>
         </div>
 
         <Button type="submit" className="auth-submit" disabled={loading}>
