@@ -7998,3 +7998,12 @@ abbr[title] {
   outline: 2px solid var(--accent-color, #00ff66);
   outline-offset: 1px;
 }
+
+/* On the new password page, typed text was black on black, in a font that
+   does not show the password dots. */
+.auth-card .hint-field > input {
+  color: #fff;
+  caret-color: #fff;
+  font-family: var(--font-ui);
+  -webkit-text-fill-color: #fff;
+}

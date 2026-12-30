@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { AlertTriangle, Loader2, Lock } from "lucide-react";
+import { FieldHint } from "../components/ui/form.jsx";
 import { Input } from "../components/ui/input.jsx";
 import { Label } from "../components/ui/label.jsx";
 import AuthLayout from "../components/auth-layout.jsx";
@@ -21,6 +22,7 @@ const TEXT = {
     newPassword: "New password",
     hint: (n) => `At least ${n} characters.`,
     confirm: "Confirm password",
+    confirmHint: "Type the same password again.",
     resetting: "Resetting…",
     submit: "Reset password",
     tooShort: (n) => `Password must be at least ${n} characters.`,
@@ -44,6 +46,7 @@ const TEXT = {
     newPassword: "Nytt lösenord",
     hint: (n) => `Minst ${n} tecken.`,
     confirm: "Bekräfta lösenord",
+    confirmHint: "Skriv samma lösenord igen.",
     resetting: "Återställer…",
     submit: "Återställ lösenord",
     tooShort: (n) => `Lösenordet måste vara minst ${n} tecken.`,
@@ -142,7 +145,7 @@ export default function ResetPassword({ onResetPassword, language = "en" }) {
       )}
 
       <form onSubmit={handleSubmit}>
-        <div>
+        <div className="hint-field">
           <Label htmlFor="new-password">{t.newPassword}</Label>
           <Input
             id="new-password"
@@ -159,12 +162,12 @@ export default function ResetPassword({ onResetPassword, language = "en" }) {
             }
             required
           />
-          <p id="new-password-hint" className="auth-hint">
+          <FieldHint id="new-password-hint" visible={newPassword.length > 0}>
             {t.hint(MIN_PASSWORD_LENGTH)}
-          </p>
+          </FieldHint>
         </div>
 
-        <div>
+        <div className="hint-field">
           <Label htmlFor="confirm-password">{t.confirm}</Label>
           <Input
             id="confirm-password"
@@ -174,9 +177,19 @@ export default function ResetPassword({ onResetPassword, language = "en" }) {
             onChange={(event) => setConfirmPassword(event.target.value)}
             minLength={MIN_PASSWORD_LENGTH}
             aria-invalid={Boolean(error)}
-            aria-describedby={error ? "reset-password-error" : undefined}
+            aria-describedby={
+              error
+                ? "confirm-password-hint reset-password-error"
+                : "confirm-password-hint"
+            }
             required
           />
+          <FieldHint
+            id="confirm-password-hint"
+            visible={confirmPassword.length > 0}
+          >
+            {t.confirmHint}
+          </FieldHint>
         </div>
 
         <button type="submit" className="auth-submit" disabled={loading}>
