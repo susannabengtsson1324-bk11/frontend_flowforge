@@ -1,7 +1,9 @@
 import { useCallback, useId, useRef, useState } from "react";
+import { amountToInput, parseAmount } from "../lib/currency-formatter.js";
 import { discountFactor, fmtCurrency, fmtPct } from "../lib/finance.js";
 import { Popover, PopoverAnchor, PopoverContent } from "./ui/popover.jsx";
 import { Button } from "./ui/button.jsx";
+import { FieldHint } from "./ui/form.jsx";
 import { Input } from "./ui/input.jsx";
 import { Label } from "./ui/label.jsx";
 
@@ -52,6 +54,8 @@ const TEXT = {
     clickToEdit: "Click to edit",
     editLabel: (t, amount) => `Edit cash flow at t ${t}, ${amount}`,
     time: "Time (t)",
+    timeHint: "Years from today. 0 is today.",
+    amountHint: "Minus for money out, e.g. -2.5k",
     amount: "Amount",
     error: "Enter a time of 0 or more and an amount.",
     delete: "Delete",
@@ -74,6 +78,8 @@ const TEXT = {
     clickToEdit: "Klicka för att redigera",
     editLabel: (t, amount) => `Redigera kassaflöde vid t ${t}, ${amount}`,
     time: "Tid (t)",
+    timeHint: "År från i dag. 0 är i dag.",
+    amountHint: "Minus för pengar ut, t.ex. -2,5k",
     amount: "Belopp",
     error: "Ange en tid på 0 eller mer och ett belopp.",
     delete: "Ta bort",
@@ -135,7 +141,10 @@ export default function CashFlowTimeline({
 
   function openEditor(index) {
     if (!setCashflows) return;
-    setDraft({ t: cashflows[index].t, amount: cashflows[index].amount });
+    setDraft({
+      t: cashflows[index].t,
+      amount: amountToInput(cashflows[index].amount, language),
+    });
     setFormError("");
     setOpenIdx(index);
   }
@@ -185,7 +194,7 @@ export default function CashFlowTimeline({
     if (!setCashflows) return;
 
     const t = Number(draft.t);
-    const amount = Number(draft.amount);
+    const amount = parseAmount(draft.amount, language);
     if (
       String(draft.t).trim() === "" ||
       String(draft.amount).trim() === "" ||
@@ -330,7 +339,7 @@ export default function CashFlowTimeline({
                       onSubmit={handleSave}
                       className="cash-flow-edit__form"
                     >
-                      <div className="cash-flow-edit__field">
+                      <div className="cash-flow-edit__field hint-field">
                         <Label htmlFor={`cash-flow-t-${index}`}>
                           {text.time}
                         </Label>
@@ -343,22 +352,30 @@ export default function CashFlowTimeline({
                           onChange={(e) =>
                             setDraft((d) => ({ ...d, t: e.target.value }))
                           }
+                          aria-describedby={`cash-flow-t-${index}-hint`}
                         />
+                        <FieldHint id={`cash-flow-t-${index}-hint`}>
+                          {text.timeHint}
+                        </FieldHint>
                       </div>
 
-                      <div className="cash-flow-edit__field">
+                      <div className="cash-flow-edit__field hint-field">
                         <Label htmlFor={`cash-flow-amount-${index}`}>
                           {text.amount}
                         </Label>
                         <Input
                           id={`cash-flow-amount-${index}`}
-                          type="number"
-                          step="any"
+                          type="text"
+                          autoComplete="off"
                           value={draft.amount}
                           onChange={(e) =>
                             setDraft((d) => ({ ...d, amount: e.target.value }))
                           }
+                          aria-describedby={`cash-flow-amount-${index}-hint`}
                         />
+                        <FieldHint id={`cash-flow-amount-${index}-hint`}>
+                          {text.amountHint}
+                        </FieldHint>
                       </div>
 
                       {formError && (
