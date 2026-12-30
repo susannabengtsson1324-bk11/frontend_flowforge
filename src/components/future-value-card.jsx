@@ -10,6 +10,9 @@ const TEXT = {
     amount: "Amount",
     years: "Years",
     rate: "Annual rate (%)",
+    amountHint: "The sum you invest today.",
+    yearsHint: "How long it stays invested.",
+    rateHint: "Yearly growth, e.g. 7.",
     fvAfter: (years) => `FV after ${years}y`,
     termName: "future value",
     hint: "Future value: what the amount grows to with compound interest.",
@@ -22,6 +25,9 @@ const TEXT = {
     amount: "Belopp",
     years: "År",
     rate: "Årlig ränta (%)",
+    amountHint: "Summan du investerar idag.",
+    yearsHint: "Så länge pengarna växer.",
+    rateHint: "Tillväxt per år, t.ex. 7.",
     fvAfter: (years) => `Framtida värde efter ${years} år`,
     termName: "framtida värde",
     hint: "Framtida värde: vad beloppet växer till med ränta på ränta.",
@@ -63,6 +69,7 @@ export default function FutureValueCard({
               <Field
                 id="future-value-amount"
                 label={t.amount}
+                hint={t.amountHint}
                 value={amount}
                 onChange={setAmount}
                 step={100}
@@ -70,6 +77,7 @@ export default function FutureValueCard({
               <Field
                 id="future-value-years"
                 label={t.years}
+                hint={t.yearsHint}
                 value={years}
                 onChange={setYears}
                 max={100}
@@ -77,6 +85,7 @@ export default function FutureValueCard({
               <PercentField
                 id="future-value-rate"
                 label={t.rate}
+                hint={t.rateHint}
                 value={rate}
                 onChange={setRate}
               />

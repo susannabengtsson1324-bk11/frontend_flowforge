@@ -13,6 +13,9 @@ const TEXT = {
     target: "Target amount (future value)",
     years: "Years",
     rate: "Annual rate (%)",
+    targetHint: "How much you want to have.",
+    yearsHint: "Whole years, at least 1.",
+    rateHint: "Yearly interest, e.g. 4.",
     frequencyLabel: "Deposit frequency",
     frequencies: { 12: "Monthly", 4: "Quarterly", 1: "Annual" },
     // Result label for each frequency; "other" covers any value not listed.
@@ -36,6 +39,9 @@ const TEXT = {
     target: "Målbelopp (framtida värde)",
     years: "År",
     rate: "Årlig ränta (%)",
+    targetHint: "Så mycket du vill ha.",
+    yearsHint: "Hela år, minst 1.",
+    rateHint: "Ränta per år, t.ex. 4.",
     frequencyLabel: "Hur ofta du sätter in",
     frequencies: { 12: "Månadsvis", 4: "Kvartalsvis", 1: "Årsvis" },
     depositLabels: {
@@ -93,6 +99,7 @@ export default function SavingsPlanCard({
             <Field
               id="savings-target"
               label={t.target}
+              hint={t.targetHint}
               value={target}
               onChange={setTarget}
               step={1000}
@@ -100,6 +107,7 @@ export default function SavingsPlanCard({
             <Field
               id="savings-years"
               label={t.years}
+              hint={t.yearsHint}
               value={years}
               onChange={setYears}
               min={1}
@@ -109,6 +117,7 @@ export default function SavingsPlanCard({
             <PercentField
               id="savings-rate"
               label={t.rate}
+              hint={t.rateHint}
               value={rate}
               onChange={setRate}
             />

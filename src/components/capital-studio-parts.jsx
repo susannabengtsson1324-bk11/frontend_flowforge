@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { FieldHint } from "./ui/form.jsx";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip.jsx";
 
 const TERM_TEXT = {
@@ -15,6 +16,7 @@ const TERM_TEXT = {
 export function Field({
   id,
   label,
+  hint,
   value,
   onChange,
   step = 1,
@@ -31,8 +33,10 @@ export function Field({
   };
 
   return (
-    <label htmlFor={id} className="capital-studio__field">
-      <span className="capital-studio__label">{label}</span>
+    <div className="capital-studio__field hint-field">
+      <label htmlFor={id} className="capital-studio__label">
+        {label}
+      </label>
 
       <input
         id={id}
@@ -59,18 +63,21 @@ export function Field({
           }
           setDraft(null);
         }}
+        aria-describedby={hint ? `${id}-hint` : undefined}
         className="capital-studio__input"
       />
-    </label>
+      {hint && <FieldHint id={`${id}-hint`}>{hint}</FieldHint>}
+    </div>
   );
 }
 
 // Shows a decimal rate (0.07) as a percentage (7) and stores it as a decimal.
-export function PercentField({ id, label, value, onChange }) {
+export function PercentField({ id, label, hint, value, onChange }) {
   return (
     <Field
       id={id}
       label={label}
+      hint={hint}
       value={Number((value * 100).toFixed(4))}
       onChange={(percent) => onChange(percent / 100)}
       step={0.1}

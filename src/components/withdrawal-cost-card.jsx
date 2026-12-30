@@ -15,6 +15,10 @@ const LABELS = {
     years: "Years left",
     rate: "Annual rate (%)",
     tax: "Tax/penalty (%)",
+    amountHint: "How much you take out.",
+    yearsHint: "Years it could have grown.",
+    rateHint: "Yearly growth if you wait.",
+    taxHint: "Share you pay to withdraw.",
     keep: "You keep today",
     keepName: "you keep today",
     keepHint: "The amount withdrawn minus tax or penalty.",
@@ -39,6 +43,10 @@ const LABELS = {
     years: "År kvar",
     rate: "Årlig ränta (%)",
     tax: "Skatt/avgift (%)",
+    amountHint: "Så mycket du tar ut.",
+    yearsHint: "År pengarna kunde ha vuxit.",
+    rateHint: "Tillväxt per år om du väntar.",
+    taxHint: "Andel du betalar vid uttag.",
     keep: "Du behåller i dag",
     keepName: "du behåller i dag",
     keepHint: "Uttaget belopp minus skatt eller avgift.",
@@ -98,6 +106,7 @@ export default function WithdrawalCostCard({
               <Field
                 id="withdrawal-amount"
                 label={text.amount}
+                hint={text.amountHint}
                 value={amount}
                 onChange={setAmount}
                 step={100}
@@ -105,6 +114,7 @@ export default function WithdrawalCostCard({
               <Field
                 id="withdrawal-years"
                 label={text.years}
+                hint={text.yearsHint}
                 value={years}
                 onChange={setYears}
                 min={1}
@@ -114,12 +124,14 @@ export default function WithdrawalCostCard({
               <PercentField
                 id="withdrawal-rate"
                 label={text.rate}
+                hint={text.rateHint}
                 value={rate}
                 onChange={setRate}
               />
               <PercentField
                 id="withdrawal-tax"
                 label={text.tax}
+                hint={text.taxHint}
                 value={taxRate}
                 onChange={setTaxRate}
               />

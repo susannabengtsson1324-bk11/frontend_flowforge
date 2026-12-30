@@ -11,6 +11,10 @@ const TEXT = {
     amountY: "Amount Y (later)",
     yearsUntil: "Years until Y",
     rate: "Annual rate (%)",
+    amountXHint: "What you could get today.",
+    amountYHint: "What you could get later.",
+    yearsUntilHint: "How long you wait for Y.",
+    rateHint: "Yearly return you expect.",
     grows: (years) => `X today grows to (in ${years}y)`,
     worth: (years) => `Y in ${years}y is worth today`,
     termName: "present value",
@@ -28,6 +32,10 @@ const TEXT = {
     amountY: "Belopp Y (senare)",
     yearsUntil: "År till Y",
     rate: "Årlig ränta (%)",
+    amountXHint: "Det du kan få idag.",
+    amountYHint: "Det du kan få senare.",
+    yearsUntilHint: "Så länge du väntar på Y.",
+    rateHint: "Avkastning du räknar med.",
     grows: (years) => `X idag växer till (om ${years} år)`,
     worth: (years) => `Y om ${years} år är värt idag`,
     termName: "nuvärde",
@@ -84,6 +92,7 @@ export default function PresentValueCompareCard({
             <Field
               id="today-later-amount"
               label={t.amountX}
+              hint={t.amountXHint}
               value={amount}
               onChange={setAmount}
               step={100}
@@ -91,6 +100,7 @@ export default function PresentValueCompareCard({
             <Field
               id="today-later-later"
               label={t.amountY}
+              hint={t.amountYHint}
               value={later}
               onChange={setLater}
               step={100}
@@ -98,6 +108,7 @@ export default function PresentValueCompareCard({
             <Field
               id="today-later-years"
               label={t.yearsUntil}
+              hint={t.yearsUntilHint}
               value={years}
               onChange={setYears}
               max={100}
@@ -105,6 +116,7 @@ export default function PresentValueCompareCard({
             <PercentField
               id="today-later-rate"
               label={t.rate}
+              hint={t.rateHint}
               value={rate}
               onChange={setRate}
             />
