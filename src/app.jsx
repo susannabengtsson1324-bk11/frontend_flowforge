@@ -13,6 +13,7 @@ import {
   exportJSON,
 } from "./lib/excel-exports.js";
 import { resetPassword } from "./lib/auth-api.js";
+import { amountToInput, parseAmount } from "./lib/currency-formatter.js";
 import {
   readSignedIn,
   readUser,
@@ -358,7 +359,7 @@ function App() {
   function handleEditCashflow(index) {
     setEditDraft({
       t: String(cashflows[index].t),
-      amount: String(cashflows[index].amount),
+      amount: amountToInput(cashflows[index].amount, language),
     });
     setEditingIndex(index);
   }
@@ -366,7 +367,7 @@ function App() {
   function handleSaveCashflow(event) {
     event.preventDefault();
     const t = Number(editDraft.t);
-    const amount = Number(editDraft.amount);
+    const amount = parseAmount(editDraft.amount, language);
     if (!Number.isFinite(t) || t < 0 || !Number.isFinite(amount)) return;
 
     setCashflows((rows) =>
