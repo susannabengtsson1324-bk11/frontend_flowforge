@@ -53,7 +53,11 @@ const FormItem = React.forwardRef(function FormItem(
 
   return (
     <FormItemContext.Provider value={{ id }}>
-      <div ref={ref} className={cn("space-y-2", className)} {...props} />
+      <div
+        ref={ref}
+        className={cn("space-y-2 hint-field", className)}
+        {...props}
+      />
     </FormItemContext.Provider>
   );
 });
@@ -101,7 +105,7 @@ const FormDescription = React.forwardRef(function FormDescription(
     <p
       ref={ref}
       id={formDescriptionId}
-      className={cn("text-[0.8rem] text-muted-foreground", className)}
+      className={cn("field-hint", className)}
       {...props}
     />
   );
@@ -130,7 +134,74 @@ const FormMessage = React.forwardRef(function FormMessage(
   );
 });
 
+// ---- Input hints, used by every form ----
+
+const HELP_TEXT = {
+  en: {
+    title: "Good to know",
+    privacy: "Privacy",
+    policy: "How we handle your data (optional)",
+    policyText:
+      "This demo has no server. Your email stays in this browser tab until you log out or close it. Notes are saved in this browser. Your password is never saved.",
+  },
+  sv: {
+    title: "Bra att veta",
+    privacy: "Integritet",
+    policy: "Så hanterar vi dina uppgifter (valfritt)",
+    policyText:
+      "Demon har ingen server. Din e-post finns kvar i fliken tills du loggar ut eller stänger den. Anteckningar sparas i webbläsaren. Ditt lösenord sparas aldrig.",
+  },
+};
+
+// Short hint below a field. Put the label, the field and the hint inside an
+// element with className="hint-field": index.css then shows the hint only
+// while the field has focus. Its space is always reserved, so nothing jumps.
+// visible: optional extra condition, e.g. visible={password.length > 0}.
+function FieldHint({ id, visible = true, className, children }) {
+  return (
+    <p
+      id={id}
+      className={cn("field-hint", !visible && "field-hint--off", className)}
+    >
+      {children}
+    </p>
+  );
+}
+
+// A link-like question that opens its answer, e.g. "Why do we ask ...?".
+function HelpLink({ question, children }) {
+  return (
+    <details className="help-link">
+      <summary>{question}</summary>
+      <p>{children}</p>
+    </details>
+  );
+}
+
+// Longer help: to the right of the form on wide screens, below it on small.
+function HelpPanel({ language = "en", privacy, children }) {
+  const t = HELP_TEXT[language] ?? HELP_TEXT.en;
+
+  return (
+    <aside className="help-panel" aria-label={t.title}>
+      <p className="help-panel__title">{t.title}</p>
+      {children}
+      {privacy && (
+        <>
+          <p className="help-panel__privacy">
+            <strong>{t.privacy}:</strong> {privacy}
+          </p>
+          <HelpLink question={t.policy}>{t.policyText}</HelpLink>
+        </>
+      )}
+    </aside>
+  );
+}
+
 export {
+  FieldHint,
+  HelpLink,
+  HelpPanel,
   useFormField,
   Form,
   FormField,

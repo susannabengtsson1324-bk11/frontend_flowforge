@@ -2744,19 +2744,19 @@ legend {
 }
 
 .sidebar-edge__icon {
-  width: 1rem;
+  width: 5rem;
   height: 1.5rem;
 }
 
 .sidebar-edge__shape {
   fill: rgb(255 102 16 / 15%);
   stroke: #ff6610;
-  stroke-width: 2;
+  stroke-width: 1.6;
 }
 
 .sidebar-edge__arrow {
   stroke: #ff6610;
-  stroke-width: 1.8;
+  stroke-width: 1.7;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -4200,9 +4200,9 @@ legend {
 
   .hero__intro .hero__description {
     margin-top: 0; /* side by side: no paragraph space above */
-    padding-left: 2.5rem;
     border-left: 1px solid rgb(102 255 16 / 20%);
     font-size: 1.125rem;
+    padding: 2.5rem;
   }
 
   .hero__cta {
@@ -7780,4 +7780,221 @@ abbr[title] {
 .badge__dot[data-status="offline"] {
   background: transparent;
   box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 55%); /* a ring: absent, not alarming */
+}
+
+/* ==========================================================================
+   Input hints: shared by every form
+   ========================================================================== */
+
+/* Field labels are 11pt. Hints are always two points smaller. */
+:root {
+  --label-size: 0.9167rem;
+  --hint-size: calc(var(--label-size) - 2pt);
+}
+
+.parameter-console__label,
+.request-builder__label,
+.cash-flow-edit label,
+.new-scenario__field,
+.new-scenario__legend,
+.auth-card label {
+  font-size: var(--label-size);
+}
+
+/* Hidden, but still taking up space, so the form never jumps on focus. */
+.field-hint {
+  margin: 0.25rem 0 0;
+  color: var(--white);
+  font-family: var(--font-heading);
+  font-size: var(--hint-size);
+  line-height: 1.35;
+  letter-spacing: 0;
+  text-transform: none;
+  visibility: hidden;
+}
+
+.hint-field:focus-within .field-hint:not(.field-hint--off),
+.field-hint--always {
+  visibility: visible;
+}
+
+/* The label lights up together with its field and hint. */
+.hint-field:focus-within label:not(.new-scenario__radio),
+.hint-field:focus-within .new-scenario__legend {
+  color: #66ff10;
+}
+
+.spreadsheet-grid__hints {
+  display: grid;
+  padding: 0 0.75rem 0.5rem;
+}
+
+.spreadsheet-grid__hints > .field-hint {
+  grid-area: 1 / 1;
+}
+
+/* Longer help: below the fields on small screens, to the right on wide. */
+.help-panel {
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+  min-width: 0;
+  padding: 0.75rem 0 0 0.875rem;
+  color: var(--muted-color);
+  border-left: 2px solid rgb(102 255 16 / 40%);
+  font-family: var(--font-heading);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.help-panel p {
+  margin: 0;
+}
+
+.help-panel .help-panel__title {
+  color: var(--white);
+  font-family: var(--font-heading);
+  font-size: var(--label-size);
+}
+
+.help-panel .help-panel__privacy {
+  color: var(--white);
+}
+
+.help-panel__privacy strong {
+  color: #ffd166;
+}
+
+.help-panel__examples {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.help-panel__examples code {
+  color: #66ff10;
+  font-family: var(--font-mono);
+}
+
+.help-link {
+  font-size: 0.8125rem;
+}
+
+.help-link summary {
+  color: #66ff10;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.help-link summary:focus-visible {
+  outline: 2px solid #66ff10;
+  outline-offset: 2px;
+}
+
+.help-link p {
+  margin: 0.35rem 0 0;
+}
+
+.form-with-help {
+  display: grid;
+  min-width: 0;
+  gap: 1rem;
+}
+
+.form-with-help__fields {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 0.75rem;
+}
+
+@media (min-width: 768px) {
+  .form-with-help {
+    grid-template-columns: minmax(0, 1fr) 14rem;
+    gap: 1.5rem;
+  }
+}
+
+.auth-container--with-help .help-panel {
+  margin-top: 1.25rem;
+}
+
+/* The form stays centred, with the help in the column to its right. */
+@media (min-width: 1100px) {
+  .auth-container--with-help {
+    display: grid;
+    max-width: none;
+    grid-template-columns: 16rem 26rem 16rem;
+    column-gap: 1.75rem;
+    justify-content: center;
+  }
+
+  .auth-container--with-help > * {
+    grid-column: 2;
+  }
+
+  .auth-container--with-help > .help-panel {
+    grid-column: 3;
+    grid-row: 2;
+    align-self: start;
+    margin-top: 0;
+  }
+}
+
+/* Calculator fields: label, input and hint share rows with their neighbours,
+   so the inputs stay level when a label or hint wraps. */
+.capital-studio__field {
+  display: grid;
+  height: auto;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+  justify-content: normal;
+}
+
+.capital-studio__field > .capital-studio__label {
+  align-self: end;
+  font-size: var(--label-size);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Dialogs with help are wider, so the help fits to the right. */
+.dialog-content--help {
+  max-width: 26rem;
+}
+
+.cash-flow-edit--dialog {
+  width: min(26rem, calc(100vw - 2rem));
+}
+
+@media (min-width: 768px) {
+  .dialog-content--help {
+    max-width: 42rem;
+  }
+
+  .cash-flow-edit--dialog {
+    width: 42rem;
+  }
+}
+
+/* The notes field in New scenario now matches the other fields. */
+.new-scenario textarea {
+  min-height: 2rem;
+  padding: 0.25rem 0.5rem;
+  color: #fff;
+  background: #111;
+  border: 1px solid rgb(255 255 255 / 40%);
+  border-radius: 4px;
+  font-family: var(--font-heading);
+  font-size: 0.75rem;
+  color-scheme: dark;
+}
+
+.new-scenario textarea:focus-visible {
+  outline: 2px solid var(--accent-color, #00ff66);
+  outline-offset: 1px;
 }
