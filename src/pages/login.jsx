@@ -4,7 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { MIN_PASSWORD_LENGTH, signIn } from "../lib/auth-api.js";
 import { safeReturnTo } from "../lib/auth-return-to.js";
-import { FieldHint } from "../components/ui/form.jsx";
+import { FieldHint, fillIn, FloatingField } from "../components/ui/form.jsx";
 import { Input } from "../components/ui/input.jsx";
 import AuthLayout from "../components/auth-layout.jsx";
 import GoogleIcon from "../components/google-icon.jsx";
@@ -18,7 +18,8 @@ const TEXT = {
     email: "Email",
     password: "Password",
     forgot: "Forgot password?",
-    passwordPlaceholder: "Your password",
+    yourEmail: "your email",
+    yourPassword: "your password",
     emailHint: "The email you signed up with.",
     passwordHint: (n) => `At least ${n} characters.`,
     loading: "Logging in...",
@@ -36,7 +37,8 @@ const TEXT = {
     email: "E-post",
     password: "Lösenord",
     forgot: "Glömt lösenordet?",
-    passwordPlaceholder: "Ditt lösenord",
+    yourEmail: "din e-post",
+    yourPassword: "ditt lösenord",
     emailHint: "Adressen du registrerade dig med.",
     passwordHint: (n) => `Minst ${n} tecken.`,
     loading: "Loggar in...",
@@ -58,6 +60,12 @@ export default function LogIn({ onLogin, onForgotPassword, language = "en" }) {
   const [error, setError] = useState("");
   const navigate = useNavigate();
   const returnTo = safeReturnTo();
+
+  // The button stays off until both prompts have been answered.
+  const missing = [
+    !email.trim() && t.yourEmail,
+    !password && t.yourPassword,
+  ].filter(Boolean);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -95,44 +103,33 @@ export default function LogIn({ onLogin, onForgotPassword, language = "en" }) {
     >
       <form onSubmit={handleSubmit}>
         <div className="hint-field">
-          <label htmlFor="login-email">{t.email}</label>
-
-          <div className="auth-input-with-icon">
-            <Mail size={16} aria-hidden="true" />
+          <FloatingField label={t.email} htmlFor="login-email" icon={Mail}>
             <Input
               id="login-email"
               type="email"
               autoComplete="email"
-              placeholder="you@example.com"
+              placeholder={fillIn(t.yourEmail, language)}
               aria-describedby="login-email-hint"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               required
             />
-          </div>
+          </FloatingField>
 
           <FieldHint id="login-email-hint">{t.emailHint}</FieldHint>
         </div>
 
         <div className="hint-field">
-          <div className="auth-password-label">
-            <label htmlFor="login-password">{t.password}</label>
-            <button
-              type="button"
-              className="auth-back-link"
-              onClick={onForgotPassword}
-            >
-              {t.forgot}
-            </button>
-          </div>
-
-          <div className="auth-input-with-icon">
-            <Lock size={16} aria-hidden="true" />
+          <FloatingField
+            label={t.password}
+            htmlFor="login-password"
+            icon={Lock}
+          >
             <input
               id="login-password"
               type="password"
               autoComplete="current-password"
-              placeholder={t.passwordPlaceholder}
+              placeholder={fillIn(t.yourPassword, language)}
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               required
@@ -143,10 +140,19 @@ export default function LogIn({ onLogin, onForgotPassword, language = "en" }) {
                   : "login-password-hint"
               }
             />
+          </FloatingField>
+          <div className="auth-password-label">
+            <FieldHint id="login-password-hint" visible={password.length > 0}>
+              {t.passwordHint(MIN_PASSWORD_LENGTH)}
+            </FieldHint>
+            <button
+              type="button"
+              className="auth-back-link"
+              onClick={onForgotPassword}
+            >
+              {t.forgot}
+            </button>
           </div>
-          <FieldHint id="login-password-hint" visible={password.length > 0}>
-            {t.passwordHint(MIN_PASSWORD_LENGTH)}
-          </FieldHint>
         </div>
 
         {error && (
@@ -155,7 +161,11 @@ export default function LogIn({ onLogin, onForgotPassword, language = "en" }) {
           </p>
         )}
 
-        <button type="submit" className="auth-submit" disabled={loading}>
+        <button
+          type="submit"
+          className="auth-submit"
+          disabled={loading || missing.length > 0}
+        >
           {loading ? (
             <>
               <Loader2 size={16} className="auth-spinner" aria-hidden="true" />

@@ -168,6 +168,71 @@ function FieldHint({ id, visible = true, className, children }) {
   );
 }
 
+// ---- Input prompts, used by every form ----
+
+const PROMPT_TEXT = {
+  en: {
+    fillIn: (what) => `Fill in ${what}`,
+    toContinue: "to continue.",
+    optional: "(optional)",
+  },
+  sv: {
+    fillIn: (what) => `Fyll i ${what}`,
+    toContinue: "för att fortsätta.",
+    optional: "(valfritt)",
+  },
+};
+
+// The prompt inside an empty field. End it with a noun that names the input:
+// fillIn("your email", "en") gives "Fill in your email".
+function fillIn(what, language = "en") {
+  return (PROMPT_TEXT[language] ?? PROMPT_TEXT.en).fillIn(what);
+}
+
+// Label inside the field. While the field is empty, its placeholder is the
+// prompt. As soon as something is typed, the label floats up in its place.
+// children: one input, textarea or select. Give the input a placeholder.
+// htmlFor is only needed outside <FormItem>, which already knows the id.
+function FloatingField({
+  label,
+  htmlFor,
+  icon: Icon,
+  optional = false,
+  language = "en",
+  children,
+}) {
+  const item = React.useContext(FormItemContext);
+  const t = PROMPT_TEXT[language] ?? PROMPT_TEXT.en;
+
+  return (
+    <div className={cn("float-field", Icon && "auth-input-with-icon")}>
+      {Icon && <Icon size={16} aria-hidden="true" />}
+      {children}
+      <label
+        className="float-field__label"
+        htmlFor={htmlFor ?? (item ? `${item.id}-form-item` : undefined)}
+      >
+        {label}
+        {optional && ` ${t.optional}`}
+      </label>
+    </div>
+  );
+}
+
+// Says what is still empty while the button is off. Its space is always
+// reserved, so the button never moves.
+// missing: a list such as ["your email", "your password"].
+function MissingNote({ missing, language = "en" }) {
+  const t = PROMPT_TEXT[language] ?? PROMPT_TEXT.en;
+  const list = new Intl.ListFormat(language).format(missing);
+
+  return (
+    <p className="missing-note">
+      {missing.length > 0 && `${t.fillIn(list)} ${t.toContinue}`}
+    </p>
+  );
+}
+
 // A link-like question that opens its answer, e.g. "Why do we ask ...?".
 function HelpLink({ question, children }) {
   return (
@@ -199,6 +264,9 @@ function HelpPanel({ language = "en", privacy, children }) {
 }
 
 export {
+  fillIn,
+  FloatingField,
+  MissingNote,
   FieldHint,
   HelpLink,
   HelpPanel,

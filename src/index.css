@@ -8037,3 +8037,115 @@ abbr[title] {
   width: 100%;
   font-size: 0.875rem;
 }
+
+/* ==========================================================================
+   Input prompts: floating labels and "fill in" notes, shared by every form
+   ========================================================================== */
+
+.float-field {
+  --float-prompt: #b8b8b8;
+  --float-label: #d0d0d0;
+  --float-left: 0.8rem;
+
+  position: relative;
+  width: 100%;
+}
+
+/* The white fields on the login pages need dark text. */
+.float-field.auth-input-with-icon {
+  --float-prompt: #555;
+  --float-label: #1c5a34;
+  --float-left: 2.75rem;
+}
+
+.float-field > :is(input, select) {
+  width: 100%;
+  height: 3rem;
+  font-size: 1rem;
+}
+
+.float-field > :is(input, textarea)::placeholder {
+  color: var(--float-prompt);
+  opacity: 1;
+  -webkit-text-fill-color: var(--float-prompt);
+}
+
+.float-field > .float-field__label,
+.hint-field:focus-within
+  .float-field.auth-input-with-icon
+  > .float-field__label {
+  position: absolute;
+  top: 0.3rem;
+  left: var(--float-left);
+  z-index: 1;
+  margin: 0;
+  color: var(--float-label);
+  font-family: var(--font-heading);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-transform: none;
+  pointer-events: none;
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
+}
+
+/* Empty field: only the prompt shows. It returns when the text is erased. */
+.float-field:has(> :placeholder-shown) > .float-field__label {
+  opacity: 0;
+  transform: translateY(0.6rem);
+}
+
+/* Filled field: make room for the label above the text. */
+.float-field > :is(input, select, textarea):not(:placeholder-shown) {
+  padding-top: 1.2rem;
+  padding-bottom: 0.25rem;
+}
+
+.auth-card .float-field:not(.auth-input-with-icon) > input {
+  color: #fff;
+  caret-color: #fff;
+  font-family: var(--font-ui);
+  -webkit-text-fill-color: #fff;
+}
+
+.auth-card .auth-password-label {
+  align-items: flex-start;
+}
+
+.auth-card .auth-password-label > .auth-back-link {
+  min-height: 0;
+  margin-top: 0.75rem;
+  padding: 0;
+}
+
+.missing-note {
+  min-height: 1.35em;
+  margin: 0;
+  color: var(--white);
+  font-family: var(--font-heading);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.login-page .auth-card form > .missing-note + .auth-submit,
+.auth-card form.forgot-password-form > .missing-note + .auth-submit {
+  margin-top: 0;
+}
+
+/* A button that is off until the fields are filled in. */
+:is(.auth-submit, .request-builder__submit):disabled {
+  opacity: 1;
+  color: #b8b8b8;
+  border-color: rgb(255 255 255 / 35%);
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float-field > .float-field__label {
+    transition: none;
+  }
+}
