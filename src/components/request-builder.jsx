@@ -1,10 +1,18 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { parseAmount } from "../lib/currency-formatter.js";
-import { FieldHint, HelpLink, HelpPanel } from "./ui/form.jsx";
+import { Combobox } from "./ui/combobox.jsx";
+import {
+  FieldHint,
+  fillIn,
+  FloatingField,
+  HelpLink,
+  HelpPanel,
+} from "./ui/form.jsx";
 
 // The values are sent to onSend() as-is; only the labels are translated.
 const STATUSES = ["succeeded", "pending", "failed"];
+const CURRENCIES = ["sek", "usd", "eur"];
 const ENDPOINT = "/v1/charges";
 
 const TEXT = {
@@ -23,10 +31,13 @@ const TEXT = {
     submit: "Add mock payment",
     amountError: "Enter an amount greater than 0.",
     currencyInAmount: "Leave out the currency here. It has its own field.",
+    currencyList: "Currencies",
     currencyError: "Use a 3-letter code, like usd.",
     added: "Mock payment added.",
+    anAmount: "an amount",
+    aCurrency: "a currency",
     amountHint: "Example: 1,000 or 2.5k",
-    currencyHint: "Three letters, like usd.",
+    currencyHint: "Pick one, or type three letters.",
     statusHint: "The result you want to test.",
     why: "Why do we ask for this information?",
     whyText:
@@ -49,10 +60,13 @@ const TEXT = {
     submit: "Lägg till testbetalning",
     amountError: "Ange ett belopp större än 0.",
     currencyInAmount: "Skriv inte valutan här. Den har ett eget fält.",
+    currencyList: "Valutor",
     currencyError: "Använd en kod med 3 bokstäver, till exempel usd.",
     added: "Testbetalning tillagd.",
+    anAmount: "ett belopp",
+    aCurrency: "en valuta",
     amountHint: "Exempel: 1 000 eller 2,5k",
-    currencyHint: "Tre bokstäver, t.ex. usd.",
+    currencyHint: "Välj en, eller skriv tre bokstäver.",
     statusHint: "Resultatet du vill testa.",
     why: "Varför frågar vi efter det här?",
     whyText:
@@ -62,12 +76,21 @@ const TEXT = {
   },
 };
 
-export default function RequestBuilder({ onSend, language = "en" }) {
+export default function RequestBuilder({
+  onSend,
+  language = "en",
+  defaultCurrency = "usd",
+}) {
   const t = TEXT[language] ?? TEXT.en;
   const [amount, setAmount] = useState("");
-  const [currency, setCurrency] = useState("usd");
+  // Follows the currency chosen in the sidebar until the user types another.
+  const [typedCurrency, setTypedCurrency] = useState(null);
+  const currency = typedCurrency ?? defaultCurrency.toLowerCase();
   const [status, setStatus] = useState("succeeded");
   const [errors, setErrors] = useState({});
+
+  // The button stays off until both fields have been filled in.
+  const isFilled = amount.trim() && currency.trim();
 
   function handleSubmit(event) {
     event.preventDefault();
@@ -108,26 +131,22 @@ export default function RequestBuilder({ onSend, language = "en" }) {
       <div className="form-with-help">
         <div className="request-builder__fields">
           <div className="request-builder__field hint-field">
-            <label
-              className="request-builder__label"
-              htmlFor="request-builder-amount"
-            >
-              {t.amount}
-            </label>
-            <input
-              id="request-builder-amount"
-              type="text"
-              autoComplete="off"
-              placeholder="1000"
-              value={amount}
-              onChange={(event) => setAmount(event.target.value)}
-              aria-invalid={Boolean(errors.amount)}
-              aria-describedby={
-                errors.amount
-                  ? "request-builder-amount-hint request-builder-amount-error"
-                  : "request-builder-amount-hint"
-              }
-            />
+            <FloatingField label={t.amount} htmlFor="request-builder-amount">
+              <input
+                id="request-builder-amount"
+                type="text"
+                autoComplete="off"
+                placeholder={fillIn(t.anAmount, language)}
+                value={amount}
+                onChange={(event) => setAmount(event.target.value)}
+                aria-invalid={Boolean(errors.amount)}
+                aria-describedby={
+                  errors.amount
+                    ? "request-builder-amount-hint request-builder-amount-error"
+                    : "request-builder-amount-hint"
+                }
+              />
+            </FloatingField>
             <FieldHint id="request-builder-amount-hint">
               {t.amountHint}
             </FieldHint>
@@ -143,28 +162,27 @@ export default function RequestBuilder({ onSend, language = "en" }) {
           </div>
 
           <div className="request-builder__field hint-field">
-            <label
-              className="request-builder__label"
+            <FloatingField
+              label={t.currency}
               htmlFor="request-builder-currency"
             >
-              {t.currency}
-            </label>
-            <input
-              id="request-builder-currency"
-              type="text"
-              maxLength={3}
-              autoComplete="off"
-              spellCheck={false}
-              placeholder="usd"
-              value={currency}
-              onChange={(event) => setCurrency(event.target.value)}
-              aria-invalid={Boolean(errors.currency)}
-              aria-describedby={
-                errors.currency
-                  ? "request-builder-currency-hint request-builder-currency-error"
-                  : "request-builder-currency-hint"
-              }
-            />
+              <Combobox
+                id="request-builder-currency"
+                maxLength={3}
+                spellCheck={false}
+                options={CURRENCIES}
+                listLabel={t.currencyList}
+                placeholder={fillIn(t.aCurrency, language)}
+                value={currency}
+                onChange={setTypedCurrency}
+                aria-invalid={Boolean(errors.currency)}
+                aria-describedby={
+                  errors.currency
+                    ? "request-builder-currency-hint request-builder-currency-error"
+                    : "request-builder-currency-hint"
+                }
+              />
+            </FloatingField>
             <FieldHint id="request-builder-currency-hint">
               {t.currencyHint}
             </FieldHint>
@@ -180,24 +198,20 @@ export default function RequestBuilder({ onSend, language = "en" }) {
           </div>
 
           <div className="request-builder__field hint-field">
-            <label
-              className="request-builder__label"
-              htmlFor="request-builder-status"
-            >
-              {t.status}
-            </label>
-            <select
-              id="request-builder-status"
-              aria-describedby="request-builder-status-hint"
-              value={status}
-              onChange={(event) => setStatus(event.target.value)}
-            >
-              {STATUSES.map((option) => (
-                <option key={option} value={option}>
-                  {t.statuses[option]}
-                </option>
-              ))}
-            </select>
+            <FloatingField label={t.status} htmlFor="request-builder-status">
+              <select
+                id="request-builder-status"
+                aria-describedby="request-builder-status-hint"
+                value={status}
+                onChange={(event) => setStatus(event.target.value)}
+              >
+                {STATUSES.map((option) => (
+                  <option key={option} value={option}>
+                    {t.statuses[option]}
+                  </option>
+                ))}
+              </select>
+            </FloatingField>
             <FieldHint id="request-builder-status-hint">
               {t.statusHint}
             </FieldHint>
@@ -209,7 +223,11 @@ export default function RequestBuilder({ onSend, language = "en" }) {
         </HelpPanel>
       </div>
 
-      <button type="submit" className="request-builder__submit">
+      <button
+        type="submit"
+        className="request-builder__submit"
+        disabled={!isFilled}
+      >
         {t.submit}
       </button>
     </form>

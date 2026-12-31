@@ -459,6 +459,19 @@ function App() {
 
   function handleMockPayment(payment) {
     setMockPayments((payments) => [...payments, { ...payment, id: makeId() }]);
+    // A period in the calendar filters the table and could hide the new row.
+    setPeriod({ start: null, end: null });
+  }
+
+  function openMockPayment() {
+    setActiveWorkspace("studio");
+
+    // Wait for the menu to close and the tab to appear before moving there.
+    setTimeout(() => {
+      const field = document.getElementById("request-builder-amount");
+      field?.scrollIntoView({ block: "center" });
+      field?.focus({ preventScroll: true });
+    }, 500);
   }
 
   useEffect(() => {
@@ -586,6 +599,7 @@ function App() {
           onOpenCommands={openCommands}
           onNewScenario={openNewScenario}
           onSaveScenario={handleSaveScenario}
+          onAddPayment={openMockPayment}
           onExportCsv={handleExportExcel}
           onExportJson={handleExportJSON}
         />
@@ -860,6 +874,7 @@ function App() {
                         <RequestBuilder
                           onSend={handleMockPayment}
                           language={language}
+                          defaultCurrency={currency}
                         />
                       </div>
                       <DataTable
@@ -903,6 +918,7 @@ function App() {
           onOpenChange={setNewScenarioOpen}
           onCreate={handleCreateScenario}
           language={language}
+          currency={currency}
         />
 
         <LocationDialog

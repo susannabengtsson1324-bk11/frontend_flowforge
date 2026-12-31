@@ -22,6 +22,7 @@ const TEXT = {
     scenario: "Scenario",
     newScenario: "New scenario",
     saveScenario: "Save scenario",
+    addPayment: "Add mock payment",
     export: "Export",
     view: "View",
     showGrid: "Show grid",
@@ -37,6 +38,7 @@ const TEXT = {
     scenario: "Scenario",
     newScenario: "Nytt scenario",
     saveScenario: "Spara scenario",
+    addPayment: "Lägg till testbetalning",
     export: "Exportera",
     view: "Visa",
     showGrid: "Visa rutnät",
@@ -61,6 +63,7 @@ export default function AppMenubar({
   onOpenCommands,
   onNewScenario,
   onSaveScenario,
+  onAddPayment,
   onExportCsv,
   onExportJson,
 }) {
@@ -89,6 +92,7 @@ export default function AppMenubar({
             <MenubarItem onSelect={onSaveScenario}>
               {text.saveScenario}
             </MenubarItem>
+            <MenubarItem onSelect={onAddPayment}>{text.addPayment}</MenubarItem>
             <MenubarSeparator />
             <MenubarSub>
               <MenubarSubTrigger>{text.export}</MenubarSubTrigger>

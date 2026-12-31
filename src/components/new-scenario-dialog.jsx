@@ -1,4 +1,4 @@
-import { useId, useMemo } from "react";
+import { useEffect, useId, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "./ui/button.jsx";
 import {
@@ -12,15 +12,17 @@ import {
 } from "./ui/dialog.jsx";
 import {
   Form,
+  fillIn,
+  FloatingField,
   FormControl,
   FormDescription,
   FormField,
   FormItem,
-  FormLabel,
   FormMessage,
   HelpLink,
   HelpPanel,
 } from "./ui/form.jsx";
+import { Combobox } from "./ui/combobox.jsx";
 import { Input } from "./ui/input.jsx";
 import { Progress } from "./ui/progress.jsx";
 import { RadioGroup, RadioGroupItem } from "./ui/radio-group.jsx";
@@ -42,8 +44,9 @@ const TEXT = {
     fields: "fields",
     completenessLabel: "Scenario completeness",
     name: "Name",
-    eg: "e.g.",
-    nameHelp: "A name you will recognise later.",
+    aName: "a name",
+    nameHelp: "Pick from the list, or type your own.",
+    nameList: "Name suggestions",
     nameRequired: "Enter a scenario name.",
     suggestions: [
       "Capital Planning",
@@ -54,12 +57,12 @@ const TEXT = {
     currency: "Currency",
     currencyHelp: "Used for all amounts.",
     periodStart: "Period start",
-    periodStartHelp: "First day. You can skip this.",
+    periodStartHelp: "The first day it covers.",
     periodEnd: "Period end",
-    periodEndHelp: "Last day. You can skip this.",
+    periodEndHelp: "The last day it covers.",
     periodError: "End date must be on or after the start date.",
     notes: "Notes",
-    notesPlaceholder: "Optional notes about this scenario",
+    yourNotes: "your notes (optional)",
     cancel: "Cancel",
     create: "Create scenario",
     why: "Why do we ask for this information?",
@@ -75,19 +78,20 @@ const TEXT = {
     fields: "fält",
     completenessLabel: "Scenariots fullständighet",
     name: "Namn",
-    eg: "t.ex.",
-    nameHelp: "Ett namn du känner igen senare.",
+    aName: "ett namn",
+    nameHelp: "Välj i listan eller skriv ett eget.",
+    nameList: "Namnförslag",
     nameRequired: "Ange ett scenarionamn.",
     suggestions: ["Kapitalplanering", "Lånejämförelse", "Sparplan", "Pension"],
     currency: "Valuta",
     currencyHelp: "Används för alla belopp.",
     periodStart: "Periodens start",
-    periodStartHelp: "Första dagen. Kan hoppas över.",
+    periodStartHelp: "Första dagen den gäller.",
     periodEnd: "Periodens slut",
-    periodEndHelp: "Sista dagen. Kan hoppas över.",
+    periodEndHelp: "Sista dagen den gäller.",
     periodError: "Slutdatumet får inte vara före startdatumet.",
     notes: "Anteckningar",
-    notesPlaceholder: "Valfria anteckningar om scenariot",
+    yourNotes: "dina anteckningar (valfritt)",
     cancel: "Avbryt",
     create: "Skapa scenario",
     why: "Varför frågar vi efter det här?",
@@ -102,6 +106,7 @@ export default function NewScenarioDialog({
   onOpenChange,
   onCreate,
   language = "en",
+  currency = "SEK",
 }) {
   const t = TEXT[language] ?? TEXT.en;
   const currencyLabelId = useId();
@@ -114,14 +119,20 @@ export default function NewScenarioDialog({
   const form = useForm({
     defaultValues: {
       name: "",
-      currency: "SEK",
+      currency,
       periodFrom: "",
       periodTo: "",
       notes: "",
     },
   });
 
+  // Start with the currency that is already used in the rest of the app.
+  useEffect(() => {
+    if (open) form.setValue("currency", currency);
+  }, [open, currency, form]);
+
   const values = form.watch();
+  const hasName = String(values.name ?? "").trim() !== "";
   const filledCount = COMPLETENESS_FIELDS.filter(
     (key) => String(values[key] ?? "").trim() !== "",
   ).length;
@@ -147,7 +158,15 @@ export default function NewScenarioDialog({
         if (!next) form.reset();
       }}
     >
-      <DialogContent size="help" closeLabel={t.close}>
+      <DialogContent
+        size="help"
+        closeLabel={t.close}
+        onEscapeKeyDown={(event) => {
+          // Esc closes an open suggestion list first, then the dialog.
+          if (document.activeElement?.getAttribute("aria-expanded") === "true")
+            event.preventDefault();
+        }}
+      >
         <Form {...form}>
           <form
             onSubmit={form.handleSubmit(handleSubmit)}
@@ -183,21 +202,17 @@ export default function NewScenarioDialog({
                   }}
                   render={({ field }) => (
                     <FormItem className="new-scenario__field">
-                      <FormLabel>{t.name}</FormLabel>
-                      <FormControl>
-                        <Input
-                          {...field}
-                          list="scenario-name-suggestions"
-                          autoComplete="off"
-                          aria-required="true"
-                          placeholder={`${t.eg} ${nameSuggestions[0]}`}
-                        />
-                      </FormControl>
-                      <datalist id="scenario-name-suggestions">
-                        {nameSuggestions.map((name) => (
-                          <option key={name} value={name} />
-                        ))}
-                      </datalist>
+                      <FloatingField label={t.name} language={language}>
+                        <FormControl>
+                          <Combobox
+                            {...field}
+                            options={nameSuggestions}
+                            listLabel={t.nameList}
+                            aria-required="true"
+                            placeholder={fillIn(t.aName, language)}
+                          />
+                        </FormControl>
+                      </FloatingField>
                       <FormDescription>{t.nameHelp}</FormDescription>
                       <FormMessage />
                     </FormItem>
@@ -250,10 +265,15 @@ export default function NewScenarioDialog({
                     name="periodFrom"
                     render={({ field }) => (
                       <FormItem className="new-scenario__field">
-                        <FormLabel>{t.periodStart}</FormLabel>
-                        <FormControl>
-                          <Input {...field} type="date" />
-                        </FormControl>
+                        <FloatingField
+                          label={t.periodStart}
+                          language={language}
+                          optional
+                        >
+                          <FormControl>
+                            <Input {...field} type="date" />
+                          </FormControl>
+                        </FloatingField>
                         <FormDescription>{t.periodStartHelp}</FormDescription>
                         <FormMessage />
                       </FormItem>
@@ -273,14 +293,19 @@ export default function NewScenarioDialog({
                     }}
                     render={({ field }) => (
                       <FormItem className="new-scenario__field">
-                        <FormLabel>{t.periodEnd}</FormLabel>
-                        <FormControl>
-                          <Input
-                            {...field}
-                            type="date"
-                            min={values.periodFrom || undefined}
-                          />
-                        </FormControl>
+                        <FloatingField
+                          label={t.periodEnd}
+                          language={language}
+                          optional
+                        >
+                          <FormControl>
+                            <Input
+                              {...field}
+                              type="date"
+                              min={values.periodFrom || undefined}
+                            />
+                          </FormControl>
+                        </FloatingField>
                         <FormDescription>{t.periodEndHelp}</FormDescription>
                         <FormMessage />
                       </FormItem>
@@ -293,15 +318,20 @@ export default function NewScenarioDialog({
                   name="notes"
                   render={({ field }) => (
                     <FormItem className="new-scenario__field">
-                      <FormLabel>{t.notes}</FormLabel>
-                      <FormControl>
-                        <Textarea
-                          {...field}
-                          rows={3}
-                          maxLength={NOTES_MAX}
-                          placeholder={t.notesPlaceholder}
-                        />
-                      </FormControl>
+                      <FloatingField
+                        label={t.notes}
+                        language={language}
+                        optional
+                      >
+                        <FormControl>
+                          <Textarea
+                            {...field}
+                            rows={3}
+                            maxLength={NOTES_MAX}
+                            placeholder={fillIn(t.yourNotes, language)}
+                          />
+                        </FormControl>
+                      </FloatingField>
                       <FormDescription>
                         {String(field.value ?? "").length} / {NOTES_MAX}
                       </FormDescription>
@@ -323,7 +353,9 @@ export default function NewScenarioDialog({
                   {t.cancel}
                 </Button>
               </DialogClose>
-              <Button type="submit">{t.create}</Button>
+              <Button type="submit" disabled={!hasName}>
+                {t.create}
+              </Button>
             </DialogFooter>
           </form>
         </Form>
