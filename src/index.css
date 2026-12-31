@@ -8039,22 +8039,22 @@ abbr[title] {
 }
 
 /* ==========================================================================
-   Input prompts: floating labels and "fill in" notes, shared by every form
+   Input prompts: floating labels, shared by every form
    ========================================================================== */
 
 .float-field {
   --float-prompt: #b8b8b8;
-  --float-label: #d0d0d0;
+  --float-label: #66ff10;
   --float-left: 0.8rem;
 
   position: relative;
   width: 100%;
 }
 
-/* The white fields on the login pages need dark text. */
+/* Lime can not be read on the white login fields, so they use a dark green. */
 .float-field.auth-input-with-icon {
   --float-prompt: #555;
-  --float-label: #1c5a34;
+  --float-label: #0a5c26;
   --float-left: 2.75rem;
 }
 
@@ -8081,8 +8081,8 @@ abbr[title] {
   margin: 0;
   color: var(--float-label);
   font-family: var(--font-heading);
-  font-size: 0.6875rem;
-  font-weight: 500;
+  font-size: 0.75rem;
+  font-weight: 700;
   line-height: 1.2;
   letter-spacing: 0;
   text-transform: none;
@@ -8121,27 +8121,28 @@ abbr[title] {
   padding: 0;
 }
 
-.missing-note {
-  min-height: 1.35em;
-  margin: 0;
-  color: var(--white);
-  font-family: var(--font-heading);
-  font-size: 0.8125rem;
-  line-height: 1.35;
-  text-align: center;
-}
-
-.login-page .auth-card form > .missing-note + .auth-submit,
-.auth-card form.forgot-password-form > .missing-note + .auth-submit {
-  margin-top: 0;
-}
-
 /* A button that is off until the fields are filled in. */
-:is(.auth-submit, .request-builder__submit):disabled {
-  opacity: 1;
+.register-page .register-form > .auth-submit:disabled,
+.auth-submit:disabled,
+.request-builder__submit:disabled {
   color: #b8b8b8;
   border-color: rgb(255 255 255 / 35%);
   cursor: not-allowed;
+  opacity: 1;
+}
+
+/* Small links such as "Forgot password?". */
+.auth-layout .auth-back-link,
+.login-page .auth-card > p a {
+  color: #66ff10;
+  font-weight: 700;
+}
+
+/* Longer button texts stay on one line. */
+.auth-card form > .auth-submit {
+  width: auto;
+  min-width: 40%;
+  white-space: nowrap;
 }
 
 @media (prefers-reduced-motion: reduce) {

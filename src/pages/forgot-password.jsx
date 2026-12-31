@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Loader2, Mail } from "lucide-react";
 import AuthLayout from "../components/auth-layout.jsx";
-import { FieldHint } from "../components/ui/form.jsx";
+import { FieldHint, fillIn, FloatingField } from "../components/ui/form.jsx";
 
 import { requestPasswordReset } from "../lib/auth-api.js";
 
@@ -17,6 +17,7 @@ const TEXT = {
     openLink: "Open the reset link",
     differentEmail: "Use a different email",
     emailLabel: "Email address",
+    yourEmail: "your email",
     emailHint: "The email you signed up with.",
     sending: "Sending...",
     submit: "Send reset link",
@@ -32,6 +33,7 @@ const TEXT = {
     openLink: "Öppna återställningslänken",
     differentEmail: "Använd en annan e-postadress",
     emailLabel: "E-postadress",
+    yourEmail: "din e-post",
     emailHint: "Adressen du registrerade dig med.",
     sending: "Skickar...",
     submit: "Skicka återställningslänk",
@@ -116,15 +118,16 @@ export default function ForgotPassword({ onBackToLogin, language = "en" }) {
           )}
 
           <div className="hint-field">
-            <label htmlFor="reset-email">{t.emailLabel}</label>
-
-            <div className="auth-input-with-icon">
-              <Mail size={16} aria-hidden="true" />
+            <FloatingField
+              label={t.emailLabel}
+              htmlFor="reset-email"
+              icon={Mail}
+            >
               <input
                 id="reset-email"
                 type="email"
                 autoComplete="email"
-                placeholder="you@example.com"
+                placeholder={fillIn(t.yourEmail, language)}
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 aria-invalid={hasError || undefined}
@@ -133,11 +136,15 @@ export default function ForgotPassword({ onBackToLogin, language = "en" }) {
                 }
                 required
               />
-            </div>
+            </FloatingField>
             <FieldHint id="reset-email-hint">{t.emailHint}</FieldHint>
           </div>
 
-          <button type="submit" className="auth-submit" disabled={loading}>
+          <button
+            type="submit"
+            className="auth-submit"
+            disabled={loading || !email.trim()}
+          >
             {loading ? (
               <>
                 <Loader2

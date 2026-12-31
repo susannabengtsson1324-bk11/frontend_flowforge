@@ -173,12 +173,10 @@ function FieldHint({ id, visible = true, className, children }) {
 const PROMPT_TEXT = {
   en: {
     fillIn: (what) => `Fill in ${what}`,
-    toContinue: "to continue.",
     optional: "(optional)",
   },
   sv: {
     fillIn: (what) => `Fyll i ${what}`,
-    toContinue: "för att fortsätta.",
     optional: "(valfritt)",
   },
 };
@@ -219,20 +217,6 @@ function FloatingField({
   );
 }
 
-// Says what is still empty while the button is off. Its space is always
-// reserved, so the button never moves.
-// missing: a list such as ["your email", "your password"].
-function MissingNote({ missing, language = "en" }) {
-  const t = PROMPT_TEXT[language] ?? PROMPT_TEXT.en;
-  const list = new Intl.ListFormat(language).format(missing);
-
-  return (
-    <p className="missing-note">
-      {missing.length > 0 && `${t.fillIn(list)} ${t.toContinue}`}
-    </p>
-  );
-}
-
 // A link-like question that opens its answer, e.g. "Why do we ask ...?".
 function HelpLink({ question, children }) {
   return (
@@ -266,7 +250,6 @@ function HelpPanel({ language = "en", privacy, children }) {
 export {
   fillIn,
   FloatingField,
-  MissingNote,
   FieldHint,
   HelpLink,
   HelpPanel,

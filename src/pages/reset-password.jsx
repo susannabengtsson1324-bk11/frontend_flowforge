@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { AlertTriangle, Loader2, Lock } from "lucide-react";
-import { FieldHint } from "../components/ui/form.jsx";
+import { FieldHint, fillIn, FloatingField } from "../components/ui/form.jsx";
 import { Input } from "../components/ui/input.jsx";
-import { Label } from "../components/ui/label.jsx";
 import AuthLayout from "../components/auth-layout.jsx";
 import { checkNewPassword, MIN_PASSWORD_LENGTH } from "../lib/auth-api.js";
 
@@ -22,6 +21,8 @@ const TEXT = {
     newPassword: "New password",
     hint: (n) => `At least ${n} characters.`,
     confirm: "Confirm password",
+    aNewPassword: "a new password",
+    samePassword: "the same password",
     confirmHint: "Type the same password again.",
     resetting: "Resetting…",
     submit: "Reset password",
@@ -46,6 +47,8 @@ const TEXT = {
     newPassword: "Nytt lösenord",
     hint: (n) => `Minst ${n} tecken.`,
     confirm: "Bekräfta lösenord",
+    aNewPassword: "ett nytt lösenord",
+    samePassword: "samma lösenord",
     confirmHint: "Skriv samma lösenord igen.",
     resetting: "Återställer…",
     submit: "Återställ lösenord",
@@ -67,6 +70,9 @@ export default function ResetPassword({ onResetPassword, language = "en" }) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [resetComplete, setResetComplete] = useState(false);
+
+  // The button stays off until both prompts have been answered.
+  const isFilled = newPassword && confirmPassword;
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -146,44 +152,48 @@ export default function ResetPassword({ onResetPassword, language = "en" }) {
 
       <form onSubmit={handleSubmit}>
         <div className="hint-field">
-          <Label htmlFor="new-password">{t.newPassword}</Label>
-          <Input
-            id="new-password"
-            type="password"
-            autoComplete="new-password"
-            value={newPassword}
-            onChange={(event) => setNewPassword(event.target.value)}
-            minLength={MIN_PASSWORD_LENGTH}
-            aria-invalid={Boolean(error)}
-            aria-describedby={
-              error
-                ? "new-password-hint reset-password-error"
-                : "new-password-hint"
-            }
-            required
-          />
+          <FloatingField label={t.newPassword} htmlFor="new-password">
+            <Input
+              id="new-password"
+              placeholder={fillIn(t.aNewPassword, language)}
+              type="password"
+              autoComplete="new-password"
+              value={newPassword}
+              onChange={(event) => setNewPassword(event.target.value)}
+              minLength={MIN_PASSWORD_LENGTH}
+              aria-invalid={Boolean(error)}
+              aria-describedby={
+                error
+                  ? "new-password-hint reset-password-error"
+                  : "new-password-hint"
+              }
+              required
+            />
+          </FloatingField>
           <FieldHint id="new-password-hint" visible={newPassword.length > 0}>
             {t.hint(MIN_PASSWORD_LENGTH)}
           </FieldHint>
         </div>
 
         <div className="hint-field">
-          <Label htmlFor="confirm-password">{t.confirm}</Label>
-          <Input
-            id="confirm-password"
-            type="password"
-            autoComplete="new-password"
-            value={confirmPassword}
-            onChange={(event) => setConfirmPassword(event.target.value)}
-            minLength={MIN_PASSWORD_LENGTH}
-            aria-invalid={Boolean(error)}
-            aria-describedby={
-              error
-                ? "confirm-password-hint reset-password-error"
-                : "confirm-password-hint"
-            }
-            required
-          />
+          <FloatingField label={t.confirm} htmlFor="confirm-password">
+            <Input
+              id="confirm-password"
+              placeholder={fillIn(t.samePassword, language)}
+              type="password"
+              autoComplete="new-password"
+              value={confirmPassword}
+              onChange={(event) => setConfirmPassword(event.target.value)}
+              minLength={MIN_PASSWORD_LENGTH}
+              aria-invalid={Boolean(error)}
+              aria-describedby={
+                error
+                  ? "confirm-password-hint reset-password-error"
+                  : "confirm-password-hint"
+              }
+              required
+            />
+          </FloatingField>
           <FieldHint
             id="confirm-password-hint"
             visible={confirmPassword.length > 0}
@@ -192,7 +202,11 @@ export default function ResetPassword({ onResetPassword, language = "en" }) {
           </FieldHint>
         </div>
 
-        <button type="submit" className="auth-submit" disabled={loading}>
+        <button
+          type="submit"
+          className="auth-submit"
+          disabled={loading || !isFilled}
+        >
           {loading ? (
             <>
               <Loader2 size={16} className="auth-spinner" aria-hidden="true" />
