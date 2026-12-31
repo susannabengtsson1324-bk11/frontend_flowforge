@@ -3,9 +3,8 @@ import { amountToInput, parseAmount } from "../lib/currency-formatter.js";
 import { discountFactor, fmtCurrency, fmtPct } from "../lib/finance.js";
 import { Popover, PopoverAnchor, PopoverContent } from "./ui/popover.jsx";
 import { Button } from "./ui/button.jsx";
-import { FieldHint } from "./ui/form.jsx";
+import { FieldHint, fillIn, FloatingField } from "./ui/form.jsx";
 import { Input } from "./ui/input.jsx";
-import { Label } from "./ui/label.jsx";
 
 const NUMBER_WORDS = {
   en: [
@@ -54,6 +53,8 @@ const TEXT = {
     clickToEdit: "Click to edit",
     editLabel: (t, amount) => `Edit cash flow at t ${t}, ${amount}`,
     time: "Time (t)",
+    aTime: "a year",
+    anAmount: "an amount",
     timeHint: "Years from today. 0 is today.",
     amountHint: "Minus for money out, e.g. -2.5k",
     amount: "Amount",
@@ -78,6 +79,8 @@ const TEXT = {
     clickToEdit: "Klicka för att redigera",
     editLabel: (t, amount) => `Redigera kassaflöde vid t ${t}, ${amount}`,
     time: "Tid (t)",
+    aTime: "ett år",
+    anAmount: "ett belopp",
     timeHint: "År från i dag. 0 är i dag.",
     amountHint: "Minus för pengar ut, t.ex. -2,5k",
     amount: "Belopp",
@@ -116,6 +119,8 @@ export default function CashFlowTimeline({
   const [openIdx, setOpenIdx] = useState(null);
   const [draft, setDraft] = useState({ t: "", amount: "" });
   const [formError, setFormError] = useState("");
+  // The button stays off until both fields have been filled in.
+  const isFilled = String(draft.t).trim() && String(draft.amount).trim();
   const maxTime = Math.max(Number(maxT) || 0, 1);
   const endYear = Math.ceil(maxTime);
 
@@ -340,39 +345,48 @@ export default function CashFlowTimeline({
                       className="cash-flow-edit__form"
                     >
                       <div className="cash-flow-edit__field hint-field">
-                        <Label htmlFor={`cash-flow-t-${index}`}>
-                          {text.time}
-                        </Label>
-                        <Input
-                          id={`cash-flow-t-${index}`}
-                          type="number"
-                          min="0"
-                          step="any"
-                          value={draft.t}
-                          onChange={(e) =>
-                            setDraft((d) => ({ ...d, t: e.target.value }))
-                          }
-                          aria-describedby={`cash-flow-t-${index}-hint`}
-                        />
+                        <FloatingField
+                          label={text.time}
+                          htmlFor={`cash-flow-t-${index}`}
+                        >
+                          <Input
+                            id={`cash-flow-t-${index}`}
+                            placeholder={fillIn(text.aTime, language)}
+                            type="number"
+                            min="0"
+                            step="any"
+                            value={draft.t}
+                            onChange={(e) =>
+                              setDraft((d) => ({ ...d, t: e.target.value }))
+                            }
+                            aria-describedby={`cash-flow-t-${index}-hint`}
+                          />
+                        </FloatingField>
                         <FieldHint id={`cash-flow-t-${index}-hint`}>
                           {text.timeHint}
                         </FieldHint>
                       </div>
 
                       <div className="cash-flow-edit__field hint-field">
-                        <Label htmlFor={`cash-flow-amount-${index}`}>
-                          {text.amount}
-                        </Label>
-                        <Input
-                          id={`cash-flow-amount-${index}`}
-                          type="text"
-                          autoComplete="off"
-                          value={draft.amount}
-                          onChange={(e) =>
-                            setDraft((d) => ({ ...d, amount: e.target.value }))
-                          }
-                          aria-describedby={`cash-flow-amount-${index}-hint`}
-                        />
+                        <FloatingField
+                          label={text.amount}
+                          htmlFor={`cash-flow-amount-${index}`}
+                        >
+                          <Input
+                            id={`cash-flow-amount-${index}`}
+                            placeholder={fillIn(text.anAmount, language)}
+                            type="text"
+                            autoComplete="off"
+                            value={draft.amount}
+                            onChange={(e) =>
+                              setDraft((d) => ({
+                                ...d,
+                                amount: e.target.value,
+                              }))
+                            }
+                            aria-describedby={`cash-flow-amount-${index}-hint`}
+                          />
+                        </FloatingField>
                         <FieldHint id={`cash-flow-amount-${index}-hint`}>
                           {text.amountHint}
                         </FieldHint>
@@ -392,7 +406,9 @@ export default function CashFlowTimeline({
                         >
                           {text.delete}
                         </Button>
-                        <Button type="submit">{text.save}</Button>
+                        <Button type="submit" disabled={!isFilled}>
+                          {text.save}
+                        </Button>
                       </div>
                     </form>
                   </PopoverContent>
