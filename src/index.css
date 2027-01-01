@@ -8238,3 +8238,59 @@ abbr[title] {
     transition: none;
   }
 }
+
+/* The location step in the payment form. */
+.request-builder__location {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.request-builder__location-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.request-builder__locate {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+}
+
+.request-builder__skip {
+  min-height: 2.5rem;
+  padding: 0;
+  color: #66ff10;
+  background: transparent;
+  border: 0;
+  font-family: var(--font-heading);
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.request-builder__location-status {
+  margin: 0;
+  color: var(--white);
+  font-family: var(--font-heading);
+  font-size: 0.8125rem;
+}
+
+.request-builder__location-status:empty {
+  display: none;
+}
+
+.request-builder__location .request-builder__error {
+  max-width: 40rem;
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+/* Five columns need more room than a phone has, so the table scrolls. */
+.payments .data-table {
+  min-width: 34rem;
+}

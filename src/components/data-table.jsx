@@ -66,13 +66,14 @@ export default function DataTable({ payments = [], period, onClearPeriod }) {
             </TableHead>
             <TableHead scope="col">Currency</TableHead>
             <TableHead scope="col">Status</TableHead>
+            <TableHead scope="col">Location</TableHead>
           </TableRow>
         </TableHeader>
 
         <TableBody>
           {visible.length === 0 && (
             <TableRow>
-              <TableCell colSpan={4}>
+              <TableCell colSpan={5}>
                 {hasPeriod
                   ? "No requests in the selected period."
                   : "No requests yet. Send a mock request above."}
@@ -93,6 +94,11 @@ export default function DataTable({ payments = [], period, onClearPeriod }) {
                 >
                   {payment.status}
                 </span>
+              </TableCell>
+              <TableCell>
+                {payment.location
+                  ? `${payment.location.latitude}, ${payment.location.longitude}`
+                  : "Not shared"}
               </TableCell>
             </TableRow>
           ))}

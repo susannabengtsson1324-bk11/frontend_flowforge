@@ -1,6 +1,15 @@
 import { useState } from "react";
+import { Loader2, MapPin } from "lucide-react";
 import { toast } from "sonner";
 import { parseAmount } from "../lib/currency-formatter.js";
+import {
+  countryFromCoords,
+  describePositionError,
+  getPosition,
+  isGeolocationSupported,
+  localeForCountry,
+  roundedCoords,
+} from "../lib/geo-locale.js";
 import { Combobox } from "./ui/combobox.jsx";
 import {
   FieldHint,
@@ -39,11 +48,23 @@ const TEXT = {
     amountHint: "Example: 1,000 or 2.5k",
     currencyHint: "Pick one, or type three letters.",
     statusHint: "The result you want to test.",
+    useLocation: "Use my location",
+    skipLocation: "Continue without location",
+    locationIntro: "Your location sets the currency. Choose one to continue.",
+    locating: "Getting location...",
+    located: (place, code) => `Location: ${place}. Currency set to ${code}.`,
+    locatedOnly: (place) =>
+      `Location: ${place}. We couldn't find the country, so check the currency.`,
+    skipped: "No location used. Check the currency yourself.",
+    locationError: "We couldn't use your location. You can still continue.",
+    unsupported: "Your browser does not support location.",
+    errorCode: "Error code",
+    errorMessage: "Message",
     why: "Why do we ask for this information?",
     whyText:
-      "The amount, currency and status fill one row in the payments table. The row disappears when you reload the page.",
+      "The amount, currency, status and location fill one row in the payments table. The row disappears when you reload the page.",
     privacy:
-      "this is a test, so no money is taken. Never enter card or account numbers here.",
+      "this is a test, so no money is taken. Never enter card or account numbers here. Your location is rounded to about 1 km before a lookup service gets it.",
   },
   sv: {
     title: "Lägg till testbetalning",
@@ -68,11 +89,24 @@ const TEXT = {
     amountHint: "Exempel: 1 000 eller 2,5k",
     currencyHint: "Välj en, eller skriv tre bokstäver.",
     statusHint: "Resultatet du vill testa.",
+    useLocation: "Använd min plats",
+    skipLocation: "Fortsätt utan plats",
+    locationIntro:
+      "Din plats styr valutan. Välj ett alternativ för att fortsätta.",
+    locating: "Hämtar plats...",
+    located: (place, code) => `Plats: ${place}. Valutan är nu ${code}.`,
+    locatedOnly: (place) =>
+      `Plats: ${place}. Vi hittade inte landet, så kontrollera valutan.`,
+    skipped: "Ingen plats används. Kontrollera valutan själv.",
+    locationError: "Vi kunde inte använda din plats. Du kan ändå fortsätta.",
+    unsupported: "Din webbläsare stöder inte platstjänster.",
+    errorCode: "Felkod",
+    errorMessage: "Meddelande",
     why: "Varför frågar vi efter det här?",
     whyText:
-      "Belopp, valuta och status blir en rad i betalningstabellen. Raden försvinner när du laddar om sidan.",
+      "Belopp, valuta, status och plats blir en rad i betalningstabellen. Raden försvinner när du laddar om sidan.",
     privacy:
-      "det här är ett test och inga pengar dras. Skriv aldrig kort- eller kontonummer här.",
+      "det här är ett test och inga pengar dras. Skriv aldrig kort- eller kontonummer här. Din plats avrundas till cirka 1 km innan en uppslagstjänst får den.",
   },
 };
 
@@ -89,8 +123,45 @@ export default function RequestBuilder({
   const [status, setStatus] = useState("succeeded");
   const [errors, setErrors] = useState({});
 
-  // The button stays off until both fields have been filled in.
-  const isFilled = amount.trim() && currency.trim();
+  // step: "ask", "loading", "found", "skipped" or "failed"
+  const [place, setPlace] = useState({ step: "ask" });
+  const placeText = place.coords
+    ? `${place.coords.latitude}, ${place.coords.longitude}`
+    : "";
+
+  // The button stays off until the location question has been answered and both
+  // fields have been filled in.
+  const isReady =
+    !["ask", "loading"].includes(place.step) &&
+    amount.trim() &&
+    currency.trim();
+
+  async function handleUseLocation() {
+    if (!isGeolocationSupported()) {
+      setPlace({ step: "failed", error: { help: t.unsupported } });
+      return;
+    }
+
+    setPlace({ step: "loading" });
+    try {
+      const position = await getPosition();
+      const { latitude, longitude } = position.coords;
+      const country = await countryFromCoords(latitude, longitude);
+      const found = country && localeForCountry(country).currency;
+
+      if (found) setTypedCurrency(found.toLowerCase());
+      setPlace({
+        step: "found",
+        coords: roundedCoords({ latitude, longitude }),
+        currency: found,
+      });
+    } catch (positionError) {
+      setPlace({
+        step: "failed",
+        error: describePositionError(positionError, language),
+      });
+    }
+  }
 
   function handleSubmit(event) {
     event.preventDefault();
@@ -114,6 +185,7 @@ export default function RequestBuilder({
       amount: value,
       currency: currency.trim().toLowerCase(),
       status,
+      location: place.coords ?? null,
     });
     toast.success(t.added);
     setAmount("");
@@ -127,6 +199,66 @@ export default function RequestBuilder({
         <code>POST {ENDPOINT}</code>
         {t.simulatesAfter}
       </p>
+
+      <div className="request-builder__location">
+        <div className="request-builder__location-buttons">
+          <button
+            type="button"
+            className="request-builder__submit request-builder__locate"
+            onClick={handleUseLocation}
+            disabled={place.step === "loading"}
+          >
+            {place.step === "loading" ? (
+              <Loader2 size={16} className="auth-spinner" aria-hidden="true" />
+            ) : (
+              <MapPin size={16} aria-hidden="true" />
+            )}
+            {place.step === "loading" ? t.locating : t.useLocation}
+          </button>
+          {place.step !== "loading" && place.step !== "skipped" && (
+            <button
+              type="button"
+              className="request-builder__skip"
+              onClick={() => setPlace({ step: "skipped" })}
+            >
+              {t.skipLocation}
+            </button>
+          )}
+        </div>
+
+        <p className="request-builder__location-status" role="status">
+          {place.step === "ask" && t.locationIntro}
+          {place.step === "skipped" && t.skipped}
+          {place.step === "found" &&
+            (place.currency
+              ? t.located(placeText, place.currency)
+              : t.locatedOnly(placeText))}
+        </p>
+
+        {place.step === "failed" && (
+          <p className="request-builder__error" role="alert">
+            {t.locationError}
+            {place.error.code !== undefined && (
+              <>
+                <br />
+                {t.errorCode}: {place.error.code}
+              </>
+            )}
+            {place.error.message && (
+              <>
+                <br />
+                {t.errorMessage}: {place.error.message}
+              </>
+            )}
+            {place.error.help && (
+              <>
+                <br />
+                {place.error.help}
+              </>
+            )}
+          </p>
+        )}
+      </div>
 
       <div className="form-with-help">
         <div className="request-builder__fields">
@@ -226,7 +358,7 @@ export default function RequestBuilder({
       <button
         type="submit"
         className="request-builder__submit"
-        disabled={!isFilled}
+        disabled={!isReady}
       >
         {t.submit}
       </button>

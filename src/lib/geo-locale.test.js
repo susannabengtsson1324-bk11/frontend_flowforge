@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
-import { countryFromCoords, localeForCountry } from "./geo-locale.js";
+import {
+  countryFromCoords,
+  describePositionError,
+  getPosition,
+  localeForCountry,
+  roundedCoords,
+} from "./geo-locale.js";
 
 const realFetch = globalThis.fetch;
 afterEach(() => {
@@ -49,4 +55,48 @@ test("a failed or odd answer gives null", async () => {
     throw new Error("offline");
   };
   assert.equal(await countryFromCoords(1, 2), null);
+});
+
+test("coordinates are rounded to about 1 km", () => {
+  assert.deepEqual(
+    roundedCoords({ latitude: 59.329323, longitude: 18.068581 }),
+    { latitude: 59.33, longitude: 18.07 },
+  );
+});
+
+test("a PositionError gives its code, message and advice", () => {
+  const denied = { code: 1, message: "User denied Geolocation" };
+  const english = describePositionError(denied);
+  assert.equal(english.code, 1);
+  assert.equal(english.message, "User denied Geolocation");
+  assert.match(english.help, /blocked/);
+  assert.match(describePositionError(denied, "sv").help, /blockerad/);
+});
+
+test("an unknown error gives no code or advice", () => {
+  assert.deepEqual(describePositionError(undefined), {
+    code: undefined,
+    message: undefined,
+    help: undefined,
+  });
+});
+
+test("getPosition uses getCurrentPosition(success, fail)", async (t) => {
+  const geolocation = { getCurrentPosition: null };
+  const original = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+  Object.defineProperty(globalThis, "navigator", {
+    value: { geolocation },
+    configurable: true,
+  });
+  t.after(() => {
+    if (original) Object.defineProperty(globalThis, "navigator", original);
+    else delete globalThis.navigator;
+  });
+
+  const position = { coords: { latitude: 59.33, longitude: 18.07 } };
+  geolocation.getCurrentPosition = (success) => success(position);
+  assert.equal(await getPosition(), position);
+
+  geolocation.getCurrentPosition = (_, fail) => fail({ code: 3 });
+  await assert.rejects(getPosition(), (error) => error.code === 3);
 });

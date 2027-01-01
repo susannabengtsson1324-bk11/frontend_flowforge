@@ -12,6 +12,7 @@ import { HelpLink } from "./ui/form.jsx";
 
 import {
   countryFromCoords,
+  describePositionError,
   getPosition,
   isGeolocationSupported,
   localeForCountry,
@@ -34,12 +35,6 @@ const TEXT = {
     why: "Why do we ask for this information?",
     whyText:
       "Your country decides the language and currency. We send a rounded position, about 1 km, to a lookup service. You can change both later in the sidebar.",
-    // GeolocationPositionError codes
-    codes: {
-      1: "Location is blocked for this page. Click the icon to the left of the web address, allow location, and try again.",
-      2: "Your computer could not find your location. Check that location services are on in Windows or macOS settings.",
-      3: "Getting your location took too long.",
-    },
   },
   sv: {
     title: "Använda din plats?",
@@ -57,11 +52,6 @@ const TEXT = {
     why: "Varför frågar vi efter det här?",
     whyText:
       "Ditt land avgör språk och valuta. Vi skickar en avrundad position, cirka 1 km, till en uppslagstjänst. Du kan ändra båda senare i sidomenyn.",
-    codes: {
-      1: "Plats är blockerad för sidan. Klicka på ikonen till vänster om webbadressen, tillåt plats och försök igen.",
-      2: "Datorn kunde inte hitta din plats. Kontrollera att platstjänster är på i Windows eller macOS.",
-      3: "Det tog för lång tid att hämta din plats.",
-    },
   },
 };
 
@@ -107,10 +97,7 @@ export default function LocationDialog({
       });
       onOpenChange(false);
     } catch (caught) {
-      setError({
-        code: caught?.code,
-        message: t.codes[caught?.code] ?? caught?.message,
-      });
+      setError(describePositionError(caught, language));
     } finally {
       setLoading(false);
     }
@@ -141,6 +128,12 @@ export default function LocationDialog({
               <>
                 <br />
                 {t.message}: {error.message}
+              </>
+            )}
+            {error.help && (
+              <>
+                <br />
+                {error.help}
               </>
             )}
           </p>

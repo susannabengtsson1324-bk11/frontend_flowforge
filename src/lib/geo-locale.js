@@ -61,6 +61,40 @@ export function getPosition() {
   });
 }
 
+// Latitude and longitude with two decimals, about 1 km. That is enough to find
+// the country, and it does not show where somebody lives.
+export function roundedCoords({ latitude, longitude }) {
+  return {
+    latitude: Number(latitude.toFixed(2)),
+    longitude: Number(longitude.toFixed(2)),
+  };
+}
+
+// What the user can do about each PositionError code.
+const POSITION_ERROR_HELP = {
+  en: {
+    1: "Location is blocked for this page. Click the icon to the left of the web address, allow location, and try again.",
+    2: "Your computer could not find your location. Check that location services are on in Windows or macOS settings.",
+    3: "Getting your location took too long. Try again.",
+  },
+  sv: {
+    1: "Plats är blockerad för sidan. Klicka på ikonen till vänster om webbadressen, tillåt plats och försök igen.",
+    2: "Datorn kunde inte hitta din plats. Kontrollera att platstjänster är på i Windows eller macOS.",
+    3: "Det tog för lång tid att hämta din plats. Försök igen.",
+  },
+};
+
+// PositionError -> its code, the browser's own message, and our advice.
+export function describePositionError(positionError, language = "en") {
+  const help = POSITION_ERROR_HELP[language] ?? POSITION_ERROR_HELP.en;
+
+  return {
+    code: positionError?.code,
+    message: positionError?.message || undefined,
+    help: help[positionError?.code],
+  };
+}
+
 // Reverse geocode to a country code. Uses BigDataCloud's free client
 // endpoint (no API key). Returns null if the lookup fails.
 export async function countryFromCoords(latitude, longitude) {
