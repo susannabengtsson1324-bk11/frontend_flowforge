@@ -14,7 +14,6 @@ import { loanText } from "../lib/loan-presets.js";
 import { LOAN_SCENARIOS, scenarioName } from "../lib/loan-spotlight-data.js";
 import { FieldHint } from "./ui/form.jsx";
 import { ToggleGroup, ToggleGroupItem } from "./ui/toggle-group.jsx";
-import GoldCurrencyStrip from "./gold-currency-strip.jsx";
 import LoanBalanceCurve from "./loan-balance-tab.jsx";
 
 const TEXT = {
@@ -144,7 +143,7 @@ export default function LoanSpotlight({
   params,
   currency,
   language = "en",
-  goldRates,
+  onPrincipalChange,
 }) {
   const text = TEXT[language] ?? TEXT.en;
   const titleId = useId();
@@ -197,6 +196,11 @@ export default function LoanSpotlight({
   const n = Math.max(1, Math.round(years * F));
   const periodRate = effectivePeriodRate(apr, F);
   const ear = earFromAPR(apr, F);
+  // The gold strip above the tabs shows the same loan amount.
+  useEffect(() => {
+    onPrincipalChange?.(loan.principal);
+  }, [loan.principal, onPrincipalChange]);
+
   const pmt = loanPMT(loan.principal, periodRate, n);
   const rCont = Math.log(1 + ear);
   const annualPaymentRate = pmt * F;
@@ -236,12 +240,6 @@ export default function LoanSpotlight({
 
   return (
     <section className="loan-workbench" aria-labelledby={titleId}>
-      <GoldCurrencyStrip
-        gold={goldRates}
-        amount={loan.principal}
-        currencyCode={currency}
-      />
-
       <header className="loan-workbench__bar">
         <span className="loan-workbench__pipe" aria-hidden="true" />
         <h4 id={titleId} className="loan-workbench__title">

@@ -248,6 +248,10 @@ function App() {
   const [newScenarioOpen, setNewScenarioOpen] = useState(false);
   const [activeScenarioKey, setActiveScenarioKey] = useState("corporate-ma");
   const [activeWorkspace, setActiveWorkspace] = useState("loan");
+  // The loan amount shown in the gold strip while Loan spotlight is open.
+  const [spotlightPrincipal, setSpotlightPrincipal] = useState(
+    DEFAULT_LOAN.principal,
+  );
   const [activeStudioSection, setActiveStudioSection] = useState("overview");
   const [period, setPeriod] = useState({ start: null, end: null });
 
@@ -727,13 +731,16 @@ function App() {
           <h2 id="capital-title" className="section-title">
             {s.workspacesHeading}
           </h2>
-          {activeWorkspace !== "spotlight" && (
-            <GoldCurrencyStrip
-              gold={goldRates}
-              amount={DEFAULT_LOAN.principal}
-              currencyCode={currency}
-            />
-          )}
+          {/* Same place on every tab, so the headings stay at the same height. */}
+          <GoldCurrencyStrip
+            gold={goldRates}
+            amount={
+              activeWorkspace === "spotlight"
+                ? spotlightPrincipal
+                : DEFAULT_LOAN.principal
+            }
+            currencyCode={currency}
+          />
           <Tabs
             value={activeWorkspace}
             onValueChange={setActiveWorkspace}
@@ -816,7 +823,7 @@ function App() {
                     params={params}
                     currency={currency}
                     language={language}
-                    goldRates={goldRates}
+                    onPrincipalChange={setSpotlightPrincipal}
                   />
                 </Suspense>
               </TabsContent>
